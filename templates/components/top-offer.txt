@@ -1,0 +1,42 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $data_designer => 'topoffer-clear'}
+{var $isBestsellers $allow_yn->shop && $issetProducts->bestsellers && (isset($category->bestsellers_yn) && $category->bestsellers_yn) && $widgets['productsTop']->getCount()}
+{if $widgets['productsRecommand']->getCount() || $widgets['productsLabelsContainer']->exists() || $isBestsellers || $widgets['lastVisitedProducts']->getCount()}
+	{if $templateOptions['section'] == 'advanced'}
+		<div class="section bg bg-de lrs bic-topoffer pt-0 pb-0 clp-n car-n-xs anim topoffer-sc">
+		{var $data_designer 'topoffer-advanced'}
+	{else}
+		<div class="section x bg-de lrs bic-topoffer pb-0 clp-n car-n-xs anim">
+	{/if}
+		{control productsRecommand templateFile => 'products-recommand.phtml', templateOptions => extend($templateOptions, ['content' => 'no-tab', 'data_designer' => $data_designer])}
+		<section class="container mb-6">
+			{if $templateOptions['section'] == 'advanced'}
+				<ul class="nav nav-tabs nav-tabs-lg x b bg-de bo-b-s-d active-line ac-b anim-i anim-fade" role="tablist">
+			{else}
+				<ul class="nav nav-tabs nav-tabs-lg x b bg-de bo-b-s-0 active-line ac-b anim-i anim-fade bo-t-s-0 bo-l-s-0 bo-r-s-0" role="tablist">
+			{/if}
+				{var $active "active"}
+				{var $animDelay 0}
+				{foreach $widgets['productsLabelsContainer']->getWidgets() as $widget}
+					<li n:if="$widget->getCount()" class="nav-item anim-i anim-fade-up{if $animDelay > 0} anim-delay-{$animDelay*100}{/if} _to_{$widget->label_id}" role="presentation"><a href="#Label-{$widget->label_id}" id="Label-{$widget->label_id}-tab" class="nav-link NoScroll {$active}" rel="nofollow" data-toggle="tab" role="tab" aria-controls="Label-{$widget->label_id}"{if $active} aria-selected="true"{else} aria-selected="false"{/if}>{$widget->label_name}<span class="fg bg-so ml-i badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$widget->getCount()}</span></a>{var $active ""}{var $animDelay $animDelay+1}</li>
+				{/foreach}
+				<li n:if="$isBestsellers && !$templateOptions['cols']" class="nav-item anim-i anim-fade-up{if $animDelay > 0} anim-delay-{$animDelay*100}{/if} _to_bs" role="presentation"><a href="#bestsellers" id="bestsellers-tab" class="nav-link NoScroll {$active}" rel="nofollow" data-toggle="tab" role="tab" aria-controls="bestsellers"{if $active} aria-selected="true"{else} aria-selected="false"{/if}>{_'Bestsellers'}<span class="fg bg-so ml-i badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$widgets['productsTop']->getCount()}</span></a>{var $active ""}{var $animDelay $animDelay+1}</li>
+			</ul>
+			<div class="tab-content top-offer-content p-l-tabs">
+				{var $active "active show"}
+				{foreach $widgets['productsLabelsContainer']->getWidgets() as $widget}
+					<div n:if="$widget->getCount()" id="Label-{$widget->label_id}" class="tab-pane fade {$active} _to_t{$widget->label_id}" role="tabpanel" aria-labelledby="Label-{$widget->label_id}-tab">{control $widget templateOptions => extend($templateOptions, ['content' => 'tab', 'data_designer' => $data_designer])} {var $active ""}</div>
+				{/foreach}
+				<div n:if="$isBestsellers && !$templateOptions['cols']" id="bestsellers" class="tab-pane fade {$active} _to_tbs" role="tabpanel" aria-labelledby="bestsellers-tab">{control productsTop templateFile => 'products-top.phtml', templateOptions => extend($templateOptions, ['content' => 'tab', 'data_designer' => $data_designer])}{var $active ""}</div>
+			</div>
+		</section>
+		{control lastVisitedProducts templateOptions => extend($templateOptions, ['content' => 'no-tab', 'data_designer' => $data_designer])}
+	</div>
+	<div class="divider">
+            <img src="https://hklubicko.s18.cdn-upgates.com/v/v67b2415e189b3-wool-separator.svg" alt="Provázkový oddělovač">
+        </div>
+{/if}

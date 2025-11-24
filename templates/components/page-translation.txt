@@ -1,0 +1,15 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $page => ''}
+{if !TextFieldsService::_empty('page-text-'.$page, $language_id)}
+	<div class="section x b bg-de lrs pg-text">
+		<div class="container max-w-xl mb-n5">
+			<span class="text-start"></span>
+			{!_'page-text-'.$page}
+			<div class="clearfix pb-3"></div>
+		</div>
+	</div>
+{/if}

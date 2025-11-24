@@ -1,0 +1,31 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Site map', translator => true, templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'sitemap'}
+	<div class="section x b bg-de ta-l">
+		<nav class="container max-w-lg">
+			{foreach $trees as $tree}
+				{assign $categories $tree->categories}
+				{if count($categories)}
+					{if $iterator->isFirst()}
+						<h2>
+					{else}
+						<h2 class="bo-t-s-d pt-5 mb-3">
+					{/if}
+					{_$tree->name}</h2>
+					{block #tree}
+						<ul n:if="count($categories)" class="list-unstyled{if $level == 1} ta-l mb-5{else} pl-4{/if}">
+							<li n:foreach="$categories as $category"><a href="{$category['url']}" class="d-block{if $level == 1} pt-3 fw-b{elseif $level == 2} pt-2{else} pt-1 small{/if}" {if $category["blank_yn"]}target="_blank" rel="noopener"{/if}><i class="fa fa-folder mr-i c-mu" aria-hidden="true"></i>{$category['name']}</a>{include #tree categories => $category['childs'], level => $level + 1}</li>
+						</ul>
+					{/block}
+				{/if}
+			{/foreach}
+		</nav>
+	</div>
+	{include '../components/share.phtml', templateOptions => $templateOptions}
+{/block}

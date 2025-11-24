@@ -1,0 +1,18 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $new->meta->body_class}
+{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'error-404-heading', translator => true, breadcrumbs_yn => false, templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => '404'}
+	<article class="section x b bg-de">
+		<div class="container ta-c">
+			<div class="h-2 no-item py-0 mb-2"><i class="fa fa-frown-o fs-8" aria-hidden="true"></i></div>
+			<div n:if="!TextFieldsService::_empty('error-404-description', $language_id)" class="mb-5">{!_'error-404-description'}</div>
+			<a href="/{$language_id}" class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm mt-2 mb-5" role="button"><i class="fa fa-home fa-lg mr-i" aria-hidden="true"></i>{_'Back to homepage'}</a>
+		</div>
+	</article>
+{/block}

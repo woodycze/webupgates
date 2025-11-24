@@ -1,0 +1,47 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<div class="row mb-n4">
+	<div class="col-lg-12 d-flex flex-column jc-c pb-4 ta-c pd-pics">
+		{if $templateOptions['section'] == 'advanced'}
+			<div class="x b bg-de">
+		{else}
+			<div class="x b bg-de">
+		{/if}
+			<button n:if="$showRemoveButton" type="button" class="cross close mb-4 RemoveProduct NoHref" data-product-id="{$product->info->product_id}" title="{_'Remove product'}"></button>
+			{include 'product-top-photo.phtml', snippet => false, imgWidth => 555, imgMainLazy => !$iterator->isFirst()}
+			<div class="d-none d-sm-block mx-n1 underline product-functions">{include 'product-modules.phtml', part => 'functions', is_in_product_list => true, classLink => 'px-1'}</div>
+		</div>
+	</div>
+	<div class="col-lg-12 pb-4 ta-lg-l pd-info">
+		{if $templateOptions['section'] == 'advanced'}
+			<div class="x b bg-de">
+		{else}
+			<div class="x b bg-de">
+		{/if}
+			<h2><a href="{$product->link}">{$product->info->title}</a></h2>
+			<div n:if="$allow_yn->shop && $rating_and_reviews_yn && $product->info->productTotalRating" class="mt-n3 mb-4 lh-0 p-i-stars">{control rating productId => $product->info->product_id, ratable => false, showVoteCount => false, componentName => $componentName, templateFile => 'rating-control-product-item.phtml', onlyApproved => true}</div>
+			{include 'labels.phtml', b => true, quickInfo => false, links => false}
+			{include 'benefits.phtml', loyalty_system => false, module_point_use => false, links => false}
+			{include 'product-top-desc.phtml', manufacturer_img => false, manufacturer_link => false, more => false}
+		</div>
+		{if $templateOptions['section'] == 'advanced'}
+			<div class="card card-body b bg-de sh-lg ta-l pt-4 pb-0 pd-tocart bo-t-s-d bo-r-s-d bo-b-s-d bo-l-s-d">
+		{else}
+			<div class="card card-body b bg-wh ta-l pt-4 pb-0 pd-tocart sh-md">
+		{/if}
+			{if $product->info->option_set_exist_yn && count($product->variant_attributes)}
+				<table class="table table-condensed table-head-n mb-0 table-th-fix"><tbody>
+					<tr n:foreach="$product->variant_attributes as $attribute">
+						<th class="pl-0{if $iterator->isFirst()} pt-0{/if} rem-3">{$attribute->attribute_name}</th>
+						<td{if $iterator->isFirst() || $iterator->isLast()} class="{if $iterator->isFirst()} pt-0{/if}{if $attribute->attribute_type_of_display == 'listing'} pb-1{/if} pr-0"{/if}>{foreach $attribute->attribute_values as $value}{if $value->file_id != NULL}<span class="d-inline-block mr-2 mb-2" data-toggle="tooltip" title='{if $value->name}<p>{$value->name}</p>{/if}{img $value->file_id, max_width => 160, max_height => 320}' rel="nofollow">{img $value->file_id, max_width => 100, max_height => 30, class => 'img-thumbnail img-thumbnail-small', image_title => $value->name, title_show => false}</span>{else}{$value->name}{if !$iterator->isLast() && $value->file_id == NULL}, {/if}{/if}{/foreach}</td>
+					</tr>
+				</tbody></table>
+				<div class="mb-2 bo-b-s-d"></div>
+			{/if}
+			{include 'product-top-order.phtml', pi_row => true, snippet => false, container => false, part_options => false, part_prices => false, part_calculators => false, templateOptions => extend($templateOptions, ['section' => false])}
+		</div>
+	</div>
+</div>

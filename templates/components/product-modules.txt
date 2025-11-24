@@ -1,0 +1,161 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if !isset($part)}
+	{var $part false}
+{/if}
+{if !isset($class)}
+	{var $class false}
+{/if}
+{if !isset($max)}
+	{var $max 'max-w-xxl'}
+{/if}
+{if !isset($carouselType)}
+	{var $carouselType 'card-group-max'}
+{/if}
+{if $part == 'rating' && $allow_yn->shop && $rating_and_reviews_yn}
+	{if !isset($margin_bottom)}
+		{var $margin_bottom 'mb-5'}
+	{/if}
+	{if $customer->loggedIn && $productOrdered && $customer->rating_yn}
+		{if !$productRated}
+			<div class="{$margin_bottom} alert alert-su">
+				{_'Rate this product by following stars'}{if $loyalty_system_active_community} {_'and get'} <strong>{$ratingPoints} {_'points', $ratingPoints}</strong> {_'to the loyalty system'}{/if}.
+				<div class="pb-2"></div>
+				{control rating productId => $product->product_id, ratable => false, showVoteCount => true, componentName => 'main', 'onlyApproved' => true}
+			</div>
+		{else}
+			<div class="{$margin_bottom}">{control rating productId => $product->product_id, ratable => false, showVoteCount => true, componentName => 'main', 'onlyApproved' => true}</div>
+		{/if}
+	{elseif !is_null($product->totalRating)}
+		<div class="{$margin_bottom}">{control rating productId => $product->product_id, ratable => false, showVoteCount => true, componentName => 'main', 'onlyApproved' => true}</div>
+	{/if}
+{/if}
+{if $part == 'parameters'}
+	{var $ShowContent false}
+	{default $pi => false}
+	{default $pi_row => false}
+	{default $classTable => 'w-auto ca-c-v'}
+	{default $classTh => false}
+	{default $classThWidth => 'table-th-fix'}
+	{default $classTd => false}
+	{default $classEnd => 'pb-0'}
+	{default $classSpan => 'mr-2 mb-1'}
+	{default $dataDesigner => false}
+	{default $imgHeight => 30}
+	{default $imgLazy => true}
+	{default $parameter_link => true}
+	{if !isset($moduleForeach)}
+		{var $moduleForeach $product->parameters}
+	{/if}
+	{if count($moduleForeach)}
+		{var $paramFirst true}
+		{var $paramLastIndex 0}
+		{foreach $moduleForeach AS $parameter}
+			{if ($parameter->display_in_product_detail_yn && !$pi && !$pi_row) || ($parameter->display_in_product_list_yn && ($pi || $pi_row))}
+				{var $paramLastIndex $iterator->counter}
+			{/if}
+		{/foreach}
+		{if $paramLastIndex > 0}
+			{if $dataDesigner == 'p-i-param'}
+				<table class="table table-condensed table-head-n ta-l mt-2 mb-n2 fs-2 {if $paramLastIndex > 1}{$classThWidth}{else}{$classTable}{/if}{if $class} {$class}{/if}">
+				{var $ShowContent true}
+			{else}
+				<table class="table table-condensed table-head-n {if $paramLastIndex > 1}{$classThWidth}{else}{$classTable}{/if}{if $class} {$class}{/if}">
+				{var $ShowContent true}
+			{/if}
+		{/if}
+		{if $ShowContent}
+				<tbody>{foreach $moduleForeach AS $parameter}{if ($parameter->display_in_product_detail_yn && !$pi && !$pi_row) || ($parameter->display_in_product_list_yn && ($pi || $pi_row))}{var $valueLastIndex 0}
+				{foreach $parameter->values as $value}
+					{if $parameter->type_of_display == 'listing' && $value->file_id}
+						{var $valueLastIndex $iterator->counter}
+					{/if}
+				{/foreach}
+				<tr><th class="pl-0{if $paramFirst} pt-0{/if}{if $paramLastIndex == $iterator->counter} {$classEnd}{/if}{if $pi} pr-1{/if}{if $pi_row} rem-3{/if}{if $classTh && $paramLastIndex > 1} {$classTh}{/if}"><span>{$parameter->name}</span></th>
+				<td class="{if $pi}pl-1 {/if}{if $paramFirst}pt-0 {/if}{if ($paramLastIndex == $iterator->counter) && ($parameter->type_of_display != 'listing')}{$classEnd} {elseif $parameter->type_of_display == 'listing'}pb-1 {/if}pr-0{if $classTd && $paramLastIndex > 1} {$classTd}{/if}">{foreach $parameter->values as $value}{if $parameter->type_of_display == 'listing' && $value->file_id}<{if !($pi_row || $pi) && $value->url}a href="{if $parameter_link}{$value->url}{else}#{/if}"{else}span{/if} class="d-inline-block {$classSpan}{if !$parameter_link} no-link NoScroll{/if}" data-toggle="tooltip" title='{if $value->value}<p>{$value->value}</p>{/if}{img $value->file_id, max_width => 160, max_height => 320}' rel="nofollow">{img $value->file_id, lazy => $imgLazy, max_width => 100, max_height => $imgHeight, class => 'img-thumbnail img-thumbnail-small', image_title => $value->value, title_show => false}</{if !($pi_row || $pi) && $value->url}a{else}span{/if}>{else}{if $value->url}<a n:tag-if="!($pi_row || $pi)" href="{if $parameter_link}{$value->url}{else}#{/if}"{if !$parameter_link} class="no-link NoScroll"{/if}>{$value->value}</a>{else}{$value->value}{/if}{if !$iterator->isLast()}, {/if}{/if}{/foreach}</td>{var $paramFirst false}</tr>{/if}{/foreach}</tbody>
+			</table>
+			<div n:if="$pi_row" class="mb-2 bo-b-s-d"></div>
+		{/if}
+	{/if}
+{/if}
+{if $part == 'functions'}
+	{default $shippingLink => false}
+	{default $classLink => false}
+	{if isset($is_in_product_detail) && $is_in_product_detail}<a n:if="(isset($showButtons['add_to_favourites']) && $showButtons['add_to_favourites']) || !isset($showButtons['add_to_favourites'])" href="{if $customer->loggedIn}{link addFavourites!}{else}#{/if}" class="d-inline-block {if $classLink} {$classLink}{/if} fnctn fnctn-f"{if !$customer->loggedIn} data-toggle="modal" data-target=".loginDialog"{/if} title="" rel="nofollow"><i class="fa fa-heart mr-i" aria-hidden="true"></i>{if !$favourites_yn}{_'Add to favourites'}{else}{_'Go to favourites'}{/if}</a><a n:if="(isset($showButtons['compare']) && $showButtons['compare']) || !isset($showButtons['compare'])" href="{link addCompareList!}" class="d-none d-md-inline-block {if $classLink}{$classLink} {/if}fnctn fnctn-c" title="" rel="nofollow"><i class="fa fa-balance-scale mr-i" aria-hidden="true"></i>{if !$product->comparelist_yn}{_'Add to compare list'}{else}{_'Go to compare list'}{/if}</a><span n:if="$shippingLink && !TextFieldsService::_empty('shipping-link', $language_id)" class="d-inline-block {if $classLink}{$classLink} {/if}fnctn-s">{!_'shipping-link'}</span>
+	{elseif isset($is_in_product_list) && $is_in_product_list}<a href="#" class="{if $classLink}{$classLink} {/if}fnctn fnctn-f AddProductFavourites{if $customer->loggedIn} LoggedIn{/if} NoHref" title="{if !$product->favourites_yn}{_'Add to favourites'}{else}{_'Go to favourites'}{/if}" rel="nofollow"><i class="fa fa-heart mr-i" aria-hidden="true"></i>{if !$product->favourites_yn}{_'Add to favourites'}{else}{_'Go to favourites'}{/if}</a><a href="#" class="fnctn fnctn-c{if $classLink} {$classLink}{/if} AddProductCompareList NoHref" title="{if !$product->comparelist_yn}{_'Add to compare list'}{else}{_'Go to compare list'}{/if}" rel="nofollow"><i class="fa fa-balance-scale mr-i" aria-hidden="true"></i>{if !$product->comparelist_yn}{_'Add to compare list'}{else}{_'Go to compare list'}{/if}</a>
+	{else}<a n:if="(isset($showButtons['add_to_favourites']) && $showButtons['add_to_favourites']) || !isset($showButtons['add_to_favourites'])" href="#" class="d-inline-block {if $classLink}{$classLink} {/if}fnctn fnctn-f NoHref AddProductFavourites{if $customer->loggedIn} LoggedIn{/if}" title="" rel="nofollow"><i class="fa fa-heart mr-i" aria-hidden="true"></i>{if !$productInfoBox->favourites_yn}{_'Add to favourites'}{else}{_'Go to favourites'}{/if}</a><a n:if="(isset($showButtons['compare']) && $showButtons['compare']) || !isset($showButtons['compare'])" href="#" class="d-none d-md-inline-block {if $classLink}{$classLink} {/if}fnctn fnctn-c AddProductCompareList NoHref" title="" rel="nofollow"><i class="fa fa-balance-scale mr-i" aria-hidden="true"></i>{if !$productInfoBox->comparelist_yn}{_'Add to compare list'}{else}{_'Go to compare list'}{/if}</a>
+	{/if}
+{/if}
+{if $part == 'set' && $product->setCount}
+	<section class="section x bg-de anim lrs clp-xs car-n-xs set">
+		<div class="container{if $max} {$max}{/if}">
+			<a href="#collapseSet" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseSet" data-toggle="collapse" rel="nofollow">{_'Products in a set'} ({$product->setCount})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+			<header class="hdr-clp x b bg-de">
+				<h2 class="_h_box anim-i anim-fade">
+					{_'Products in a set'}
+					{if isset($product->sets_price_save_with_vat)}
+						{_'- save'}
+						{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+							{$product->sets_price_save_with_vat|formatPrice}
+						{else}
+							{$product->sets_price_save_without_vat|formatPrice} <small class="c-mu ws-n">{!_'excl. VAT'}</small>
+						{/if}
+					{/if}
+					<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$product->setCount}</span>				</h2>
+			</header>
+			<div id="collapseSet" class="collapse">
+				{include 'products-mobile.phtml', productList => $product->set, sliderId => 13, carouselType => $carouselType, template_item_number => $product->meta->template_products_item, componentName => 'set', showPrices => false, showAvailability => false, showRating => false, showLabels => false, showAddToCartButton => false, showFunctions => false, showDescription => false}
+			</div>
+		</div>
+	</section>
+{/if}
+{if $part == 'accessories' && $product->accessoryCount}
+	{if $templateOptions['section'] != false}
+		<section class="section x bg-de anim lrs accessories clp-xs car-n-xs">
+			<div class="container{if $max} {$max}{/if}">
+				<a href="#collapseAccessories" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseAccessories" data-toggle="collapse" rel="nofollow">{_'Accessories'} ({$product->accessoryCount})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+				<header class="hdr-clp x b bg-de">
+					<h2 class="_h_box anim-i anim-fade">{_'Accessories'}<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$product->accessoryCount}</span></h2>
+				</header>
+				<div id="collapseAccessories" class="collapse">
+	{/if}
+	{include 'products-mobile.phtml', productList => $product->accessory, sliderId => 5, carouselType => $carouselType, template_item_number => $product->meta->template_products_item, componentName => 'accessory'}
+	{if $templateOptions['section'] != false}
+				</div>
+			</div>
+		</section>
+	{/if}
+{/if}
+{if $part == 'related' && $product->related}
+	{if $templateOptions['section'] != false}
+		<section class="section x bg-de anim lrs clp-xs car-n-xs related">
+			<div class="container{if $max} {$max}{/if}">
+				<a href="#collapseRelated" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseRelated" data-toggle="collapse" rel="nofollow">{_'Related products'} ({=count($product->related)})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+				<header class="hdr-clp x b bg-de">
+					<h2 class="_h_box anim-i anim-fade">{_'Related products'}<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{=count($product->related)}</span></h2>
+				</header>
+				<div id="collapseRelated" class="collapse">
+	{/if}
+	{include 'products-mobile.phtml', productList => $product->related, sliderId => 4, carouselType => $carouselType, template_item_number => $product->meta->template_products_item, componentName => 'related'}
+	{if $templateOptions['section'] != false}
+				</div>
+			</div>
+		</section>
+	{/if}
+{/if}
+{if $part == 'alternative' && $product->alternative}
+	<section class="section x bg-de anim lrs clp-xs car-n-xs alternative">
+		<div class="container{if $max} {$max}{/if}">
+			<a href="#collapseAlternative" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseAlternative" data-toggle="collapse" rel="nofollow">{_'Alternative products'} ({=count($product->alternative)})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+			<header class="hdr-clp x b bg-de">
+				<h2 class="_h_box anim-i anim-fade">{_'Alternative products'}<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{=count($product->alternative)}</span></h2>
+			</header>
+			<div id="collapseAlternative" class="collapse">
+				{include 'products-mobile.phtml', productList => $product->alternative, sliderId => 6, carouselType => $carouselType, template_item_number => $product->meta->template_products_item, componentName => 'alternative'}
+			</div>
+		</div>
+	</section>
+{/if}

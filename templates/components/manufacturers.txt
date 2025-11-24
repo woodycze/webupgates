@@ -1,0 +1,18 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{var $custom_count 30}
+<div class="section x b bg-de anim lrs mnfc">
+	<div class="container">
+		<nav n:tag-if="$manufacturers_count <= $custom_count" class="card-group card-group-reset-xs ta-c brands">
+			{foreach $manufacturers as $letter => $manufacturers_leter}
+				{if $manufacturers_leter}
+					<h2 n:if="$manufacturers_count > $custom_count" class="mt-0">{$letter|upper}</h2>
+					{include 'subcategories-brands.phtml', module => $manufacturers_leter, show_items => true, nav => $manufacturers_count > $custom_count}
+				{/if}
+			{/foreach}
+		</nav>
+	</div>
+</div>

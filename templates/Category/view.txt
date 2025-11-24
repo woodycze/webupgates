@@ -1,0 +1,21 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $category->meta->body_class}
+{block #conversionCodes}{!$category->meta->conversion_code}{/block}
+@{block #defaultCol}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => $category->title, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/page-text.phtml', module => $category, chapters_yn => true, photo_lg => true, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/articles.phtml', articles => $articles, $max => 'max-w-xl', meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/downloads.phtml', files => $category_files, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/gallery.phtml', images => $category_images, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/dynamic-form-wrap.phtml', module => $category, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/map.phtml', templateOptions => $templateOptions}
+	{include '../components/subcategories.phtml', subcategories => $subcategories, $max => 'max-w-xl', meta => $category->meta, templateOptions => $templateOptions}
+	{control advice, templateOptions => $templateOptions}
+	@{include '../components/marketing.phtml', module => $category, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/share.phtml', $max => 'max-w-xl', templateOptions => $templateOptions}
+@{/block}

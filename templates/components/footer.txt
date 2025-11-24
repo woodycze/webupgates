@@ -1,0 +1,62 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if !$locked_for_unregistered_yn}
+	{if $type == 'product' || ($type == 'category' && isset($isProductList) && $isProductList)}
+		{control lastVisitedProducts templateOptions => extend($templateOptions, ['section' => 'advanced', 'content' => 'footer'])}
+	{/if}
+	{if ($widgets['headlines']->getCount() > 0) && !($homepage || strpos($type, 'order-') !== false)}
+		{control headlines limit => 48, templateOptions => extend($templateOptions, ['section' => 'advanced', 'content' => 'footer'])}
+	{/if}
+	{if !($homepage || strpos($type, 'order-') !== false || $type == 'newsletter')}
+		{control newsletterForm templateOptions => extend($templateOptions, ['section' => 'advanced', 'content' => 'footer'])}
+	{/if}
+{/if}
+{if $templateOptions['body'] == 'clear'}
+	<footer class="section rem x b bg-de lrs bic-f footer hide-l">
+{else}
+	<footer class="section rem b bg-se lrs bic-f footer bov-wh-o-5 pt-6 hide-l">
+{/if}
+	<div class="container max-w-xxl mb-n5">
+		{if !$locked_for_unregistered_yn}
+			{if !TextFieldsService::_empty('textfooter-1', $language_id)}<div class="mb-5 pb-3 bo-b-s-d c-mu textfooter-1">{!_'textfooter-1'}</div>{/if}
+			{if !($type == 'order-shipment' || $type == 'order-checkout')}
+				{if $owner->phone || $owner->email || count($social_networks)}
+					<nav class="mb-5 d-flex flex-wrap ai-c jc-c-v ta-c-v fs-4 c-wh ftr_row">
+						<strong n:if="$owner->phone" class="d-block w-100 mr-lg-4 mb-1 mb-lg-0 ftr_con"><a href="tel:{$owner->phone|replace:' ':''}" class="fg bg-so ico-sm sh-sm d-none d-lg-inline-flex mr-1" aria-label="{_'Phone'}"><i class="fa fa-phone" aria-hidden="true"></i></a> <a href="tel:{$owner->phone|replace:' ':''}">{$owner->phone}</a></strong>
+						<span n:if="$owner->email" class="d-block w-100 mb-1 mb-lg-0 ftr_con"><a href="mailto:{$owner->email}" class="fg bg-so ico-sm sh-sm d-none d-lg-inline-flex mr-1" aria-label="{_'Email'}"><i class="fa fa-envelope-o" aria-hidden="true"></i></a> <a href="mailto:{$owner->email}" itemprop="email">{$owner->email}</a></span>
+						<span class="ml-auto"></span>
+						<div class="d-flex mx-n1">
+							{foreach $social_networks as $social_network}
+								<a href="{if $social_network->link_url}{$social_network->link_url}{else}#{/if}" class="fg ico-md bg-so sh-sm mt-3 mt-lg-0 mx-1 {if !$social_network->link_url}no-link NoScroll{/if} ftr_ico c-wh bg-pr jc-c tra-trx-11 tra-try-11 ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4"{if $social_network->link_url} target="_blank" rel="noopener"{/if} title="{$social_network->name}">{if $social_network->image_yn}<img src="#" data-src="{$social_network->src}" class="img-fluid-2 ImgLazy" alt="{$social_network->name}">{elseif $social_network->icon_yn}<i class="fa fa-{$social_network->icon}" aria-hidden="true"></i>{/if}</a>
+							{/foreach}
+						</div>
+					</nav>
+					<hr class="mt-0 mb-5">
+				{/if}
+				<div class="row ta-sm-c-v c-mu ftr_top ftr_info">
+					<div n:if="$isBottomMenu" class="col-xl-17 fw-r c-wh">
+						{control bottomMenu}
+					</div>
+					<aside class="col-xl-7 mb-3 c-wh {if $isBottomMenu} ta-c-v ta-sm-l {/if}" itemscope itemtype="http://schema.org/LocalBusiness">
+						<meta n:if="$owner->company" itemprop="name" content="{$owner->company}"><meta n:if="!is_null($logoFileId)" itemprop="logo" content="{image $logoFileId}"><meta n:if="!is_null($logoFileId)" itemprop="image" content="{image $logoFileId}"><meta itemprop="priceRange" content="$$$$$$$"><meta itemprop="url" content="{link //Category:homepage}"><meta n:if="$owner->phone" itemprop="telephone" content="{$owner->phone}">
+						<strong class="d-block text-uppercase mb-2 title">{_'Contact us'}</strong>
+						<address class="{if $isBottomMenu} d-sm-flex {/if}ftr_address" itemprop="address" itemscope itemtype="http://schema.org/PostalAddress"><a href="{$owner->google_maps_search_url}" class="fg bg-so ico-sm sh-sm mb-1 mb-sm-0 mr-sm-2" target="_blank" rel="noopener" aria-label="{_'Address'}"><i class="fa fa-map-marker" aria-hidden="true"></i></a><span class="d-block d-xl-inline lct-block">{if $owner->company}<span class="d-block d-xl-inline lct-block" itemprop="name">{$owner->company}</span><span class="d-inline d-xl-block lct-inline"></span>{/if}{if $owner->street}<span class="fs-2" itemprop="streetAddress">{$owner->street}</span><span class="d-inline d-xl-block lct-inline"></span>{/if}<span class="d-inline d-xl-none lct-inline">, </span><span class="fs-2" n:if="$owner->zip" itemprop="postalCode">{$owner->zip} </span><span class="fs-2" n:if="$owner->city" itemprop="addressLocality">{$owner->city}</span>{if ($owner->zip || $owner->city) && $owner->state}, {/if}<span class="fs-2" n:if="$owner->state" itemprop="addressRegion">{$owner->state}</span>{if ($owner->zip || $owner->city || $owner->state) && $owner->country_name}, {/if}<span class="fs-2" n:if="$owner->country_name" itemprop="addressCountry" itemscope itemtype="http://schema.org/Country"><meta itemprop="name" content="{$owner->country_id|upper}">{$owner->country_name}</span></span></address>
+						<address n:if="$owner->google_maps_search_url_2" class="{if $isBottomMenu} d-sm-flex {/if}ftr_address"><a href="{$owner->google_maps_search_url_2}" class="fg bg-so ico-sm sh-sm mb-1 mb-sm-0 mr-sm-2" target="_blank" rel="noopener" aria-label="{_'Address'}"><i class="fa fa-map-marker" aria-hidden="true"></i></a><div class="d-block mb-all-0">{!_'second-address'}</div></address>
+						<div n:if="$owner->opening_hours" class="d-sm-flex ai-c mb-3"><span class="fg bg-so ico-sm sh-sm mb-1 mb-sm-0 mr-sm-2"><i class="fa fa-calendar c-mu" aria-hidden="true"></i></span><div class="d-block d-xl-inline lct-block">{!$owner->opening_hours}</div></div>
+						<div n:if="$writeus_active_yn" id="WriteUs" class="d-sm-flex ai-c mb-3 ContactModal" data-toggle="modal" data-target=".contactUs" data-id="{_'Quick contact'}"><a href="#" class="fg bg-so ico-sm sh-sm mb-1 mb-sm-0 mr-sm-2 NoScroll" aria-label="{_'Write us'}"><i class="fa fa-paper-plane-o" aria-hidden="true"></i></a><a href="#" class="d-block d-xl-inline lct-block NoScroll">{_'Quick contact'}</a></div>
+						<div n:if="!TextFieldsService::_empty('textfooter-3', $language_id)" class="pb-3 mb-all-0 textfooter-3">{!_'textfooter-3'}</div>
+					</aside>
+				</div>
+				<hr class="mt-0 mb-5">
+			{/if}
+			<div n:if="!is_null($payment_method_logos)" class="text row flex-wrap pb-2 c-mu jc-c-v ftr_pay">{!$payment_method_logos}</div>
+			<div n:if="!TextFieldsService::_empty('textfooter-2', $language_id)" class="mb-4 c-wh textfooter-2">{!_'textfooter-2'}</div>
+			{control backlinks limit => 100}
+		{/if}
+		{var $actual_year $actual_time|date:'Y'}{var $project_creation_year $project_creation_time|date:'Y'}
+		<p class="fs-2 mb-5 c-mu">&copy;<span n:if="$actual_year > $project_creation_year">{$project_creation_time|date:'Y'} - </span>{$actual_year}<span n:if="$owner->company"> {$owner->company}</span>{if !$locked_for_unregistered_yn}<span>, <a href="{href sitemap}" class="text-lowercase">{_'Site map'}</a></span><span>, <a href="{link Feed:rss}">{_'RSS'}</a></span>{/if}<span n:if="$cookies_agreement->active" class="ContactModal" data-toggle="modal" data-target="#cookiesDialog" data-id="Cookies">, <a href="#" class="NoScroll">{_'Cookies settings'}</a></span>, {upgatecopyright}</p>
+	</div>
+</footer>

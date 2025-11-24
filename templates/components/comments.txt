@@ -1,0 +1,53 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{snippet commentsAjax}
+	{var $sni 5}
+	{default $endDiv => false}
+	{if $commentAddForm}
+		{form $commentAddForm class => "ajax pb-2 ta-l max-w-xl ca-c-v comments-form"}
+			<div class="row anim-i anim-fade-up">
+				<div class="col-md-12">
+					<div class="form-group">{input comment class => "form-control", placeholder => "Your comment", text => ""}</div>
+				</div>
+				<div class="col-md-12">
+					<div class="form-group">{input name class => "form-control", placeholder => "Your name", text => ""}</div>
+					<div class="form-group">{input email class => "form-control", placeholder => "Your email", text => ""}</div>
+					<div class="hidden">{input nospam}{input send}</div>
+					<div class="form-group"><button type="button" class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm" name="formSendButton">{_'Send'}</button></div>
+				</div>
+			</div>
+		{/form}
+	{/if}
+	{if count($comments)}
+		<div class="comments-list ta-c max-w-xl ca-c-v clp-xs anim-i anim-fade-up SNIcontainer" data-next-items="{$sni}">
+			{if $commentAddForm && $templateOptions['content'] != 'reset-collapse'}
+				<a href="#collapseComments" class="btn fg bg-wh btn-block btn-block-max btn-clp mb-5 collapsed NoScroll bov-bl-o-5 bgr-l5 sh-sm" role="button" aria-expanded="false" aria-controls="collapseComments" data-toggle="collapse" rel="nofollow">{_'Comments'} <i class="fa fa-angle-down transition ml-i" aria-hidden="true"></i></a>
+				<div id="collapseComments" class="collapse pb-2">
+				{var $endDiv true}
+			{/if}
+			{foreach $comments as $comment}
+				<article id="c-{$comment->comment_id}" class="pb-1 ta-l anim-i anim-fade-up media{if $iterator->counter > $sni} hidden{/if} SNIitem">
+					<div class="media-body">
+						<h5 class="h-6 mb-1 ff-base fw-b">{if $comment->name}{$comment->name}{/if}<a href="#comment-{$comment->comment_id}" class="c-mu ml-2"><time class="small fw-r" datetime="{$comment->time|date:'%Y-%m-%d %H:%M'}">{$comment->time|date:"%d. %m. %Y, %H:%M"}</time></a></h5>
+						<p>{!$comment->text|striptags|nl2br}</p>
+						{foreach $comment->childs as $child}
+							<div id="c-{$child->comment_id}" class="media">
+								<div class="media-body">
+									<h5 class="h-6 mb-1 ff-base fw-b">{if !TextFieldsService::_empty('admin-name-alternative', $language_id)}{_'admin-name-alternative'}{else}{if $child->name}{$child->name} ({_'Administrator'}){else}{_'Administrator'}{/if}{/if}<a href="#comment-{$child->comment_id}" class="c-mu ml-2"><time class="small fw-r" datetime="{$child->time|date:'%Y-%m-%d %H:%M'}">{$child->time|date:"%d. %m. %Y, %H:%M"}</time></a></h5>
+									{!$child->text}
+								</div>
+							</div>
+						{/foreach}
+					</div>
+				</article>
+			{/foreach}
+			<a href="#" class="a btn-link bo-t-s-d d-block pt-3 mb-4 rotate-n anim-i anim-fade-down NoScroll SNInextButton{if count($comments) <= $sni} hidden{/if}" role="button">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+			{if $endDiv}
+				</div>
+			{/if}
+		</div>
+	{/if}
+{/snippet}

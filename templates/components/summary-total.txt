@@ -1,0 +1,202 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $class => false}
+{default $classTable => false}
+{default $products_yn => true}
+{default $products_details_yn => false}
+{default $header_yn => true}
+{default $endCardBody => false}
+{if $products_details_yn}
+	{if $templateOptions['cols_uni']}
+		<aside class="card-uni x b bg-pr d-none d-xl-block summary-total">
+	{else}
+		<aside class="card bg-wh d-none d-xl-flex summary-total sh-md">
+	{/if}
+		{if $templateOptions['cols_uni']}
+			<h3 class="card-header-uni h-4 bo-b-s-d">{_'Summary of order'}</h3>
+		{else}
+			<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'Summary of order'}</header>
+			<div class="card-body x b bg-wh p-0">
+			{var $endCardBody true}
+		{/if}
+{/if}
+{if $header_yn && !$products_details_yn}
+	<table class="table table-condensed mb-0 ta-l bo-b-s-1 shp-ship">
+		<tbody>
+			<tr>
+				<td class="bo-0 p-0"><h2 id="ShipmentsHeader">{_'Summary of order'}</h2></td>
+				<td class=" d-none d-md-table-cell bo-0 shi-3"></td>
+				<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r bo-0 c-mu rem-2 italic shi-4">({_'excl. VAT'})</td>
+				<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r bo-0 c-mu rem-2 italic{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if ($customer->show_with_vat_yn && $customer->show_vat_label_yn) || !$customer->show_with_vat_yn}({_'incl. VAT'}){/if}</td>
+			</tr>
+		</tbody>
+	</table>
+{/if}
+{if $products_yn && $products}
+	<table class="table{if !$templateOptions['cols_fixed']} table-condensed table-md-0{/if} table-head-n ta-l mb-0{if !$products_details_yn} table-md-0{/if}">
+		<tbody>
+			{* Products *}
+			{if $products_details_yn}
+				{foreach $products as $key_name => $product}
+					{if !$product->related_cart_product_id || in_array($product->related_type,['addon'])}
+						{var $cartGiftProduct NULL}
+						{if $product->gift_cart_product_id && isset($products[$product->gift_cart_product_id])}
+							{var $cartGiftProduct $products[$product->gift_cart_product_id]}
+						{/if}
+						<tr>
+							<td class="pl-xl-4 pr-0">
+								<a href="{$product->info->link}" class="d-block fw">{if $product->quantity > 1}{$product->quantity} x {/if}{$product->info->title}</a>
+								<small n:if="$product->info->options || $product->info->configuration || $product->length || $cartGiftProduct" class="c-mu d-block lh-md">
+									{if $product->info->options}
+										{foreach $product->info->options as $option_name => $option_value}{$option_name}: {$option_value}.	{/foreach}<br>
+									{/if}
+									{if $product->info->configuration}
+										+ {_'Your configuration'}.<br>
+									{/if}
+									{if $product->length}
+										{_'Length'}: {$product->length} {$product->info->length_unit}.<br>
+									{/if}
+									{if $cartGiftProduct}
+										{_'Gift'}: {$cartGiftProduct->info->title}.<br>
+									{/if}
+								</small>
+							</td>
+							<td class="ta-r ws-n pl-2 pr-xl-4">{if $customer->show_with_vat_yn}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$product->info->prices->total_without_vat|formatPrice} {_'excl. VAT'}">{$product->info->prices->total_with_vat|formatPrice}</abbr>{else}{$product->info->prices->total_without_vat|formatPrice}{if $customer->show_vat_label_yn} <div n:if="!$customer->vat_removed_yn" class="small c-mu">({$product->info->prices->total_with_vat|formatPrice}<br>{_'incl. VAT'})</div>{/if}{/if}</td>
+						</tr>
+						{if $product->gift_discount_cart_product_id && isset($products[$product->gift_discount_cart_product_id])}
+							{var $cartGiftProduct $products[$product->gift_discount_cart_product_id]}
+							<tr>
+								<td class="pl-xl-4 pr-0">
+									<span href="" class="d-block fw">{if $cartGiftProduct->quantity > 1}{$cartGiftProduct->quantity} x {/if}{_'Discount'}: {if $cartGiftProduct->percent_discount != 100}{$cartGiftProduct->percent_discount} %{else}{_'Free'}{/if}</span>
+								</td>
+								<td class="ta-r ws-n pl-2 pr-xl-4">{if $customer->show_with_vat_yn}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$cartGiftProduct->total_without_vat|formatPrice} {_'excl. VAT'}">{$cartGiftProduct->total_with_vat|formatPrice}</abbr>{else}{$cartGiftProduct->total_without_vat|formatPrice}{if $customer->show_vat_label_yn} <div n:if="!$customer->vat_removed_yn" class="small c-mu">({$cartGiftProduct->total_with_vat|formatPrice}<br>{_'incl. VAT'})</div>{/if}{/if}</td>
+							</tr>
+						{/if}
+					{/if}
+				{/foreach}
+			{else}
+				<tr>
+					<td class="fw pr-0">{_'Products'}</td>
+					<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r ws-n shi-4">{$products_total['withoutDiscounts']['without_vat']|formatInvoicePrice} </td>
+					<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r ws-n{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$products_total['withoutDiscounts']['without_vat']|formatInvoicePrice} {_'excl. VAT'}">{$products_total['withoutDiscounts']['with_vat']|formatInvoicePrice}</abbr>{else}{$products_total['withoutDiscounts']['without_vat']|formatInvoicePrice}{/if}</td>
+				</tr>
+			{/if}
+			{* Discount voucher, Sphere card, Carte *}
+			{if $voucher != null && $voucher->correct != false}
+				<tr class="cart-discount">
+					<td class="fw{if $products_details_yn} pl-xl-4{/if} pr-0">
+						{var $voucher_amount ""}
+						{if isset($voucher->type) && ($voucher->type == 'percentage' || $voucher->type == 'percent')}
+							{var $voucher_amount " ".$voucher->amount."%"}
+						{/if}
+						{if $voucher->isVoucher()}
+							{_'Discount voucher'}{$voucher_amount} <small class="c-mu d-block lh-md">({$voucher->voucherCode})</small>
+						{elseif $voucher->isSphereCard()}
+							{_'Discount card'}{$voucher_amount}<small class="c-mu d-block lh-md"> - {_'Sphere card'}</small>
+						{elseif $voucher->isCarte()}
+							{_'Discount card'}{$voucher_amount}<small class="c-mu d-block lh-md"> - {_'Carte'}</small>
+						{elseif $voucher->isPaymentShipmentFree()}
+							{_'Discount voucher'}{$voucher_amount} <small class="c-mu d-block lh-md">{_'Shipment and payment free'} ({$voucher->voucherCode})</small>
+						{/if}
+					</td>
+					{if $products_details_yn}
+						<td class="ta-r ws-n pr-xl-4">{if $voucher->isPaymentShipmentFree()}--{else}{if $customer->show_with_vat_yn}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$voucher->priceWithoutVat|formatPrice} {_'excl. VAT'}">{$voucher->price|formatPrice}</abbr>{else}{$voucher->priceWithoutVat|formatPrice}<div n:if="!$customer->vat_removed_yn && $products_details_yn && !$customer->show_with_vat_yn && $customer->show_vat_label_yn" class="small c-mu lh-md">({$voucher->price|formatPrice}<br>{_'incl. VAT'})</div>{/if}{/if}</td>
+					{else}
+						<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r ws-n shi-4">{if $voucher->isPaymentShipmentFree()}--{else}{$voucher->priceWithoutVat|formatPrice}{/if}</td>
+						<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r ws-n{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$voucher->priceWithoutVat|formatPrice} {_'excl. VAT'}">{$voucher->price|formatPrice}</abbr>{else}{$voucher->priceWithoutVat|formatPrice}{/if}</td>
+					{/if}
+				</tr>
+			{/if}
+			{* Quantity discount *}
+			{if $quantityDiscount}
+				<tr class="cart-discount">
+					<td class="fw{if $products_details_yn} pl-xl-4{/if} pr-0">
+						{_'Quantity discount'}{if $quantityDiscount->type == "percent"} {$quantityDiscount->discount}%{/if}<br>
+						<small class="c-mu d-block lh-md">({_'for purchase from'} {$quantityDiscount->from|formatPrice}{if $quantityDiscount->to} {_'to'} {$quantityDiscount->to|formatPrice}{/if})</small>
+					</td>
+					{if $products_details_yn}
+						<td class="ta-r ws-n pr-xl-4">{if $quantityDiscount->with_vat != 0}-{/if}{if $customer->show_with_vat_yn}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$quantityDiscount->without_vat|formatPrice} {_'excl. VAT'}">{$quantityDiscount->with_vat|formatPrice}</abbr>{else}{$quantityDiscount->without_vat|formatPrice}<div n:if="!$customer->vat_removed_yn && $products_details_yn && !$customer->show_with_vat_yn && $customer->show_vat_label_yn" class="small c-mu lh-md">({$quantityDiscount->with_vat|formatPrice}<br>{_'incl. VAT'})</div>{/if}</td>
+					{else}
+						<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r ws-n shi-4">{if $quantityDiscount->with_vat != 0}-{/if}{$quantityDiscount->without_vat|formatPrice}</td>
+						<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r ws-n{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if $quantityDiscount->with_vat != 0}-{/if}{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$quantityDiscount->without_vat|formatPrice} {_'excl. VAT'}">{$quantityDiscount->with_vat|formatPrice}</abbr>{else}{$quantityDiscount->without_vat|formatPrice}{/if}</td>
+					{/if}
+				</tr>
+			{/if}
+			{* Loayalty points *}
+			<tr n:if="$loyalty_system_active && $buyingPoints && $points != 0" class="cart-discount">
+				<td class="fw{if $products_details_yn} pl-xl-4{/if} pr-0">{$points} {_'points', $points} {_'from the loyalty system'}</td>
+				<td class="ta-r ws-n{if $products_details_yn} pr-xl-4{/if}">{if $customer->show_with_vat_yn || !$customer->show_with_vat_yn}{if $discountMoney != null}-{$discountMoney|formatPrice}{/if}{elseif !$customer->show_with_vat_yn}{if $discountMoney != null}-{$discountMoneyWithoutVat|formatPrice}{/if}{/if}</td>
+			</tr>
+		</tbody>
+	</table>
+	<hr class="bo-b-s-1 my-0">
+{/if}
+{if ($loyalty_system_active_order && $received_points) || $shipment_data || $payment_data}
+	<table class="table{if !$templateOptions['cols_fixed']} table-condensed{/if} table-head-n ta-l mb-0{if !$products_details_yn} table-md-0{/if}">
+		<tbody>
+			<tr n:if="$loyalty_system_active_order && $received_points">
+				<td class="fw{if $products_details_yn} pl-xl-4{/if} pr-0">{!_'To the loyalty system'}</td>
+				<td class="ta-r ws-n pl-2{if $products_details_yn} pr-xl-4{/if}"><abbr data-toggle="popover" data-content="{!$loyalty_system_table}">{$received_points}</abbr></td>
+			</tr>
+			<tr n:if="$shipment_data">
+				<td class="fw{if $products_details_yn} pl-xl-4{/if} pr-0">{_'Shipping'}{if $shipment_data->name} <small class="c-mu d-block">{$shipment_data->name}</small>{/if}</td>
+				{if $products_details_yn}
+					<td class="ta-r ws-n pr-xl-4">{if $customer->show_with_vat_yn}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$shipment_data->price_without_vat|formatInvoicePrice} {_'excl. VAT'}">{$shipment_data->price|formatInvoicePrice}</abbr>{else}{$shipment_data->price_without_vat|formatInvoicePrice}<div n:if="!$customer->vat_removed_yn && $products_details_yn && !$customer->show_with_vat_yn && $customer->show_vat_label_yn" class="small c-mu">({$shipment_data->price|formatInvoicePrice}<br>{_'incl. VAT'})</div>{/if}</td>
+				{else}
+					<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r ws-n shi-4">{$shipment_data->price_without_vat|formatInvoicePrice}</td>
+					<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r ws-n{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$shipment_data->price_without_vat|formatInvoicePrice} {_'excl. VAT'}">{$shipment_data->price|formatInvoicePrice}</abbr>{else}{$shipment_data->price_without_vat|formatInvoicePrice}{/if}</td>
+				{/if}
+			</tr>
+			<tr n:if="$payment_data">
+				<td class="fw{if $products_details_yn} pl-xl-4{/if} pr-0">{_'Payment'}{if !($shipment_data && $shipment_data->default_yn)} <small class="c-mu d-block">{$payment_data->name}</small>{/if}</td>
+				{if $products_details_yn}
+					<td class="ta-r ws-n pr-xl-4">{if $customer->show_with_vat_yn}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$payment_data->price_without_vat|formatInvoicePrice} {_'excl. VAT'}">{$payment_data->price|formatInvoicePrice}</abbr>{else}{$payment_data->price_without_vat|formatInvoicePrice}<div n:if="!$customer->vat_removed_yn && $products_details_yn && !$customer->show_with_vat_yn && $customer->show_vat_label_yn" class="small c-mu">({$payment_data->price|formatInvoicePrice}<br>{_'incl. VAT'})</div>{/if}</td>
+				{else}
+					<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r ws-n shi-4">{$payment_data->price_without_vat|formatInvoicePrice}</td>
+					<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r ws-n{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}<abbr n:tag-if="!$customer->vat_removed_yn && $customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$payment_data->price_without_vat|formatInvoicePrice} {_'excl. VAT'}">{$payment_data->price|formatInvoicePrice}</abbr>{else}{$payment_data->price_without_vat|formatInvoicePrice}{/if}</td>
+				{/if}
+			</tr>
+		</tbody>
+	</table>
+	<hr class="bo-b-s-1 my-0">
+{/if}
+<table class="table{if !$templateOptions['cols_fixed']} table-condensed{/if} table-head-n mb-0{if $products_details_yn}{if !$templateOptions['cols_uni']} ta-c{/if}{else} ta-l table-md-0{/if}">
+	<tbody>
+		{if $customer->show_with_vat_yn}
+			<tr n:if="!$customer->vat_removed_yn && $customer->show_vat_label_yn" class="fw">
+				<td class="pr-0{if $products_details_yn} pl-xl-4 ta-l{/if}">{_'Total'} <small class="c-mu rem-2">({_'excl. VAT'})</small></td>
+				<td class="ta-r{if $products_details_yn} ws-n pl-2 pr-xl-4{/if}">
+					<span class="ws-n fw-b">{$total->without_vat|formatInvoiceOrderPrice}</span>
+				</td>
+			</tr>
+			<tr class="fw">
+				<td n:if="!$products_details_yn" class="pr-0 fs-4">{_'Total'} <small n:if="$customer->show_vat_label_yn" class="c-mu rem-2">({if $customer->vat_removed_yn}{_'excl. VAT'}{else}{_'incl. VAT'}{/if})</small></td>
+				<td{if $products_details_yn} colspan="2"{/if} class="{if !$products_details_yn}ta-r{/if}{if $products_details_yn} px-xl-4{/if}">
+					{if $products_details_yn}{_'Total'} <small n:if="$customer->show_vat_label_yn" class="c-mu rem-2">({if $customer->vat_removed_yn}{_'excl. VAT'}{else}{_'incl. VAT'}{/if})</small><br>{/if} <span class="ws-n fw-b {if $total->with_vat > 99}fs-6{else}fs-7{/if}">{$total->with_vat|formatInvoiceOrderPrice}</span>
+				</td>
+			</tr>
+		{else}
+			<tr class="fw">
+				<td n:if="!$products_details_yn" class="pr-0">{_'Total'} <small class="c-mu rem-2">({_'excl. VAT'})</small></td>
+				<td class="{if !$products_details_yn}ta-r{/if}{if $products_details_yn} px-xl-4{/if}">
+					{if $products_details_yn}{_'Total'} <small class="c-mu rem-2">({_'excl. VAT'})</small><br>{/if} <span class="ws-n fw-b {if $total->without_vat > 99}fs-6{else}fs-7{/if}">{$total->without_vat|formatInvoiceOrderPrice}</span>
+				</td>
+			</tr>
+			<tr n:if="!$customer->vat_removed_yn && $customer->show_vat_label_yn" class="fw">
+				<td n:if="!$products_details_yn" class="pr-0">{_'Total'} <small class="c-mu rem-2">({if $customer->vat_removed_yn}{_'excl. VAT'}{else}{_'incl. VAT'}{/if})</small></td>
+				<td class="{if !$products_details_yn}ta-r{/if}{if $products_details_yn} px-xl-4{/if}">
+					{if $products_details_yn}{_'Total'} <small class="c-mu rem-2">({if $customer->vat_removed_yn}{_'excl. VAT'}{else}{_'incl. VAT'}{/if})</small><br>{/if} <span class="ws-n fw-b">{$total->with_vat|formatInvoiceOrderPrice}</span>
+				</td>
+			</tr>
+		{/if}
+	</tbody>
+</table>
+{if $products_details_yn}
+		{if $endCardBody}
+			</div>
+		{/if}
+	</aside>
+{/if}

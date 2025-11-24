@@ -1,0 +1,150 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link       http://www.upgates.com
+ * @category   UPgates
+ * @package    UPgates
+ * @version    7.0
+*}
+{if !isset($productTemplate)}
+	{var $productTemplate false}
+{/if}
+{if $productTemplate == 1}
+	{include 'product-modules.phtml', part => 'accessories'}
+{/if}
+@{var $productDetailParametersCount count($product->parameters->visibleInDetail)}
+@{var $customTabs $product->meta->product_tab1 || $product->meta->product_tab2}
+@{if ($product->info->description || $customTabs || $productDetailParametersCount || $product->filesCount || $product->info->form_id || ((count($product->reviews) || $productOrdered) && $allow_yn->shop && $rating_and_reviews_yn) || count($product->articles) || ($widgets['comments']->isActive() && $product->info->comments_yn))}
+	<div id="long-desc" class="section x bg-de lrs">
+		<div class="container max-w-xxl">
+			<div class="card b bg-wh description-tabs sh-md">
+				<div class="card-header bo-b-s-d fs-v pos-sy active-line ac-b">
+					<ul id="tabs-pdd" class="nav nav-tabs ta-c" role="tablist">
+						{var $active "active"}
+						<li n:if="$product->info->description || $productDetailParametersCount" class="nav-item" role="presentation"><a href="#description" id="description-tab" class="nav-link {$active} NoScroll" rel="nofollow" data-toggle="tab" role="tab" aria-controls="description"{if $active} aria-selected="true"{else} aria-selected="false"{/if} data-scroll-id="long-desc">{_'Description'}</a>{var $active ""}</li>
+						<li n:if="$product->meta->product_tab1" class="nav-item" role="presentation"><a href="#custom1" id="custom1-tab" class="nav-link product_tab1 {$active} NoScroll" rel="nofollow" data-toggle="tab" role="tab" aria-controls="custom1"{if $active} aria-selected="true"{else} aria-selected="false"{/if} data-scroll-id="long-desc">{_'Custom tab 1'}</a>{var $active ""}</li>
+						<li n:if="$product->meta->product_tab2" class="nav-item" role="presentation"><a href="#custom2" id="custom2-tab" class="nav-link product_tab2 {$active} NoScroll" rel="nofollow" data-toggle="tab" role="tab" aria-controls="custom2"{if $active} aria-selected="true"{else} aria-selected="false"{/if} data-scroll-id="long-desc">{_'Custom tab 2'}</a>{var $active ""}</li>
+						<li n:if="(count($product->reviews) || ($productOrdered && (!$reviewWritten || !$productRated))) && $allow_yn->shop && $rating_and_reviews_yn" class="nav-item" role="presentation"><a href="#reviews" id="reviews-tab" class="nav-link {$active} NoScroll" rel="nofollow" data-toggle="tab" role="tab" aria-controls="reviews"{if $active} aria-selected="true"{else} aria-selected="false"{/if} data-scroll-id="long-desc">{_'Reviews'}<span n:if="count($product->reviews)" class="fg bg-so ml-i badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$product->reviews_count}</span></a>{var $active ""}</li>
+						<li n:if="count($product->articles)" class="nav-item" role="presentation"><a href="#articles" id="articles-tab" class="nav-link {$active} NoScroll" rel="nofollow" data-toggle="tab" role="tab" aria-controls="articles"{if $active} aria-selected="true"{else} aria-selected="false"{/if} data-scroll-id="long-desc">{_'Articles'}<span class="fg bg-so ml-i badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$product->articles_count}</span></a>{var $active ""}</li>
+						<li n:if="$product->info->form_id && $cart_enable" class="nav-item" role="presentation"><a href="#demand-form" id="demand-form-tab" class="nav-link {$active} NoScroll" rel="nofollow" data-toggle="tab" role="tab" aria-controls="demand-form"{if $active} aria-selected="true"{else} aria-selected="false"{/if} data-scroll-id="long-desc">{$widgets['dynamicForm']->getFormName()}</a>{var $active ""}</li>
+						<li n:if="$widgets['comments']->isActive() && $product->info->comments_yn" class="nav-item" role="presentation"><a href="#discussion" id="discussion-tab" class="nav-link {$active} NoScroll" rel="nofollow" data-toggle="tab" role="tab" aria-controls="discussion"{if $active} aria-selected="true"{else} aria-selected="false"{/if} data-scroll-id="long-desc">{_'Discussion'}{control comments type => 'count', countString => "<span class='fg bg-so ml-i badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4'>%d</span>"}</a>{var $active ""}</li>
+					</ul>
+				</div>
+				<div class="card-body bo-t-s-0 pt-6 pr-sm-5 pl-sm-5 pb-6 tab-content">
+					{var $active "active show"}
+					{if $product->info->description || $product->filesCount || $productDetailParametersCount}
+						<div id="description" class="tab-pane fade{if !$product->filesCount && $productDetailParametersCount == 0} max-w-xl ca-c-v{/if} {$active}" role="tabpanel" aria-labelledby="description-tab"{if !$product->info->short_description} itemprop="description"{/if}>
+							<div n:tag-if="$product->filesCount || $productDetailParametersCount" class="row ta-c mb-n5">
+								<div n:if="$product->info->description" class="{if $product->filesCount || $productDetailParametersCount}col-lg-12 col-xl-15 {/if}ta-l text">
+									<span class="text-start"></span>
+									{!$product->info->description}
+									<div class="pb-3"></div>
+								</div>
+								<div n:if="$productDetailParametersCount || $product->filesCount" class="col-lg-12 col-xl-9 ta-l">
+									{if $productDetailParametersCount}
+										<div class="h-4 pb-2 m-0">{_'Parameters'}</div>
+										{include 'product-modules.phtml', part => 'parameters', class => 'ml-0'}
+										<div class="pb-5"></div>
+									{/if}
+									{if $product->filesCount}
+										<div class="h-4 pb-2 m-0 print-n">{_'Download'}</div>
+										{include 'downloads.phtml', files => $product->files, horizontal => true, meta => $product->meta, class => 'print-n', header => false, templateOptions => extend($templateOptions, ['section' => false])}
+									{/if}
+								</div>
+							</div>
+							{var $active ""}
+						</div>
+					{/if}
+					@{if $product->meta->product_tab1}
+						<div id="custom1" class="tab-pane fade mb-n4 max-w-xl ca-c-v text product_tab1-pane {$active}" role="tabpanel" aria-labelledby="custom1-tab">{snippet customFields-product_tab1}<span class="text-start"></span>{!$product->meta->product_tab1}<div class="clearfix"></div>{/snippet}{var $active ""}</div>
+					@{/if}
+					@{if $product->meta->product_tab2}
+						<div id="custom2" class="tab-pane fade mb-n4 max-w-xl ca-c-v text product_tab2-pane {$active}" role="tabpanel" aria-labelledby="custom2-tab">{snippet customFields-product_tab2}<span class="text-start"></span>{!$product->meta->product_tab2}<div class="clearfix"></div>{/snippet}{var $active ""}</div>
+					@{/if}
+					@{if (count($product->reviewsAll) || ($productOrdered && (!$reviewWritten || !$productRated))) && $allow_yn->shop && $rating_and_reviews_yn}
+						<div id="reviews" class="tab-pane fade{if $productOrdered && (!$reviewWritten || !$productRated)} pb-2{/if} max-w-lg print-n ca-c-v {$active} ProductReviews" role="tabpanel" aria-labelledby="reviews-tab">
+							{if $productOrdered && (!$reviewWritten || !$productRated)}
+								<div n:if="!TextFieldsService::_empty('alert-reviews', $language_id)" class="alert alert-in mb-5">{!_'alert-reviews'}</div>
+								<div class="mb-5 RatingReview">
+									{if $productRated}
+										<div class="h-3">{_'Your rating'}</div>
+										{control rating productId => $product->product_id, customerId => $customer->customer_id}
+									{else}
+										<div class="alert alert-su px-sm-5 pt-sm-5 pb-sm-4 RatingInfo">
+											<div class="h-2 mb-1">{_'Your rating'}</div>
+											<div class="pb-2">{_'Rate this product by following stars'}{if $loyalty_system_active_community} {_'and get'} <strong>{$ratingPoints} {_'points', $ratingPoints}</strong> {_'to the loyalty system'}{/if}</div>
+											{control rating productId => $product->product_id, customerId => $customer->customer_id}
+										</div>
+									{/if}
+								</div>
+								<div class="mb-2 ReviewEditor{if !$productRated} hidden{/if}">
+									<div class="h-3">{_'Your review'}</div>
+									{control review}
+								</div>
+								<hr n:if="count($product->reviewsAll) && $productRated" class="mt-5 mb-4">
+							{/if}
+							{snippet reviewsAjax}
+								{if count($product->reviewsAll)}
+									{var $sni 7}
+									<div class="mb-n3 ta-l SNIcontainer" data-next-items="{$sni}">
+										{foreach $product->reviewsAll as $review}
+											<div id="review-{$review->customer_id}" class="a-i{if $iterator->counter > $sni} hidden{/if} SNIitem" data-product-id="{$product->product_id}" data-customer-id="{$review->customer_id}" itemprop="review" itemscope itemtype="http://schema.org/Review">
+												<hr n:if="!$iterator->isFirst()" class="my-4">
+												<h3 itemprop="author" itemscope itemtype="http://schema.org/Person"><span itemprop="name">{if $review->customer_nick}{$review->customer_nick}{else}{$review->customer_name}{/if}</span> <time class="ml-1 ff-base rem-2" datetime="{$review->creation_time|date:'%Y-%m-%d %H:%M'}"><a href="#review-{$review->customer_id}" class="c-mu" rel="nofollow">{$review->creation_time|date:"%d. %m. %Y, %H:%M"}</a></time>{if $customer->loggedIn && ($customer->customer_id == $review->customer_id)}<small class="ml-2 ff-base rem-2"><a href="{link :Customer:productReview product_id => $product->product_id}" rel="nofollow">{_'Edit my review'}</a></small>{/if}{if !TextFieldsService::_empty('review-item-tooltip', $language_id)}<a href="#" class="mx-1 c-mu rem-3" data-toggle="modal" data-target=".reviewsVerified" rel="nofollow" aria-hidden="true"><i class="fa fa-info-circle" aria-hidden="true"></i></a>{/if}</h3>
+												<meta itemprop="datePublished" content="{$review->creation_time|date:"%Y-%m-%dT%H:%M"}">
+												<div class="mb-3 small">{control rating productId => $product->product_id, customerId => $review->customer_id, ratable => false, showVoteCount => false, componentName => $review->customer_id}</div>
+												<p id="reviewPositives-{$review->rating_review_id}" class="positive"><i class="fa fa-plus-circle fa-lg mr-i c-su" aria-hidden="true"></i><span class="sr-only">{_'Positives'}</span>{!$review->positives|trim:150}<a n:if="strlen($review->positives) > 150" href="#" class="ShowMoreReview" rel="nofollow">{_'more'}</a></p>
+												<p id="reviewPositives-{$review->rating_review_id}-all" class="positive hidden"><i class="fa fa-plus-circle fa-lg mr-i c-su" aria-hidden="true"></i><span class="sr-only">{_'Positives'}</span>{!$review->positives}</p>
+												<p id="reviewNegatives-{$review->rating_review_id}" class="negative"><i class="fa fa-minus-circle fa-lg mr-i c-da" aria-hidden="true"></i><span class="sr-only">{_'Negatives'}</span>{!$review->negatives|trim:150}<a n:if="strlen($review->negatives) > 150" href="#" class="ShowMoreReview" rel="nofollow">{_'more'}</a></p>
+												<p id="reviewNegatives-{$review->rating_review_id}-all" class="negative hidden"><i class="fa fa-minus-circle fa-lg mr-i c-da" aria-hidden="true"></i><span class="sr-only">{_'Negatives'}</span>{!$review->negatives}</p>
+												<meta itemprop="reviewBody" content="{if $review->positives}{_'Positives'}: {$review->positives}{else}--{/if}{if $review->negatives}{_'Negatives'}: {$review->negatives}{else}--{/if}">
+												<article n:if="$review->answer_yn" id="c-{$review->rating_review_id}" class="pb-3 ta-l anim-i anim-fade-up media">
+													<div class="media-body">
+														<div class="media">
+															<div class="media-body">
+																<h5 class="h-6 ff-base fw-b">
+																	{if $review->answer_user_name}{$review->answer_user_name} ({_'Administrator'}){else}{_'Administrator'}{/if}
+																	<a href="#answer-{$review->rating_review_id}" class="c-mu ml-2"><time class="small fw-r" datetime="{$review->answer_creation_time|date:'%Y-%m-%d %H:%M'}">{$review->answer_creation_time|date:"%d. %m. %Y, %H:%M"}</time></a>
+																</h5>
+																{!$review->answer_text}
+															</div>
+														</div>
+													</div>
+												</article>
+												{if $customer->customer_id != $review->customer_id}
+													{var $reviewRatingValue $review->helpful_count > 0 ? $review->helpful_yes_count / $review->helpful_count : 0}
+													<p class="fs-2 c-mu review-help">{_'Was this review helpful?'} <a href="#"{if $customer->loggedIn} class="ml-1 ReviewHelpful"{else} data-toggle="modal" data-target=".loginDialog"{/if} data-helpful="1" rel="nofollow"><i class="fa fa-thumbs-up fa-lg" aria-hidden="true"></i> {_'Yes'}</a><small class="ml-1">({$review->helpful_yes_count})</small> <a href="#"{if $customer->loggedIn} class="ml-1 ReviewHelpful"{else} data-toggle="modal" data-target=".loginDialog"{/if} data-helpful="0" rel="nofollow"><i class="fa fa-thumbs-down fa-lg" aria-hidden="true"></i> {_'No'}</a><small class="ml-1">({$review->helpful_count-$review->helpful_yes_count})</small></p>
+												{/if}
+											</div>
+										{/foreach}<a n:if="count($product->reviewsAll) > $sni" href="#" class="btn-link bo-t-s-d d-block pt-3 mt-4 mb-3 rotate-n{if count($product->reviewsAll) <= $sni} hidden{/if} NoScroll SNInextButton">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+									</div>
+								{/if}
+							{/snippet}
+						</div>
+						{var $active ""}
+					@{/if}
+					{if count($product->articles)}
+						{var $sni 7}
+						<div id="articles" class="tab-pane fade max-w-xl ca-c-v mb-n5 print-n {$active} SNIcontainer" data-next-items="{$sni}" role="tabpanel" aria-labelledby="articles-tab">
+							{foreach $product->articles as $article}
+								{include 'article-item.phtml', article => $article, iterator => $iterator, template_item_number => $product->meta->template_products_item, prefix => 'art', imgWidth => 300, sni => $sni}
+							{/foreach}<a n:if="count($product->articles) > $sni" href="#" class="a btn-link bo-t-s-d d-block pt-3 mb-5 rotate-n NoScroll SNInextButton">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+						</div>
+						{var $active ""}
+					{/if}
+					{if $product->info->form_id && $cart_enable}
+						<div id="demand-form" class="tab-pane fade max-w-xl ca-c-v print-n {$active}" role="tabpanel" aria-labelledby="demand-form-tab">{include 'dynamic-form-wrap.phtml', module => $product, meta => $product->meta, templateOptions => extend($templateOptions, ['section' => false])}{var $active ""}</div>
+					{/if}
+					@{if $widgets['comments']->isActive() && $product->info->comments_yn}
+						<div id="discussion" class="tab-pane fade mb-n5 print-n {$active}" role="tabpanel" aria-labelledby="discussion-tab">@{control comments templateOptions => extend($templateOptions, ['number' => $product->meta->template_comments, 'content' => 'reset-collapse'])}{var $active ""}</div>
+					@{/if}
+				</div>
+			</div>
+		</div>
+	</div>
+@{/if}
+{if $productTemplate == 2}
+	{include 'product-modules.phtml', part => 'accessories'}
+{/if}
+{include 'product-modules.phtml', part => 'related'}

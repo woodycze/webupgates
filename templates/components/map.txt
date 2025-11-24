@@ -1,0 +1,23 @@
+{*
+* @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+* @doc        https://www.upgates.cz/a/dokumentace-latte
+* @version    4.1
+*}
+{if isset($map)}
+	{default $class => ''}
+	{if $templateOptions['section'] == 'advanced'}
+		<div class="section b bg-wh pt-0 pb-0 anim lrs {$class} contacts-map">
+			<div class="container container-xs-0 max-w-fluid pr-0 pl-0">
+	{else}
+		<div class="section x b bg-de anim lrs {$class} contacts-map">
+			<div class="container container-xs-0">
+	{/if}
+			{if $templateOptions['section'] == 'advanced'}
+				<div class="embed-responsive embed-responsive-21by9 mb-0 ra-tl-s-0 ra-tr-s-0 ra-br-s-0 ra-bl-s-0 anim-i anim-fade">
+			{else}
+				<div class="embed-responsive embed-responsive-21by9 mb-0 ra-tl-s-0 ra-tr-s-0 ra-br-s-0 ra-bl-s-0 ra-tl-s-sm-2 ra-tr-s-sm-2 ra-br-s-sm-2 ra-bl-s-sm-2 anim-i anim-fade">
+			{/if}
+				{!$map}</div>
+		</div>
+	</div>
+{/if}

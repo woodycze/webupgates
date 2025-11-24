@@ -1,0 +1,56 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($subcategories)}
+	{default $max => false}
+	{default $location => false}
+	{default $headerText => 'Subcategories'}
+	{var $ShowContent false}
+	{if $location == 'top'}
+		<section class="section lrs x bg-de clp-n anim print-n subct">
+		{var $ShowContent true}
+	{elseif $location == 'bottom'}
+		<section class="section lrs x bg-de clp-n anim print-n subct">
+		{var $ShowContent true}
+	{else}
+		<section class="section lrs x bg-de clp-n anim print-n subct">
+		{var $ShowContent true}
+	{/if}
+	{if $ShowContent}
+			<div class="container{if $max} {$max}{/if}">
+				<a href="#collapseSubcategories" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseSubcategories" data-toggle="collapse" rel="nofollow">{_$headerText} ({=count($subcategories)})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+				{if $location == 'top'}
+				{elseif $location == 'bottom'}
+					<h2 class="_h_box h-collapse x b bg-de anim-i anim-fade">{_$headerText}</h2>
+				{else}
+					<h2 class="_h_box h-collapse x b bg-de anim-i anim-fade">{_$headerText}</h2>
+				{/if}
+				<div id="collapseSubcategories" class="collapse">
+					<nav class="card-group card-group-reset-xs card-group-xs-one reset-gutter-xs ta-c p-l-subct">
+						{foreach $subcategories as $subcategory}
+							{if isset($subcategory->blank_yn) && $subcategory->blank_yn}
+								{var $aTarget ' target=_blank target=_blank rel=noopener'}
+								{var $aDataTarget ' data-target=_blank'}
+							{else}
+								{var $aTarget ''}
+								{var $aDataTarget ''}
+							{/if}
+							{if $subcategory->show_in_menu_yn || $type == 'search'}
+								<div class="b bg-wh card card-item tile pt-2 pb-2 sh-lg td-n flex-row jc-s ta-l ai-c anim-i anim-fade anim-delay-{$iterator->counter*100} i-{$iterator->counter} bov-wh-o-80 bo-t-s-d bo-r-s-d bo-b-s-d bo-l-s-d" data-href="{$subcategory->link}"{$aDataTarget}>
+									{if $subcategory->image_id}{img $subcategory->image_id, lazy => true, max_width => 50, max_height => 75, image_title => isset($subcategory->image_title) ? $subcategory->image_title : NULL, title => $subcategory->name, class => 'img-thumbnail img-thumbnail-small'}{else}<i class="fa fa-folder-open fs-6 c-so" aria-hidden="true"></i>{/if}
+									{if isset($subcategory->meta) && isset($subcategory->meta->subcategory_text)}
+										<div class="ml-2 NoHref"><a href="{$subcategory->link}" class="d-block fw c-inh lh-sm td-n NoHref"{$aTarget}>{if $subcategory->name_h1 && $type == "search"}{$subcategory->name_h1}{else}{$subcategory->name}{/if}</a><div class="small lh-md c-mu mt-1 p-mb-last-0">{!$subcategory->meta->subcategory_text}</div></div>
+									{else}
+										<a href="{$subcategory->link}" class="fw td-n c-inh lh-sm ml-3"{$aTarget}>{if $subcategory->name_h1 && $type == "search"}{$subcategory->name_h1}{else}{$subcategory->name}{/if}</a>
+									{/if}
+								</div>
+							{/if}
+						{/foreach}
+					</nav>
+				</div>
+			</div>
+		</section>
+	{/if}
+{/if}

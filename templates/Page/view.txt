@@ -1,0 +1,17 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $page->meta->body_class}
+{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => $page->title, type => 'article', meta => $page->meta, templateOptions => $templateOptions}
+	<div class="section x b bg-de">
+		<div class="container max-w-xl text">
+			{!$page->text}
+		</div>
+	</div>
+	{include '../components/map.phtml', templateOptions => $templateOptions}
+	{include '../components/share.phtml', templateOptions => $templateOptions}
+{/block}

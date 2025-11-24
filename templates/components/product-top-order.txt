@@ -1,0 +1,462 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{default $part_order => true}
+@{default $part_options => true}
+@{default $part_prices => true}
+@{default $part_availability => true}
+@{default $part_cart => true}
+@{default $part_calculators => true}
+@{default $labelClass => false}
+@{default $pi_row => false}
+@{default $snippet => true}
+@{default $imgLazy => true}
+@{default $template_type => 'left'}
+{var $isConfigurationSelectionComplete false}
+@{if $pi_row}
+	@{default $availability_order_text => $product->info->availability_text}
+@{else}
+	@{default $availability_order_text => $product->info->availability}
+@{/if}
+@{if $part_order && !(isset($product->info->archived_yn) && $product->info->archived_yn)}
+	{if $templateOptions['section'] != false}
+		<div class="b bg-wh card card-body ta-l pb-0 my-4 form-horizontal pd-tocart sh-md">
+	{/if}
+		@{if $part_options}
+			{if !((!$product->meta->variant_table && $options) || count($configurations) || ($allow_yn->shop && $product->info->length_active) || ($product->gift_yn && $allow_yn->shop))}
+				<div class="variant-select-hidden">
+			{/if}
+				{* if $bubble then dont hide tooltip *}
+				{if (!$product->meta->variant_table && $options) || count($configurations) || ($allow_yn->shop && $product->info->length_active && !($product->info->steps_type == "neither" || $product->info->steps_type == "multiples")) || ($product->info->gift_count > 1 && $allow_yn->shop)}
+					<div class="mx-auto mb-3 variants-tooltip tooltip bs-tooltip-top tooltip-static{if !$bubble}{*if !$product->info->main_option_set_id*} ModifyOptions{*/if*}{if $configurations} ModifyConfigurations{/if}{/if}"{if ((isset($product->option_set_id) && $product->info->main_option_set_id == $product->option_set_id) || (count((array)$options) == 1 && count((array)reset($options)->data) == 1) || count((array)$options) == 0 || (isset($variants_only_without_specify_yn) && $variants_only_without_specify_yn)) && (count($configurations) == 0 || (isset($configurations_only_without_specify_yn) && $configurations_only_without_specify_yn)) && $product->info->length_active == 0} style="display:none;"{/if}><div class="mx-auto tooltip-inner">{_'Specify product selection'}</div><div class="arrow"></div></div>
+				{/if}
+				{input option_set_id}
+				{snippet options}
+					{if $options}
+						<div class="tooltip top in mx-auto mb-3 none variants-tooltip bs-tooltip-top tooltip-static VariantNotExist"><div class="mx-auto tooltip-inner">{_'Variant does not exist'}</div><div class="arrow"></div></div>
+						<div class="variants underline VariantSelect VariantsPreselect">
+							{foreach $options as $option_id => $option_item}
+								<div class="form-row form-group{if $option_item->type_of_display == 'listing'} mb-2{/if}{if isset($option_item->one_value_to_text_yn) && $option_item->one_value_to_text_yn && !$product->meta->variant_table} VariantSuccessOff{/if} VariantDisplayType {$option_item->type_of_option}">
+									{if isset($option_item->one_value_to_text_yn) && $option_item->one_value_to_text_yn && !$product->meta->variant_table}
+										<label class="col-sm-8 fw fs-2 mb-sm-0 col-form-label{if $labelClass} {$labelClass}{/if}" for="{$presenter['productForm']["options-".$option_id]->getHtmlId()}">{$option_item->name}</label>
+										<div id="option_{$option_id}" class="col-sm-16">{$option_item->one_value_to_text}</div>
+										{input 'options-'.$option_id class => "hidden"}
+									{else}
+										<label class="col-sm-8 fw fs-2 col-form-label{if $labelClass} {$labelClass}{/if}"{if $option_item->type_of_display != 'listing'} for="{$presenter['productForm']["options-".$option_id]->getHtmlId()}"{/if}>{$option_item->name}</label>
+										<div id="option_{$option_id}" class="col-sm-16">
+											{if $option_item->type_of_display == 'listing' || $option_item->type_of_display == 'tile'}
+												{foreach $option_item->data as $key => $attr_value}{var $disabledClass ''}{if isset($existingVariant) && ((isset($existingVariant[$option_id]) && !isset($existingVariant[$option_id]->data->$key)) || empty($existingVariant)) && $key != '--'}{var $disabledClass ' cross-disabled'}{/if}<a href="#" id="{$option_id}_{$key}" data-option-id="{$option_id}" data-attr-value-id="{$key}" class="{if $attr_value->file_id}d-inline-block underline-none pos-r {if !$iterator->isLast()}mr-2 {/if}{/if}{if $option_item->type_of_display == 'tile'}fg btn sh-sm td-n bg-so {if !$iterator->isLast()}mr-2 {/if}{/if}mb-2 NoScroll TooltipHideTouch SelectAttributeVariant{$disabledClass}"{if $attr_value->file_id} data-toggle="tooltip" title='{if $attr_value->name}<p>{$attr_value->name}</p>{/if}{img $attr_value->file_id, max_width => 160}'{/if}{if $option_item->type_of_display == 'tile'} type="button"{/if} rel="nofollow">{if $attr_value->file_id}{img $attr_value->file_id, lazy => $imgLazy, max_width => 100, max_height => 49, class => 'img-thumbnail img-thumbnail-small', image_title => $attr_value->name, title_show => false}<div n:if="$attr_value->name" class="tooltip bs-tooltip-top tooltip-sm mx-auto tooltip-option-active"><div class="mx-auto tooltip-inner">{$attr_value->name}</div><div class="arrow"></div></div>{else}{$attr_value->name}{/if}</a>{if !$iterator->isLast() && ($option_item->type_of_display == 'listing' && !$attr_value->file_id)}, {/if}{/foreach}
+												<a n:if="!empty($presenter['productForm']['options-'.$option_id]->getValue()) && $presenter['productForm']['options-'.$option_id]->getValue() != '--'" href="#" id="{$option_id}_--" data-option-id="{$option_id}" data-attr-value-id="--" class="NoScroll TooltipHideTouch SelectAttributeVariant hidden" title="{_'Cancel the selection'}"><i class="fa fa-times" aria-hidden="true"></i></a>
+												{input 'options-'.$option_id class => 'hidden'}
+											{else}
+												{input 'options-'.$option_id class => 'form-control sh-sm'}
+											{/if}
+										</div>
+									{/if}
+								</div>
+							{/foreach}
+						</div>
+						<div id="options_cancel" n:if="$product->info->option_set_exist_yn && !$variants_only_without_specify_yn && $link_canonical" class="form-row form-group rem hidden">
+							<div class="col-sm-8"></div>
+							<div class="col-sm-16"><a href="{$link_canonical}" class="fg bg-da badge sh-sm lbl-cancel" role="button">{_'Cancel the selection'} <i class="fa fa-times" aria-hidden="true"></i></a></div>
+						</div>
+					{/if}
+				{/snippet}
+				{if $configurations}
+					<div id="ConfigurationSelect" class="configurations underline">
+						{var $hasHeadingOnFirstPosition false}
+						{var $isConfigurationSelectionComplete true}
+						{foreach $configurations as $configuration}
+							{if $iterator->isFirst() && $configuration->type == 'separator'}
+								{var $hasHeadingOnFirstPosition true}
+							{/if}
+							{if $configuration->type == 'attribute'}
+								{if $configuration->detail->attribute->required_yn_of_configurator}
+									{var $configurationNothingSelected true}
+									{foreach $configuration->detail->attribute_values as $configurationAttributeValues}
+										{if $configurationAttributeValues->default_yn}
+											{var $configurationNothingSelected false}
+										{/if}
+									{/foreach}
+									{if $configurationNothingSelected}
+										{var $isConfigurationSelectionComplete false}
+									{/if}
+								{/if}
+							{elseif $configuration->type == 'attribute_group'}
+								{foreach $configuration->detail->attributes as $configurationAttributes}
+									{if $configurationAttributes->required_yn_of_configurator}
+										{var $configurationNothingSelected true}
+										{foreach $configurationAttributes->attribute_values as $configurationAttributeValues}
+											{if $configurationAttributeValues->default_yn}
+												{var $configurationNothingSelected false}
+											{/if}
+										{/foreach}
+										{if $configurationNothingSelected}
+											{var $isConfigurationSelectionComplete false}
+										{/if}
+									{/if}
+								{/foreach}
+							{/if}
+						{/foreach}
+						{foreach $configurations as $configuration_id => $configuration_item}
+							{if $configuration_item->type == 'attribute'}
+								<div class="{$configuration_item->detail->attribute->type_of_option} form-row form-group{if $configuration_item->detail->attribute->type_of_display == 'listing' && $configuration_item->detail->attribute->type_of_configurator != 'text'} mb-2{/if}{if $configuration_item->detail->attribute->required_yn_of_configurator && !(isset($configuration_item->detail->attribute->one_value_to_text_yn) && $configuration_item->detail->attribute->one_value_to_text_yn)} has-required{/if}{if isset($configuration_item->detail->attribute->one_value_to_text_yn) && $configuration_item->detail->attribute->one_value_to_text_yn} VariantSuccessOff{/if} VariantDisplayType">
+									{if isset($configuration_item->detail->attribute->one_value_to_text_yn) && $configuration_item->detail->attribute->one_value_to_text_yn}
+										<label class="col-sm-8 fw fs-2 mb-sm-0 col-form-label{if $labelClass} {$labelClass}{/if}">{$configuration_item->name}</label>
+										<div id="configuration_{$configuration_id}" class="col-sm-16">{$configuration_item->detail->attribute->one_value_to_text_name}{if $configuration_item->detail->attribute->one_value_to_text_price != ''} <small class="c-mu">({$configuration_item->detail->attribute->one_value_to_text_price})</small>{/if}</div>
+										{label 'configurations-'.$configuration_id class => "hidden"}{input 'configurations-'.$configuration_id class => "hidden"}
+									{else}
+										<label class="col-sm-8{if $configuration_item->detail->attribute->type_of_option=='variant-checkbox'} pb-0{/if} fw fs-2 col-form-label{if $labelClass} {$labelClass}{/if}"{if !(($configuration_item->detail->attribute->type_of_display == 'listing' && $configuration_item->detail->attribute->type_of_configurator != 'text') || $configuration_item->detail->attribute->type_of_option=='variant-checkbox')} for="{$presenter['productForm']['configurations-'.$configuration_id]->getHtmlId()}"{/if}>{$configuration_item->name}</label>
+										<div id="configuration_{$configuration_id}" class="col-sm-16">
+											{if ($configuration_item->detail->attribute->type_of_display == 'listing' && $configuration_item->detail->attribute->type_of_configurator != 'text') || $configuration_item->detail->attribute->type_of_display == 'tile'}
+												{foreach $configuration_item->detail->attribute_values as $key => $attr_value}<a href="#" id="{$configuration_id}_{$key}" data-configuration-id="{$configuration_id}" data-attr-value-id="{$key}" class="{if $attr_value->default_yn}active {/if}{if $attr_value->file_id}d-inline-block td-n pos-r {if !$iterator->isLast()}mr-2 {/if}{/if}{if $configuration_item->detail->attribute->type_of_display == 'tile'}fg btn sh-sm underline-none bg-so {if !$iterator->isLast()}mr-2 {/if}{/if}mb-2 NoScroll TooltipHideTouch SelectAttributeConfiguration"{if $attr_value->file_id} data-toggle="tooltip" title='{if $attr_value->value}<p>{$attr_value->value}</p>{if isset($attr_value->price)}<p><i>{$attr_value->operation} {$attr_value->price|formatPrice}</i></p>{/if}{/if}{img $attr_value->file_id, max_width => 160, max_height => 320}'{/if}{if $configuration_item->detail->attribute->type_of_display == 'tile'} type="button"{/if} rel="nofollow">{if $attr_value->file_id}{if $attr_value->default_yn}{img $attr_value->file_id, lazy => $imgLazy, max_width => 100, max_height => 49, image_title => $attr_value->value, class => 'img-thumbnail img-thumbnail-small active', title_show => false}{else}{img $attr_value->file_id, lazy => $imgLazy, max_width => 100, max_height => 49, image_title => $attr_value->value, class => 'img-thumbnail img-thumbnail-small', title_show => false}{/if}{else}{$attr_value->value}{/if}<div n:if="$attr_value->value" class="tooltip bs-tooltip-top tooltip-sm mx-auto tooltip-option-active"><div class="mx-auto tooltip-inner">{$attr_value->value}</div><div class="arrow"></div></div></a>{if !$iterator->isLast() && ($configuration_item->detail->attribute->type_of_display == 'listing' && !$attr_value->file_id)}, {/if}{/foreach}
+												{input 'configurations-'.$configuration_id class => "hidden"}
+											{elseif $configuration_item->detail->attribute->type_of_option=='variant-checkbox'}
+												{foreach $configuration_item->detail->attribute_values as $key => $attr_value}
+													<div class="custom-control custom-checkbox custom-checkbox-multi d-inline-block{if !$iterator->isLast()} mr-2{/if}">
+														<input type="checkbox" class="custom-control-input" value="{$attr_value->attribute_value_id}" id="noForm-configurations-{$configuration_id}-{$key}" data-serialize-name="{$configuration_id}" {if $attr_value->default_yn}checked="checked"{/if}>
+														<label id="{$configuration_id}_{$key}" data-configuration-id="{$configuration_id}" data-attr-value-id="{$key}" class="custom-control-label{if $attr_value->default_yn} active{/if} SelectAttributeConfiguration" for="noForm-configurations-{$configuration_id}-{$key}">{$attr_value->value} {if isset($attr_value->price)}<small class="c-mu">({$attr_value->operation}{$attr_value->price|formatPrice})</small>{/if}</label>
+													</div>
+												{/foreach}
+												{input 'configurations-'.$configuration_id class => "hidden"}
+											{else}
+												{input 'configurations-'.$configuration_id class => "form-control sh-sm"}
+											{/if}
+										</div>
+									{/if}
+								</div>
+							{elseif $configuration_item->type == 'attribute_group'}
+								<h3 n:if="$configuration_item->visible_heading" class="h-4 bo-b-s-d py-2 mb-3 conf-heading">{$configuration_item->name}</h3>
+								{foreach $configuration_item->detail->attributes as $attribute_id => $attribute}
+									<div class="{$attribute->type_of_option} form-row form-group{if $attribute->type_of_display == 'listing' && $attribute->type_of_configurator != 'text'} mb-2{/if}{if $attribute->required_yn_of_configurator && !(isset($attribute->one_value_to_text_yn) && $attribute->one_value_to_text_yn)} has-required{/if}{if isset($attribute->one_value_to_text_yn) && $attribute->one_value_to_text_yn} VariantSuccessOff{/if} VariantDisplayType">
+										{if isset($attribute->one_value_to_text_yn) && $attribute->one_value_to_text_yn}
+											<label class="col-sm-8 fw fs-2 mb-sm-0 col-form-label{if $labelClass} {$labelClass}{/if}">{$attribute->name}</label>
+											<div id="configuration_{$configuration_id}_{$attribute_id}" class="col-sm-16">{$attribute->one_value_to_text_name}{if $attribute->one_value_to_text_price != ''} <small class="c-mu">({$attribute->one_value_to_text_price})</small>{/if}</div>
+											{label 'configurations-group-'.$configuration_id.'-'.$attribute_id class => "hidden"}{input 'configurations-group-'.$configuration_id.'-'.$attribute_id class => "hidden"}
+										{else}
+											<label class="col-sm-8{if $attribute->type_of_option=='variant-checkbox'} pb-0{/if} fw fs-2 col-form-label{if $labelClass} {$labelClass}{/if}"{if !(($attribute->type_of_display == 'listing' && $attribute->type_of_configurator != 'text') || ($attribute->type_of_option == 'variant-checkbox'))} for="{$presenter['productForm']['configurations-group-'.$configuration_id.'-'.$attribute_id]->getHtmlId()}"{/if}>{$attribute->name}</label>
+											<div id="configuration_{$configuration_id}_{$attribute_id}" class="col-sm-16">
+												{if ($attribute->type_of_display == 'listing' && $attribute->type_of_configurator != 'text') || $attribute->type_of_display == 'tile'}
+													{foreach $attribute->attribute_values as $key => $attr_value}<a href="#" id="{$configuration_id}_{$attribute_id}_{$key}" data-is-group="attribute_group" data-configuration-id="{$configuration_id}" data-attr-id="{$attribute_id}" data-attr-value-id="{$key}" class="{if $attr_value->default_yn}active {/if}{if $attr_value->file_id}d-inline-block td-n pos-r {if !$iterator->isLast()}mr-2 {/if}{/if}{if $attribute->type_of_display == 'tile'}fg btn sh-sm underline-none bg-so {if !$iterator->isLast()}mr-2 {/if}{/if}mb-2 NoScroll TooltipHideTouch SelectAttributeConfiguration"{if $attr_value->file_id} data-toggle="tooltip" title='{if $attr_value->value}<p>{$attr_value->value}</p>{if isset($attr_value->price)}<p><i>{$attr_value->operation} {$attr_value->price|formatPrice}</i></p>{/if}{/if}{img $attr_value->file_id, max_width => 160, max_height => 320}'{/if}{if $attribute->type_of_display == 'tile'} type="button"{/if} rel="nofollow">{if $attr_value->file_id}{if $attr_value->default_yn}{img $attr_value->file_id, lazy => $imgLazy, max_width => 100, max_height => 49, image_title => $attr_value->value, class => 'img-thumbnail img-thumbnail-small active', title_show => false}{else}{img $attr_value->file_id, lazy => $imgLazy, max_width => 100, max_height => 49, image_title => $attr_value->value, class => 'img-thumbnail img-thumbnail-small', title_show => false}{/if}{else}{$attr_value->value}{/if}<div n:if="$attr_value->value" class="tooltip bs-tooltip-top tooltip-sm mx-auto tooltip-option-active"><div class="mx-auto tooltip-inner">{$attr_value->value}</div><div class="arrow"></div></div></a>{if !$iterator->isLast() && ($attribute->type_of_display == 'listing' && !$attr_value->file_id)}, {/if}{/foreach}
+													{input 'configurations-group-'.$configuration_id.'-'.$attribute_id class => "hidden"}
+												{elseif $attribute->type_of_option=='variant-checkbox'}
+													{foreach $attribute->attribute_values as $key => $attr_value}
+														<div class="custom-control custom-checkbox custom-checkbox-multi d-inline-block{if !$iterator->isLast()} mr-2{/if}">
+															<input type="checkbox" class="custom-control-input" value="{$attr_value->attribute_value_id}" id="noForm-configurations-attribute_group_{$configuration_id}-{$attribute_id}-{$key}" data-serialize-name="{$configuration_id}_{$attribute_id}" {if $attr_value->default_yn}checked="checked"{/if}>
+															<label id="{$configuration_id}_{$attribute_id}_{$key}" data-is-group="attribute_group" data-configuration-id="{$configuration_id}" data-attr-id="{$attribute_id}" data-attr-value-id="{$key}" class="custom-control-label{if $attr_value->default_yn} active{/if} SelectAttributeConfiguration" for="noForm-configurations-attribute_group_{$configuration_id}-{$attribute_id}-{$key}">{$attr_value->value} {if isset($attr_value->price)}<small class="c-mu">({$attr_value->operation}{$attr_value->price|formatPrice})</small>{/if}</label>
+														</div>
+													{/foreach}
+													{input 'configurations-group-'.$configuration_id.'-'.$attribute_id class => "hidden"}
+												{else}
+													{input 'configurations-group-'.$configuration_id.'-'.$attribute_id class => "form-control sh-sm"}
+												{/if}
+											</div>
+										{/if}
+									</div>
+								{/foreach}
+							{else}
+								<h3 class="h-4 bo-b-s-d py-2 mb-3 conf-heading">{$configuration_item->name}</h3>
+							{/if}
+						{/foreach}
+					</div>
+				{/if}
+				{snippet gifts}
+					{if $allow_yn->shop || $product->gift_yn}
+						{* x + y, when x is greater than 1 *}
+						{if isset($giftAlerts) && !empty($giftAlerts)}
+							{foreach $giftAlerts as $alert}
+								{if $alert['event'] === 'available'}
+									{var $alertClass 'in'}
+									{if $alert['type'] === 'success'}
+										{var $alertClass 'su'}
+									{elseif $alert['type'] === 'warning'}
+										{var $alertClass 'wa'}
+									{/if}
+									<div class="alert alert-{$alertClass} mb-4">
+										{if $product->info->gift_count > 1}
+											<div class="mb-1"><span class="fw{if $labelClass} {$labelClass}{/if}"><i class="fa fa-gift mr-1" aria-hidden="true"></i>{_'Gift'}:</span> {!$alert['text']}</div>
+											<div class="more-gift ChooseGift">
+												<div class="btn-group w-100 btn-gift">
+													<span class="select form-control sh-sm d-block collapse NoScroll" data-target="#GiftList" data-toggle="collapse" aria-controls="GiftList" rel="nofollow"><span class="filter-option"><span class="d-block ws-t ProductChoosedGift">{_'Choose ...'}</span></span> <i class="caret"></i></span>
+												</div>
+												<div id="GiftList" class="collapse ta-l pl-3">
+													<div class="mt-3 mb-1 custom-control custom-radio">
+														{radio product_gift_id 0, class => 'custom-control-input'}
+														<label class="custom-control-label GiftItem NoGiftItem" for="frmproductForm-product_gift_id-0" data-no-gift-title="{_'Choose ...'}">
+															{_'No gift'}
+														</label>
+													</div>
+													{foreach $product->info->gifts as $gift}
+														<div class="{if !$iterator->isLast()}mb-1 {/if}custom-control d-flex custom-radio">
+															{if $gift->disabled}
+																<div data-toggle="tooltip" data-original-title="{_'product-gift-not-available-tooltip'}">
+																	{radio product_gift_id $gift->product_id, class => 'custom-control-input disabled', disabled => 'disabled'}
+																	<label class="custom-control-label GiftItem disabled" for="frmproductForm-product_gift_id-{$iterator->counter}">
+																		<span class="mr-2 ProductGiftTitle">{$gift->title}</span>
+																	</label>
+																</div>
+															{else}
+																{radio product_gift_id $gift->product_id, class => 'custom-control-input'}
+																<label class="custom-control-label GiftItem" for="frmproductForm-product_gift_id-{$iterator->counter}">
+																	<span class="mr-2 ProductGiftTitle">{$gift->title}</span>
+																</label>
+															{/if}
+															<span class="a ProductMoreInfo NoHref" data-product-id="{$gift->product_id}"><i class="fa fa-info-circle" aria-hidden="true"></i></span>
+													</div>
+													{/foreach}
+												</div>
+											</div>
+										{else}
+											{* TYPE GIFT SINGLE OR DISCOUNT *}
+											<div class="{if $template_type == 'center'} ta-c{/if}">
+												<span class="fw{if $labelClass} {$labelClass}{/if}">
+													{if $product->info->gift_is_itself_gift}
+														<i class="fa fa-percent"></i> {_'Discount'}:
+													{else}
+														<i class="fa fa-gift fa-lg" aria-hidden="true"></i> {_'Gift'}:
+													{/if}
+												</span>
+												{if !$product->info->gift_is_itself_gift}
+													{!$alert['text']}
+													<span class="ChooseGift">
+														{foreach $product->info->gifts as $gift}
+															{* RADIO BUTTON IS IN TEMPLATE ONLY IF ITS TYPE GIFTS NOR DISCOUNT *}
+															{radio product_gift_id $gift->product_id, class => 'hidden'}
+															<a href="#" class="ProductMoreInfo{if $gift->disabled} disabled{/if}"{if $gift->disabled} data-toggle="tooltip" data-original-title="{_'product-gift-not-available-tooltip'}"{/if} data-product-id="{$gift->product_id}">({$gift->title})</a>
+														{/foreach}
+													</span>
+												{else}
+													{foreach $product->info->gifts as $gift}
+														{if $gift->disabled}
+															<div class="disabled" data-toggle="tooltip" data-original-title="{_'product-gift-not-available-tooltip'}">
+																{!$alert['text']}
+															</div>
+														{else}
+															{!$alert['text']}
+														{/if}
+													{/foreach}
+												{/if}
+											</div>
+										{/if}
+									</div>
+								{/if}
+							{/foreach}
+							{foreach $giftAlerts as $alert}
+								{if $alert['event'] === 'recived'}
+									{var $alertClass 'in'}
+									{if $alert['type'] === 'success'}
+										{var $alertClass 'su'}
+									{elseif $alert['type'] === 'warning'}
+										{var $alertClass 'wa'}
+									{/if}
+									<div class="alert alert-{$alertClass} mb-4 fs-4">
+										<span class="fw{if $labelClass} {$labelClass}{/if}">
+											{if $product->info->gift_is_itself_gift}
+												<i class="fa fa-percent"></i>
+											{else}
+												<i class="fa fa-gift fa-lg" aria-hidden="true"></i>
+											{/if}
+										</span>
+										{!$alert['text']}
+									</div>
+								{/if}
+							{/foreach}
+							{foreach $giftAlerts as $alert}
+								{if $alert['event'] === 'achieving'}
+									{var $alertClass 'in'}
+									{if $alert['type'] === 'success'}
+										{var $alertClass 'su'}
+									{elseif $alert['type'] === 'warning'}
+										{var $alertClass 'wa'}
+									{/if}
+									<div class="alert alert-{$alertClass} mb-4 fs-4">
+										<span class="fw{if $labelClass} {$labelClass}{/if}">
+											{if $product->info->gift_is_itself_gift}
+												<i class="fa fa-percent"></i>
+											{else}
+												<i class="fa fa-gift fa-lg" aria-hidden="true"></i>
+											{/if}
+										</span>
+										{!$alert['text']}
+									</div>
+								{/if}
+							{/foreach}
+						{/if}
+					{/if}
+				{/snippet}
+				{if (($cart_enable || $cart_log_in) && ($product->info->can_add_to_basket_yn || (!is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn))) && (($options && !$product->meta->variant_table) || $configurations || ($allow_yn->shop && $product->info->length_active && !($product->info->steps_type == "neither" || $product->info->steps_type == "multiples")))}
+					<hr class="mt-0 mb-4 w-100">
+				{/if}
+			{if !(($options && !$product->meta->variant_table) || count($configurations) || ($allow_yn->shop && $product->info->length_active) || ($product->info->gifts && $allow_yn->shop))}
+				</div>
+			{/if}
+		@{/if}
+		@{if $part_prices && !(isset($product->info->archived_yn) && $product->info->archived_yn)}
+			{snippet pricesAjax}
+				{default $orderClass = ''}
+				{if $template_type == 'center'}
+					{default $orderClass = 'ta-c'}
+				{/if}
+				{include 'product-top-desc.phtml', description => false, orderClass => 'pb-1 '.$orderClass}
+			{/snippet}
+		@{/if}
+		@{var $showLength false}
+		@{var $showQuantinty false}
+		@{var $showLengthInQuantinty false}
+		@{var $buttonCentering 'ca-c-v'}
+		@{if $cart_enable && $allow_yn->shop && $product->info->can_add_to_basket_yn && $product->info->length_active && !(($product->info->steps_type == "neither" || $product->info->steps_type == "multiples") && !(isset($table_variants) && $table_variants && $options) && !(isset($product->info->show_num_of_pcs) && $product->info->show_num_of_pcs))}
+			@{var $showLength true}
+		@{/if}
+		@{if $cart_enable && $allow_yn->shop && $product->info->can_add_to_basket_yn && (($pi_row && !$product->info->length_active && !$isConfigurationSelectionComplete) || !$product->info->length_active || (isset($product->info->show_num_of_pcs) && $product->info->show_num_of_pcs))}
+			@{var $showQuantinty true}
+			@{var $buttonCentering ''}
+		@{/if}
+		@{if $cart_enable && $allow_yn->shop && $product->info->can_add_to_basket_yn && $product->info->length_active && !$pi_row && (($product->info->steps_type == "neither" || $product->info->steps_type == "multiples") && !(isset($product->info->show_num_of_pcs) && $product->info->show_num_of_pcs))}
+			@{var $showQuantinty true}
+			@{var $showLengthInQuantinty true}
+			@{var $buttonCentering ''}
+		@{/if}
+		@{if $part_availability}
+			@{if $snippet}
+				{snippet availabilityAjax}
+			@{/if}
+				{if ($availability_order_text && !(isset($noVariant) && $noVariant)) || ($availability_order_text && !$options)}
+					<div class="mb-4{if isset($product->info->archived_yn) && $product->info->archived_yn} mt-1{/if} underline{if $buttonCentering} ta-c{/if} pd-availability Availability">
+						{if $product->info->availability_type == 'NotAvailable'}
+							<strong class="availabity av-{$product->info->availability_id}"{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>{if $product->info->delivery_days}<abbr data-toggle="tooltip" title="{_'Delivery days'} = {$product->info->delivery_days} {_'days', $product->info->delivery_days}">{/if}{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon} mr-i" aria-hidden="true"></i>{/if}{$availability_order_text}{if $product->info->delivery_days}</abbr>{/if}</strong>
+							{if !$pi_row}
+								{if $watchdog && !isset($watchdog_exist)}
+									<a href="#" class="ml-2" data-toggle="modal" data-target=".addWatchDog" rel="nofollow" data-id="{_'Watch availability'}"><i class="fa fa-bullhorn mr-i" aria-hidden="true"></i>{_'Watch availability'}</a>
+								{elseif $watchdog && isset($watchdog_exist)}
+									<a href="{link deleteWatchDog! product => $product->product_id, optionset => isset($product->option_set_id) ? $product->option_set_id:0}" class="ml-2" data-id="{_'Watch availability'} - {_'Cancel'}" title="{_'Cancel'}" data-product-id="{$product->product_id}" data-option-set-id="{if isset($product->option_set_id)}{$product->option_set_id}{else}0{/if}"><i class="fa fa-times mr-i" aria-hidden="true"></i>{_'Do not watch availability'}</a>
+								{/if}
+							{/if}
+						{elseif $product->info->availability_type == 'OnRequest'}
+							<a href="#" class="availabity av-other av-{$product->info->availability_id} fw-b AvailabilityModal" data-toggle="modal" data-target=".contactUs" data-text="{_'When will this product be available?'}" rel="nofollow" data-id="{_'Ask for availability of product'}"{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon} mr-i" aria-hidden="true"></i>{/if}{$availability_order_text}</a>
+						{elseif $product->info->availability_type == 'InStock'}
+							<strong class="availabity av-{$product->info->availability_id}"{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>{if $product->info->delivery_days}<abbr data-toggle="tooltip" title="{_'Delivery days'} = {$product->info->delivery_days} {_'days', $product->info->delivery_days}">{/if}{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon} mr-i" aria-hidden="true"></i>{/if}{$availability_order_text}{if $product->info->delivery_days}</abbr>{/if}</strong>
+						{else}
+							<strong class="availabity av-other av-{$product->info->availability_id}"{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>{if $product->info->delivery_days}<abbr data-toggle="tooltip" title="{_'Delivery days'} = {$product->info->delivery_days} {_'days', $product->info->delivery_days}">{/if}{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon} mr-i" aria-hidden="true"></i>{/if}{$availability_order_text}{if $product->info->delivery_days}</abbr>{/if}</strong>
+						{/if}
+						<small n:if="$product->info->availability_note || (isset($product->info->default_availability_note) && $product->info->default_availability_note)" class="c-mu"> - {if $product->info->availability_note}{$product->info->availability_note}{elseif (isset($product->info->default_availability_note) && $product->info->default_availability_note)}{$product->info->default_availability_note}{/if}</small>
+					</div>
+				{/if}
+			@{if $snippet}
+				{/snippet}
+			@{/if}
+		@{/if}
+		{block #length}
+			{default $show => false}
+			{default $unit => false}
+			{default $disabled => false}
+			{default $allowSubmitButton => false}
+			{if $show}
+				{if $product->info->steps_type == "select"}
+					{input length class => "form-control sh-sm", disabled => $disabled}
+				{elseif $product->info->steps_type == "neither"}
+					{var $inputClass "form-control sh-sm"}
+					{if !$customer->show_price_without_min_length_yn}
+						{var $inputClass $inputClass." spinner SetDefaultLengthValue".($allowSubmitButton?" AllowSubmitButton":"")}
+					{/if}
+					{input length class => $inputClass, disabled => $disabled}<span n:if="$unit" class="d-inline-flex ai-c my-1 ml-i">{$product->info->length_unit}</span>
+				{else}
+					{input length class => ("form-control sh-sm SetDefaultLengthValue".($allowSubmitButton?" AllowSubmitButton":"")), disabled => $disabled}<span n:if="$unit" class="d-inline-flex ai-c my-1 ml-i">{$product->info->length_unit}</span>
+				{/if}
+				<small n:if="$product->info->length_text" class="form-text c-mu w-100">{$product->info->length_text}</small>
+			{/if}
+		{/block}
+		@{if $snippet}
+			{snippet length}
+		@{/if}
+			{if $showLength && !$pi_row && !(isset($product->info->archived_yn) && $product->info->archived_yn)}
+				<div class="form-row form-group variant-select Length">
+					<label class="col-sm-8 fw fs-2 col-form-label{if $labelClass} {$labelClass}{/if}" for="{$presenter['productForm']['length']->getHtmlId()}">{if $product->info->label_for_length != NULL}{$product->info->label_for_length}{else}{_'Quantity'}{/if} ({$product->info->length_unit})</label>
+					<div class="col-sm-16">
+						{include #length, show => true}
+					</div>
+				</div>
+			{/if}
+		@{if $snippet}
+			{/snippet}
+		@{/if}
+		@{if $snippet && !($table_variants || $product->meta->variant_table)}
+			{snippet weightAjax}
+		@{/if}
+			{if $part_cart && !(isset($product->info->archived_yn) && $product->info->archived_yn) && ($product->info->can_add_to_basket_yn || (!is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn) || ($table_variants && $options))}
+				{var $addToCartButtonDisabledWhenSetDefaultLengthValueInJs (!$product->info->can_add_to_basket_yn || ($product->info->can_add_to_basket_yn && ((isset($options) && $options) || ((isset($configurations) && $configurations) && isset($isConfigurationSelectionComplete) && !$isConfigurationSelectionComplete)) && !isset($product->option_set_id)))}
+				{var $addToCartButtonDisabled (!$product->info->can_add_to_basket_yn || ($product->info->can_add_to_basket_yn && ((isset($options) && $options) || ((isset($configurations) && $configurations) && isset($isConfigurationSelectionComplete) && !$isConfigurationSelectionComplete)) && !isset($product->option_set_id)) || ($product->info->length_active && isset($product->info->steps_type) && $product->info->steps_type != 'select'))}
+				<div n:if="$cart_enable || $cart_log_in" class="form-row form-group pd-tocart-quantity-1">
+					{if $showQuantinty}
+						<div class="col-sm-8 pb-4 pb-sm-0 pr-0{if !$pi_row} pd-quantity Quantity{/if}" title="{_'Quantity'}">
+							<div class="d-flex flex-wrap ai-c form-short{if $template_type == 'center'} ta-c{/if} jc-sm-s{if $template_type == 'center' && !$pi_row} jc-md-e-v{/if}{if $showLengthInQuantinty} Length{/if}">
+								{if $pi_row}
+									<input name="{$product->info->product_id}_quantity" type="text" class="form-control sh-sm spinner NoHref" value="1">
+								{else}
+									{if $product->info->can_add_to_basket_yn}
+										{if $showLengthInQuantinty}
+											{include #length, show => true, small => true, unit => true, allowSubmitButton => !$addToCartButtonDisabledWhenSetDefaultLengthValueInJs}
+										{else}
+											{input quantity class => "form-control sh-sm spinner ChangeQuantity"}
+										{/if}
+									{else}
+										{if $showLengthInQuantinty}
+											{include #length, show => true, small => true, unit => true, disabled => true, allowSubmitButton => !$addToCartButtonDisabledWhenSetDefaultLengthValueInJs}
+										{else}
+											{input quantity class => "form-control sh-sm spinner ChangeQuantity", disabled => true}
+										{/if}
+									{/if}
+								{/if}
+								<span n:if="!$showLengthInQuantinty" class="d-inline-flex ai-c my-1 ml-i">{$product->info->unit_name}</span>
+							</div>
+							<em n:if="$show_stock_quantity_yn && (!(isset($noVariant) && $noVariant) || !$options)" class="d-block{if !($product->info->length_text && $showLengthInQuantinty)} mt-1{/if} small ws-n c-mu">({if $product->info->stock > 0}{$product->info->stock}{else}0{/if} {$product->info->unit_name} {_'in stock'})</em>
+						</div>
+					{/if}
+					<div class="{if $showQuantinty}col-sm-16 ta-l{else}col{/if}{if !$pi_row} pd-add-top-cart AddToCart ProductAddToCartTooltip{/if}"{if (!$pi_row && (isset($options) && $options) || (isset($configurations) && $configurations) || ($allow_yn->shop && $product->info->length_active))} data-toggle="tooltip" data-title-variants="{_'Modify options'}" data-title-configurations="{_'Modify configurations'}" data-title-variants-and-configurations="{_'Modify options and configurations'}" data-title-length="{_'Modify length'}"{/if}>
+						{if $cart_enable && (!$product->info->can_add_to_basket_yn || $allow_yn->shop || $product->meta->variant_table)}
+							{if !is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn}
+								{if $pi_row}<a href="{$product->link}" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg btn-block sh-sm max-w-xs ca-c {$buttonCentering}" role="button">{_'Demand'}</a>
+								{else}
+									<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg btn-block sh-sm max-w-xs ca-c {$buttonCentering} DemandFormButton" data-scroll-id="demand-form">{_'Demand'}</button>
+								{/if}
+							{elseif $allow_yn->shop}
+								<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg btn-block sh-sm max-w-xs ca-c _btn-tocart {$buttonCentering} {if $pi_row}AddProductToCart{else}AddToCartButton{/if}"{if $addToCartButtonDisabled} disabled{/if}><i class="fa fa-shopping-cart fa-lg mr-i" aria-hidden="true"></i>{_'Add to Cart'}</button>
+							{/if}
+						{/if}
+					</div><a n:if="!$pi_row && !$cart_enable && $cart_log_in" href="#" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg btn-block sh-sm max-w-xs ca-c" data-toggle="modal" data-target=".loginDialog" rel="nofollow" role="button"><i class="fa fa-sign-in mr-i" aria-hidden="true"></i>{_'Login'}</a>
+				</div>
+				{if !$pi_row && $product->info->option_set_exist_yn && ($cart_enable || $cart_log_in)}
+					<div class="mb-4 ca-c pd-tocart-quantity-2">
+						{if $cart_enable}
+							{if !is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn}
+								<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg btn-block max-w-xs sh-sm ca-c DemandFormButton" data-scroll-id="demand-form">{_'Demand'}</button>
+							{elseif $allow_yn->shop}
+								<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg btn-block max-w-xs sh-sm ca-c" data-scroll-id="VariantTable">{_'Choose a variant'}</button>
+							{/if}
+						{elseif $cart_log_in}<a n:if="!$cart_enable && $cart_log_in" href="#" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg btn-block max-w-xs sh-sm ca-c" data-toggle="modal" data-target=".loginDialog" rel="nofollow" role="button"><i class="fa fa-sign-in mr-i" aria-hidden="true"></i>{_'Login'}</a>
+						{/if}
+					</div>
+					{if $allow_yn->shop}{input order class => "hidden"}{/if}
+				{/if}
+			{/if}
+		@{if $snippet && !($table_variants || $product->meta->variant_table)}
+			{/snippet}
+		@{/if}
+		@{if $part_calculators && !(isset($product->info->archived_yn) && $product->info->archived_yn)}
+			{snippet installmentCalculator}
+				{if $show_installment_calc && ($cart_enable || $cart_log_in) && ($product->info->can_add_to_basket_yn || (!is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn))}
+					<p class="mb-4 fs-2{if $buttonCentering || ($table_variants && $options)} ta-c{/if} calculator">
+						<a href="#" data-toggle="modal" data-target=".installmentCalculatorDialog" title="{_'Installment calculator'}" rel="nofollow"><i class="fa fa-calculator mr-i" aria-hidden="true"></i>{_'Installment calculator'}</a><span n:if="!TextFieldsService::_empty('installment-calculator-note', $language_id)" class="fs-2 c-mu ml-1 pd-calc-note">{!_'installment-calculator-note'}</span>
+					</p>
+				{/if}
+			{/snippet}
+		@{/if}
+	{if $templateOptions['section'] != false}
+		</div>
+	{/if}
+@{/if}
+@{if isset($product->info->archived_yn) && $product->info->archived_yn && $product->substitution}
+	<h2 class="h-3 x b bg-de mt-3">{_'Substitution product'}</h2>
+	{include 'products-mobile.phtml', productList => $product->substitution, productCount => 1, plOneCol => true, classPL => 'ta-c mb-4'}
+@{/if}

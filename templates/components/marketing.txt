@@ -1,0 +1,41 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $class => ''}
+{default $max => 'max-w-xl'}
+@{default $contact_form => true}
+@{if ($widgets['contentContactForm']->isActive() && $module->form_id == "contactform" && $contact_form) || $module->survey_id || ($widgets['comments']->isActive() && $module->comments_yn && $allow_yn->communication)}
+	{if $templateOptions['section'] == 'advanced'}
+		<div class="section b bg-de lrs bic-mkt anim print-n {$class} mrktng">
+	{else}
+		<div class="section x b bg-de lrs bic-mkt anim print-n {$class} mrktng">
+	{/if}
+		<div class="container max-w-xl mb-n5">
+			<div class="row jc-c-v">
+				{if $widgets['contentContactForm']->isActive() && $module->form_id == "contactform" && $contact_form}
+					<section class="col-md-12 mb-2 ta-l anim-i anim-fade-up mrktng-c-u">
+						<h3>{_'Contact us!'}</h3>
+						{control contentContactForm templateOptions => extend($templateOptions, ['number' => $module->meta->template_contact_form])}
+						<hr n:if="$module->survey_id || ($module->comments_yn && $allow_yn->communication)" class="mt-5 mb-4 d-md-none">
+					</section>
+				{/if}
+				{if $module->survey_id}
+					<section class="col-md-12 mb-5 ta-l anim-i anim-fade-up mrktng-srv">
+						<h3>{_'Survey'}</h3>
+						{control $surveyName templateOptions => ['number' => $meta->template_survey]}
+						<hr n:if="$module->comments_yn && $allow_yn->communication" class="mt-5 mb-0 d-md-none">
+					</section>
+				{/if}
+				@{if $widgets['comments']->isActive() && $module->comments_yn && $allow_yn->communication}
+					<section class="col-md-24 ta-l anim-i anim-fade-up comments mrktng-ds">
+						<hr n:if='($module->form_id == "contactform" && $contact_form) || $module->survey_id' class="mt-0 mb-5 d-none d-md-block">
+						<h3>{_'Discussion'}</h3>
+						@{control comments templateOptions => extend($templateOptions, ['number' => $meta->template_comments])}
+					</section>
+				@{/if}
+			</div>
+		</div>
+	</div>
+@{/if}

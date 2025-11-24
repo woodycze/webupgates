@@ -1,0 +1,150 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Compare products', translator => true, templateOptions => $templateOptions, classMaxWidth => 'max-w-fluid'}
+	{include '../components/page-translation.phtml', page => 'compare'}
+	<div class="section x bg-de compare-content">
+		<div class="container">
+			{if $productComparisonCount > 0}
+				<div class="row rem-3">
+					<div class="col-8 col-sm-6 col-lg-5{if !$templateOptions['cols']} col-xl-4{/if} b bg-de pr-0 _cmpr_left">
+						<table class="table table-hover b bg-de mb-0 ta-r bo-r-s-d bo-b-s-1 CompareHeaderTable">
+							<tbody>
+								<tr class="ImgRatingRow"><td>&nbsp;</td></tr>
+								<tr class="ProductTitleRow"><td>{_'Product title'}</td></tr>
+								<tr n:if="$productsHaveLabels" class="LabelsRow"><td>{_'Labels'}</td></tr>
+								<tr n:if="$rating_and_reviews_yn" class="RatingRow"><td>{_'Rating'}</td></tr>
+								<tr n:if="$show_prices" class="PriceRow"><td>{_'Price'}</td></tr>
+								<tr n:if="$productsHaveAvailability" class="AvailabilityRow"><td>{_'Availability'}</td></tr><tr class="ToCartRow"><td>{_'Add to Cart'}</td></tr>
+								<tr n:if="$productsHaveManufacturer" class="ManufacturerRow"><td>{_'Manufacturer'}</td></tr>
+								<tr n:if="$productsHaveGift" class="GiftRow"><td>{_'Have a gift?'}</td></tr>
+								{if count($headerParams)}
+									<tr class="ParametersHeaderRow"><td><h4 class="m-0">{_'Parameters'}</h4></td></tr>
+									{foreach $headerParams as $key => $param}<tr class="ParameterRow{$iterator->getCounter()}"><td>{$param}</td></tr>{/foreach}
+								{/if}
+								{if count($headerBenefitsInfo)}
+									<tr class="BenefitsHeaderRow"><td><h4 class="m-0">{_'Benefits'}</h4></td></tr>
+									{foreach $headerBenefitsInfo as $benefit_id => $benefit}<tr class="BenefitRow{$iterator->getCounter()}"><td><a n:tag-if="!empty($benefit['link_url'])" href="{$benefit['link_url']}"{if $benefit['blank_yn']} target="_blank" rel="noopener"{/if}>{$benefit['name']}</a></td></tr>{/foreach}
+								{/if}
+								<tr n:if="$productsHaveShortDesc" class="ShortDescRow"><td class="align-top">{_'Description'}</td></tr>
+							</tbody>
+						</table>
+					</div>
+					<div class="col-16 col-sm-18 col-lg-19{if !$templateOptions['cols']} col-xl-20{/if} pl-0 _cmpr_right">
+						<div id="slider12" class="carousel slide Slider" data-carousel-type="card-group" data-item-wrapper=".compare-table-right">
+							<div class="carousel-inner jc-s c-compare-hide">
+								<div n:foreach="$productComparisonList AS $product" class="b bg-de bo-r-s-1 bo-b-s-1 compare-table-right">
+									<table class="table table-hover mb-0 CompareTable" data-product-id="{$product->info->product_id}">
+										<tbody>
+											<tr class="ImgRatingRow" data-product-id="{$product->info->product_id}">
+												<td class="pt-5 pb-4 pos-r">
+													<div class="pos-a w-100 px-3" style="top: 0; left: 0;"><button type="button" class=" float-none cross close RemoveProduct NoHref" title="{_'Remove product'}" aria-label="{_'Remove product'}"></button></div>
+													<a href="{!$product->link}">{img $product->info->file_id, max_width => 188, class => 'img-thumbnail img-fluid mt-1', image_title => $product->info->title}</a>
+												</td>
+											</tr>
+											<tr class="ProductTitleRow" data-href="{!$product->link}" data-product-id="{$product->info->product_id}"><td><a href="{$product->link}" class="fw">{$product->info->title}</a></td></tr>
+											<tr n:if="$productsHaveLabels" class="LabelsRow"><td class="pb-1">{if count($product->labels) || $product->gift_yn}{include '../components/labels.phtml', product => $product,  quickInfo => false, class => 'mr-1 mb-1'}{else}--{/if}</td></tr>
+											<tr n:if="$rating_and_reviews_yn" class="RatingRow"><td>{control rating templateFile => 'rating-control-product-item.phtml', productId => $product->info->product_id, customerId => null, ratable => false, showVoteCount => true, componentName => null, onlyApproved => true}</td></tr>
+											<tr n:if="$show_prices" class="PriceRow"><td>
+												{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+													<strong>{$product->prices->price_with_vat|formatPrice}</strong>
+												{else}
+													<strong>{$product->prices->price_without_vat|formatPrice}</strong>
+													<small class="c-mu">({!_'excl.&nbsp;VAT'})</small>
+												{/if}
+												<span n:if="$show_price_per_measure_unit_yn && $product->pricesPerUnit && !empty($product->pricesPerUnit->prices)" class="d-block mt-1 c-mu ws-n pd-prices-default">{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}{$product->pricesPerUnit->roundedPrices->price_with_vat|formatPrice}{else}{$product->pricesPerUnit->roundedPrices->price_without_vat|formatPrice}{/if}/{if $product->pricesPerUnit->unit_source == 'length'}{$product->info->length_superior_measure_unit_name}{else}{$product->info->superior_measure_unit_name}{/if}</span>
+											</td></tr>
+											<tr n:if="$productsHaveAvailability" class="AvailabilityRow">
+												<td{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>
+													{if $product->info->availability_text}
+														{if $product->info->availability_type == 'NotAvailable'}
+															<span class="availabity av-{$product->info->availability_id}">{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon} mr-i" aria-hidden="true"></i>{/if} {$product->info->availability_text}</span>
+														{elseif $product->info->availability_type == 'OnRequest'}
+															<span class="availabity av-{$product->info->availability_id}"><a href="#" data-toggle="modal" data-target=".contactUs" data-text="{_'When will this product be available?'}" class="AvailabilityModal" rel="nofollow" data-link="{link //Category:homepage}{if $product->link}{$product->link|substr:1}{/if}" data-id="{_'Ask for availability of product'}">{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon} mr-i" aria-hidden="true"></i>{/if} {$product->info->availability_text}</a></span>
+														{else}
+															<span class="availabity av-{$product->info->availability_id}">{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon} mr-i" aria-hidden="true"></i>{/if} {$product->info->availability_text}</span>
+														{/if}
+													{else}--{/if}
+												</td>
+											</tr>
+											<tr class="ToCartRow">
+												<td>
+													{var productOnDemand !is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn}
+													{var productCanAddToCart $product->info->can_add_to_basket_yn}
+													{if $cart_enable && ($productOnDemand || $productCanAddToCart)}
+														{if !$product->in_cart_yn}
+															<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 sh-sm NoHref AddProductToCart" title="{if $productOnDemand}{_'Demand'}{elseif $productCanAddToCart}{_'Add to Cart'}{/if}">
+														{else}
+															<button type="button" class="btn fg bg-su bov-wh-o-20 bgr-l1 sh-sm NoHref AddProductToCart" title="{_'In the Cart'}">
+														{/if}
+													{/if}
+														{if $productOnDemand}
+															{_'Demand'}
+														{elseif $productCanAddToCart}
+															{if !$product->in_cart_yn}
+																<i class="fa fa-shopping-cart fa-lg mr-i" aria-hidden="true"></i>{_'Add to Cart'}
+															{else}
+																<i class="fa fa-check mr-i" aria-hidden="true"></i>{_'In the Cart'}
+															{/if}
+														{/if}
+													</button>
+												</td>
+											</tr>
+											<tr n:if="$productsHaveManufacturer" class="ManufacturerRow"><td>{if $product->info->manufacturer}{$product->info->manufacturer}{else}--{/if}</td></tr>
+											<tr n:if="$productsHaveGift" class="GiftRow"><td aria-label="{if $product->info->gift_yn}{_'Yes'}{else}{_'No'}{/if}">{if $product->info->gift_yn}<i class="fa fa-check fa-lg c-su" aria-hidden="true"></i>{else}<i class="fa fa-times fa-lg c-da" aria-hidden="true"></i>{/if}</td></tr>
+											{if count($headerParams)}
+												<tr class="ParametersHeaderRow"><td></td></tr>
+												{foreach $headerParams as $key => $param}
+													<tr class="ParameterRow{$iterator->getCounter()}">
+														<td>
+															{if isset($product->parameters[$key])}
+																{var $countValue false}
+																{foreach $product->parameters[$key]->values as $keys}
+																	{if $keys->file_id == true}
+																		{var $countValue true}
+																	{/if}
+																{/foreach}
+																{if $product->parameters[$key]->file_id != null}
+																	<img src="{image $product->parameters[$key]->file_id height => 25, watermark => false}" {!$image->dimensions} alt="{$product->parameters[$key]->value}" title="{$product->parameters[$key]->value}" class="img-thumbnail">
+																{elseif $countValue}
+																	{foreach $product->parameters[$key]->values as $keys}
+																		{if $keys->file_id}
+																			<img src="{image $keys->file_id height => 25, watermark => false}" {!$image->dimensions} alt="{$keys->value}" title="{$keys->value}" class="img-thumbnail">
+																		{else}
+																			{$keys->value}{if !$iterator->isLast()};{/if}
+																		{/if}
+																	{/foreach}
+																{else}
+																	{$product->parameters[$key]->value}
+																{/if}
+															{else}--{/if}
+														</td>
+													</tr>
+												{/foreach}
+											{/if}
+											{if count($headerBenefits)}
+												<tr class="BenefitsHeaderRow"><td></td></tr>
+												{foreach $headerBenefits as $key => $benefit}
+													<tr class="BenefitRow{$iterator->getCounter()}"><td aria-label="{if isset($product->benefits[$key])}{_'Yes'}{else}{_'No'}{/if}">{if isset($product->benefits[$key])}<i class="fa fa-check fa-lg c-su" aria-hidden="true"></i>{else}<i class="fa fa-times fa-lg c-da" aria-hidden="true"></i>{/if}</td></tr>
+												{/foreach}
+											{/if}
+											<tr n:if="$productsHaveShortDesc" class="ShortDescRow"><td class="align-top fs-2">{if $product->info->short_description}{!$product->info->short_description|striptags|nl2br|trim:250}{else}--{/if}</td></tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+							<ol n:if="count($productComparisonList) > 1" class="x carousel-def abs carousel-indicators pos-s p-0 mt-5 mb-0 d-block"><li n:for="$i = 0; $i < count($productComparisonList); $i++" class="carousel-dot{if $i == 0} active{/if}" data-target="#slider12" data-slide-to="{$i}"></li></ol>
+							<div class="no-item carousel-spinner p-i-spinner pos-a w-100" style="top: 0;"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></div>
+						</div>
+					</div>
+				</div>
+			{else}
+				<div class="no-item x b bg-de">{_'No item'}</div>
+			{/if}
+		</div>
+	</div>
+@{/block}

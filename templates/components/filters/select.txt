@@ -1,0 +1,13 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+*}
+<label for="{$label->for}" class="{$label->class}">{$label->text}</label>
+<select id="{$select->id}" class="{$select->class}" name="{$select->name}"{if $select->disabled} disabled{/if}{foreach $select->data as $key => $value} data-{$key}="{$value}"{/foreach}>
+	<option n:foreach="$options as $option" value="{$option->value}"{if $option->selected} selected{/if} data-text="{$option->text}">{$option->text} {if !is_null($option->count)}({$option->count}){/if}</option>
+</select>

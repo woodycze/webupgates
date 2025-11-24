@@ -1,0 +1,21 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #default}
+	{include '../components/page-header.phtml', headerText => 'Payment gateway', translator => true, templateOptions => $templateOptions}
+	<div class="section x b bg-de">
+		<div class="container max-w-xl text">
+			{if $error != ""}
+				{!$error}
+			{else}
+				{_'Wait for the page redirect. If nothing happens for a long time, click on pay button.'}
+				{!$data}
+			{/if}
+		</div>
+	</div>
+{/block}
+{block #scripts}
+	$(".PaymentGatewaySendElement").click();
+{/block}

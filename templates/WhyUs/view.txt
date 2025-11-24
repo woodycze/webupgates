@@ -1,0 +1,21 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Our benefits', translator => true, templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'why-us'}
+	<article class="section x bg-de">
+		<div class="container max-w-xl text mb-n3">
+			{foreach $whyUs as $whyUsItem}
+				<div id="jump_{$whyUsItem->whyus_id}">
+					<h2{if $iterator->isFirst()} class="mt-0"{/if}>{!$whyUsItem->title}</h2>
+					{!$whyUsItem->description}
+				</div>
+			{/foreach}
+		</div>
+	</article>
+	{include '../components/share.phtml', templateOptions => $templateOptions}
+{/block}

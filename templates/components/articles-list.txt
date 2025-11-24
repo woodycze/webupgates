@@ -1,0 +1,22 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $templateOptions['content'] == 'sidebar'}
+	<aside class="card-uni articles-box">
+{elseif $templateOptions['cols_uni']}
+	<aside class="card-uni x b bg-pr articles-box">
+{else}
+	<aside class="card bg-wh articles-box sh-md">
+{/if}
+	{if $templateOptions['cols_uni']}
+		<h3 class="card-header-uni h-4 bo-b-s-d">{_'Latest articles'}</h3>
+		<div class="card-body">
+	{else}
+		<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'Latest articles'}</header>
+		<div class="card-body x b bg-wh">
+	{/if}
+		<p n:foreach="$articles as $article" class="mb-1"><span n:if="$article->creation_time" class="lgi-text c-mu d-block lh-md">{$article->creation_time|date:"%d. %m. %Y"}</span><a n:tag-if="$article->hasDetail" href="{$article->link}">{$article->title}</a></p>
+	</div>
+</aside>

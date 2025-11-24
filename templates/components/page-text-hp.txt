@@ -1,0 +1,60 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if ($homepage && !$category->h1_under_logo_yn) || $category->description || $category->image_id || ($widgets['whyUsBox']->getCount() > 0)}
+	{default $articlesShow => false}
+	{if $templateOptions['section'] == 'advanced'}
+ 		<div class="section{if $widgets['whyUsBox']->getCount() == 0} b{/if} bg bg-wh lrs bic-hptxt articles mn-txt">
+	{else}
+ 		<div class="section x {if $widgets['whyUsBox']->getCount() == 0}b{/if} bg-de lrs bic-hptxt is-dib articles mn-txt">
+			<span class="ov dib di-19 st tra-fly"></span>
+	{/if}
+		{if $widgets['whyUsBox']->getCount() == 0}
+			<article class="container fs-4 max-w-xl mb-n5">
+		{else}
+			<article class="container max-w-xxl mb-n5">
+		{/if}
+			{if !$category->h1_under_logo_yn}
+				{if $templateOptions['section'] == 'advanced'}
+					<h1 class="_h_block x b bg-de bo-b-s-0 mb-6 anim-i anim-fade pb-0">
+				{else}
+					<h1 class="_h_block x b bg-de bo-b-s-0 mb-6 anim-i anim-fade h-2 is-un pb-0">
+				{/if}
+				{$module->title}
+				{if $templateOptions['section'] == 'advanced'}
+				{else}<span class="un und-6 mt-2"></span>
+				{/if}
+				</h1>
+			{/if}
+			{if $widgets['whyUsBox']->getCount() > 0}
+				<div class="row row-col-break-1 ta-lg-l">
+					{if $templateOptions['section'] == 'advanced'}
+						<div class="x b bg-de {if $category->image_id}col-xl-16{else}col-xl-12{/if} hp1-1-b">
+					{else}
+						<div class="x b bg-de {if $category->image_id}col-xl-16{else}col-xl-12{/if} hp1-1-b">
+					{/if}
+			{else}
+				<div class="ta-lg-l">
+			{/if}
+						{include '../components/page-text.phtml', module => $module, img_orientation => 'hp-left', imgLazy => true, meta => $meta, templateOptions => extend($templateOptions, ['section' => false])}
+						<div class="clearfix"></div>
+				{if $widgets['whyUsBox']->getCount() > 0}
+					</div>
+					<div class="{if $category->image_id}col-xl-8{else}col-xl-12{/if} hp1-3">
+						
+							{control whyUsBox templateOptions => $templateOptions}
+						
+					</div>
+				{/if}
+			</div>
+		</article>
+	</div>
+	<div class="divider">
+            <img src="https://hklubicko.s18.cdn-upgates.com/v/v67b2415e189b3-wool-separator.svg" alt="Provázkový oddělovač">
+        </div>
+	{if $articlesShow && count($articles)}
+		{include 'articles.phtml', articles => $articles, meta => $category->meta}
+	{/if}
+{/if}

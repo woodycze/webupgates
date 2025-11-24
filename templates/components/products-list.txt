@@ -1,0 +1,80 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $templateOptions['cols']}
+	{default $product_image_size_normal => 229}
+{else}
+	{default $product_image_size_normal => 233}
+{/if}
+{default $showRemoveButton => null}
+{default $sliderId => false}
+{default $componentName => null}
+{default $base => 1}
+{default $classMobile => false}
+{default $sliderClass => false}
+{default $carouselType => "card-group"}
+{default $carouselTypeXs => "two"}
+{default $productListType => 'boxes'}
+{default $plOneCol => false}
+{default $classPL => false}
+{if $sliderId}
+	{if $base != 1}
+		{var $carouselTypeXs 'one'}
+	{/if}
+	<div id="slider{$sliderId}" class="carousel slide p-l-slider p-l-boxes p-l-2 {if $classMobile} {$classMobile}{/if}{if $sliderClass} {$sliderClass}{/if} Slider" data-carousel-type="{$carouselType}" data-carousel-type-xs="{$carouselTypeXs}" data-item-wrapper=".p-i">
+		<div class="card-group card-group-reset-xs carousel-inner">
+			{foreach $productList AS $product}
+				{var $delay (($iterator->counter - 1) % 6)*100}
+				<article class="b bg-wh pb-5 sh-lg card tile card-item anim-i anim-fade anim-delay-{$delay} p-i i-{$iterator->counter}{if $product->in_cart_yn} in-cart{/if} bo-t-s-d bo-r-s-d bo-b-s-d bo-l-s-d" data-product-id="{$product->info->product_id}" data-href="{!$product->link}">
+					{include './products-item.phtml', product => $product, iterator => $iterator, product_image_size_normal => $product_image_size_normal, showRemoveButton => $showRemoveButton, componentName => $componentName, base => $base}
+				</article>
+			{/foreach}
+		</div>
+		<div class="anim anim-i anim-fade carousel-def abs carousel-navs"><a href="#slider{$sliderId}" class="carousel-nav carousel-prev fg bg-wh ico-md sh-md hidden NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="prev" rel="nofollow"><i class="fa fa-angle-left" aria-hidden="true"></i><span class="sr-only">{_'Previous'}</span></a><a href="#slider{$sliderId}" class="carousel-nav carousel-next fg bg-wh ico-md sh-md NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="next" rel="nofollow"><i class="fa fa-angle-right" aria-hidden="true"></i><span class="sr-only">{_'Next'}</span></a></div>
+	</div>
+{else}
+	{if $productCount > 0}
+		{if $productListType == 'boxes'}
+			{var $classPL $classPL.' p-l-2'}
+			{if $plOneCol}
+				{var $classPL $classPL.' p-l-boxes p-l-slider p-l-one'}
+			{else}
+				{var $classPL $classPL.' card-group card-group-reset-xs p-l-boxes p-l-static'}
+				{if $homepage}
+					{var $classPL $classPL.' p-l-module'}
+				{/if}
+			{/if}
+		{elseif $productListType == 'table'}
+			{var $classPL $classPL.' anim-i anim-fade p-l-table mb-0'}
+		{/if}
+		{var $ShowContent false}
+		{if $productListType == 'table'}
+			<div class="table-responsive {if $classMobile} {$classMobile}{/if}{if $classPL} {$classPL}{/if}" data-product-list-type="table">
+				<table class="table table-condensed table-items x b bg-de bo-b-s-1 ta-l p-i-table">
+					{var $ShowContent true}
+		{else}
+			<div class="{if $classMobile}{$classMobile} {/if}{if $classPL}{$classPL}{/if}" data-product-list-type="boxes">
+				{var $ShowContent true}
+		{/if}
+		{if $ShowContent}
+				{foreach $productList AS $product}
+					{var $delay (($iterator->counter - 1) % 6)*100}
+					{if $productListType == 'boxes'}
+						<article class="b bg-wh pb-5 sh-lg anim-i anim-fade anim-delay-{$delay} card card-item tile p-i i-{$iterator->counter}{if $product->in_cart_yn} in-cart{/if} bo-t-s-d bo-r-s-d bo-b-s-d bo-l-s-d" data-product-id="{$product->info->product_id}" data-href="{!$product->link}">
+							{include './products-item.phtml', product => $product, iterator => $iterator, product_image_size_normal => $product_image_size_normal, showRemoveButton => $showRemoveButton, componentName => $componentName, base => $base}
+						</article>
+					{elseif $productListType == 'table'}
+						{include './products-item-table.phtml', product => $product, iterator => $iterator, componentName => $componentName}
+					{/if}
+				{/foreach}
+				{if $productListType == 'table'}
+					</table>
+				{/if}
+			</div>
+		{/if}
+	{elseif !$homepage}
+		<div class="no-item">{_'No item'}</div>
+	{/if}
+{/if}

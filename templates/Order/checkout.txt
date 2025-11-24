@@ -1,0 +1,324 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $templateOptions['col_left_menu'] false}
+@{var $templateOptions['cols_right'] true}
+@{var $templateOptions['col_total'] true}
+{var $templateOptions['col_articles-list'] false}
+@{block #columnRightMain}
+	{include '../components/page-header.phtml', headerText => 'Delivery information', translator => true, hidden => true, templateOptions => $templateOptions}
+	<div class="page-start"></div>
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/tabs-order.phtml', activeTab => 'checkout', templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'checkout'}
+	<div class="section x b bg-de">
+		<div class="container max-w-xl">
+			{snippet checkoutAjax}
+				{form registerSummaryForm class => "form-horizontal ta-l chc-full-form"}
+					<div n:if="$checkout_alerts" class="mb-5 alert alert-in py-2 ta-c CheckoutAlert"><div n:foreach="$checkout_alerts as $alert" class="fs-4 my-1">{!_$alert}</div></div>
+					{* BLOCK with optional_data_yn checkbox *}
+					{block #checkout_optional_data}
+						<div n:if="isset($output) && $output" class="form-row form-group chc-7">
+							<div class="col-md-8 checkbox-offset"></div>
+							<div class="col-md-16">
+								<div class="custom-control custom-checkbox">{input optional_data_yn, class => 'custom-control-input'}<label class="custom-control-label collapsed" for="frmregisterSummaryForm-optional_data_yn" data-toggle="collapse" data-target="#OptionalData" aria-expanded="false" aria-controls="OptionalData">{_'Fill in the additional information (delivery, company data, etc.)'}</label></div>
+							</div>
+						</div>
+					{/block}
+					{* BLOCK with company input *}
+					{block #checkout_company}
+						{if isset($output) && $output}
+							<hr class="mt-0 mb-4">
+							<div class="form-row form-group chc-16">
+								<div class="col-md-8 checkbox-offset"></div>
+								<div class="col-md-16">
+									<div class="custom-control custom-checkbox">{input company_yn_checkbox, class => 'custom-control-input'}<label class="custom-control-label{if !$allow_only_companies_order} collapsed{/if}" for="frmregisterSummaryForm-company_yn_checkbox"{if !$allow_only_companies_order} data-toggle="collapse" data-target="#CompanyDataChange" aria-controls="CompanyDataChange"{/if}>{_'Company data'}</label></div>
+								</div>
+							</div>
+							<div id="CompanyDataChange" class="collapse{if $company_yn} show{/if} chc-17">
+								<div class="form-row form-group has-required chc-17-2">
+									<label for="frmregisterSummaryForm-ico" class="col-md-8 col-form-label">{_'Company ID'}</label>
+									<div class="col-md-16">
+										{if $language_actual == 'cz'}
+											<div class="input-group">
+										{/if}
+										{input ico class => "form-control SearchCompanyIco"}
+										{if $language_actual == 'cz'}
+												<span class="input-group-append"><a href="#" class="btn btn-sm fg bg-de SearchCompany" role="button" data-notfound-message="{_'Your company ID was not found.'}" data-deseigner="__button-de"><i class="fa fa-search mr-i" aria-hidden="true"></i>{_'Search in Ares'}</a></span>
+											</div>
+										{/if}
+									</div>
+								</div>
+								<div class="form-row form-group chc-17-3">
+									<label for="frmregisterSummaryForm-dic" class="col-md-8 col-form-label">{_'VAT number'}</label>
+									<div class="col-md-16">{input dic class => "form-control"}</div>
+								</div>
+								<div n:if="($customerLoged && $customersData->vat_payer_yn) || $allow_purchase_without_vat_yn" class="form-row form-group chc-17-3">
+									<div class="col-md-8 checkbox-offset"></div>
+									<div class="col-md-16">
+										<div class="custom-control custom-checkbox d-flex ai-c">{input vat_payer_yn, class => 'custom-control-input'}<label class="custom-control-label mr-3 ws-n" for="frmregisterSummaryForm-vat_payer_yn">{_'VAT payer'}</label><span class="alert alert-wa py-2 px-2 d-inline-block ta-l w-100"><i class="fa fa-long-arrow-left mr-1" aria-hidden="true"></i>{_'checkout-vat-payer-alert'}</span></div>
+									</div>
+								</div>
+								<div class="form-row form-group has-required chc-17-1">
+									<label for="frmregisterSummaryForm-company" class="col-md-8 col-form-label">{_'Company'}</label>
+									<div class="col-md-16">{input company class => "form-control"}</div>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							<hr class="mt-0 mb-4">
+						{/if}
+					{/block}
+					{* BLOCK with phone input *}
+					{block #checkout_phone}
+						<div n:if="isset($output) && $output" class="form-row form-group has-required chc-8">
+							<label for="frmregisterSummaryForm-phone" class="col-md-8 col-form-label">{_'Phone'}</label>
+							<div class="col-md-16"><div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-phone"></i></span></div>{input phone class => "form-control"}</div></div>
+						</div>
+					{/block}
+					{* BLOCK with firstname surname inputs *}
+					{block #checkout_name}
+						<div n:if="isset($output) && $output" class="form-row form-group has-required chc-9">
+							<label for="frmregisterSummaryForm-firstname" class="col-md-8 col-form-label">{_'First name'}</label>
+							<div class="col-md-16">{input firstname class => "form-control"}</div>
+						</div>
+						<div n:if="isset($output) && $output" class="form-row form-group has-required chc-10">
+							<label for="frmregisterSummaryForm-surname" class="col-md-8 col-form-label">{_'Surname'}</label>
+							<div class="col-md-16">{input surname class => "form-control"}</div>
+						</div>
+					{/block}
+					{* BLOCK with other inputs *}
+					{block #checkout_others}
+						{if isset($output) && $output}
+							<div class="form-row form-group has-required chc-11">
+								<label for="frmregisterSummaryForm-invoice_street" class="col-md-8 col-form-label">{_'Street and number'}</label>
+								<div class="col-md-16">{input invoice_street class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required chc-12">
+								<label for="frmregisterSummaryForm-invoice_city" class="col-md-8 col-form-label">{_'City'}</label>
+								<div class="col-md-16">{input invoice_city class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required chc-13">
+								<label for="frmregisterSummaryForm-invoice_zip" class="col-md-8 col-form-label">{_'ZIP'}</label>
+								<div class="col-sm-8 col-md-6">{input invoice_zip class => "form-control"}</div>
+							</div>
+							<div n:if="!in_array($language_actual, $disabled_states)" class="form-row form-group chc-14">
+								<label for="frmregisterSummaryForm-invoice_state" class="col-md-8 col-form-label">{_'State/Prov.'}</label>
+								<div class="col-md-16">{input invoice_state class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required chc-15">
+								<label for="frmregisterSummaryForm-invoice_country_id" class="col-md-8 col-form-label">{_'Country'}</label>
+								<div class="col-md-16">
+									<p class="alert alert-wa InvoiceCountryShipmentAlert hidden" data-shipment_countries="{$shipment_countries}">
+										{_'Selected shipping is not available for this country.'}<br>
+										<a href="{link shipment}">{_'Back to shipment and payment'}</a>
+									</p>
+									{input invoice_country_id class => "form-control"}
+								</div>
+							</div>
+							<hr class="mt-0 mb-4">
+							<div class="form-row form-group chc-18">
+								<div class="col-md-8 checkbox-offset"></div>
+								<div class="col-md-16">
+									<div class="custom-control custom-checkbox">{input postal_yn, class => 'custom-control-input'}<label class="custom-control-label{if !$selectedShipmentAffiliate} collapsed{/if}"{if !$selectedShipmentAffiliate} data-toggle="collapse" data-target="#PostalAddressChange" aria-controls="PostalAddressChange"{/if} for="frmregisterSummaryForm-postal_yn">{_'Different delivery address'}</label></div>
+								</div>
+							</div>
+							<div id="PostalAddressChange" class="collapse{if $postal_yn} show{/if} chc-19">
+								{* Addresses select *}
+								<div n:if="!$selectedShipmentAffiliate && $canEditDeliveryAddress && isset($customersData->addresses)" class="form-row form-group chc-20">
+									<label for="DeliveryAddressSelect2" class="col-md-8 col-form-label">{_'Delivery address'}</label>
+									<div class="col-md-16">
+										<select id="DeliveryAddressSelect2" class="form-control">
+											<option value="--">{_'Choose address'}</option>
+											{foreach $customersData->addresses as $address}
+											<option value="{$address->address_id}"{if $customersData->address_id == $address->address_id} selected{/if} data-firstname_postal="{$address->firstname}" data-surname_postal="{$address->surname}" data-street="{$address->street}" data-city="{$address->city}" data-state="{$address->state}" data-zip="{$address->zip}" data-country_id="{$address->country_id}" data-company_postal="{$address->company}" data-address_id="{$address->address_id}">{$address->address}</option>
+											{/foreach}
+										</select>
+									</div>
+								</div>
+								<div class="form-row form-group has-required chc-20-1{if $selectedShipmentAffiliate} hidden{/if}">
+									<label for="frmregisterSummaryForm-firstname" class="col-md-8 col-form-label">{_'First name'}</label>
+									<div class="col-md-16">{input firstname_postal class => "form-control"}</div>
+								</div>
+								<div class="form-row form-group has-required chc-20-2{if $selectedShipmentAffiliate} hidden{/if}">
+									<label for="frmregisterSummaryForm-surname_postal" class="col-md-8 col-form-label">{_'Surname'}</label>
+									<div class="col-md-16">{input surname_postal class => "form-control"}</div>
+								</div>
+								<div class="form-row form-group has-required chc-20-3">
+									<label for="frmregisterSummaryForm-street" class="col-md-8 col-form-label">{_'Street and number'}</label>
+									<div class="col-md-16">{input street class => "form-control"}</div>
+								</div>
+								<div class="form-row form-group has-required chc-20-4">
+									<label for="frmregisterSummaryForm-city" class="col-md-8 col-form-label">{_'City'}</label>
+									<div class="col-md-16">{input city class => "form-control"}</div>
+								</div>
+								<div class="form-row form-group has-required chc-20-5">
+									<label for="frmregisterSummaryForm-zip" class="col-md-8 col-form-label">{_'ZIP'}</label>
+									<div class="col-sm-8 col-md-6">{input zip class => "form-control"}</div>
+								</div>
+								<div n:if="!in_array($language_actual, $disabled_states)" class="form-row form-group has-required chc-20-6">
+									<label for="frmregisterSummaryForm-state" class="col-md-8 col-form-label">{_'State/Prov.'}</label>
+									<div class="col-md-16">{input state class => "form-control"}</div>
+								</div>
+								<div class="form-row form-group has-required chc-20-7">
+									<label for="frmregisterSummaryForm-country_id" class="col-md-8 col-form-label">{_'Country'}</label>
+									<div class="col-md-16">
+										<p class="alert alert-da CountryShipmentAlert hidden" data-shipment_countries="{$shipment_countries}">
+											{_'Selected shipping is not available for this country.'}<br>
+											<a href="{link shipment}">{_'Back to shipment and payment'}</a>
+										</p>
+										{input country_id class => "form-control"}
+									</div>
+								</div>
+								<div class="form-row form-group chc-20-8">
+									<label for="frmregisterSummaryForm-company_postal" class="col-md-8 col-form-label">{_'Company'}</label>
+									<div class="col-md-16">{input company_postal class => "form-control"}</div>
+								</div>
+								<div class="clearfix"></div>
+							</div>
+							{if !$customerLoged}
+								<hr class="mt-0 mb-4">
+								<div class="form-row form-group chc-22">
+									<div class="col-md-8 checkbox-offset"></div>
+									<div class="col-md-16">
+										<div class="custom-control custom-checkbox">{input become_customer_yn checked => false, class => 'custom-control-input'}<label class="custom-control-label" for="frmregisterSummaryForm-become_customer_yn">{_'Create customer account'}</label></div>
+									</div>
+								</div>
+							{/if}
+						{/if}
+					{/block}
+					<div class="max-w-md ca-c-v mb-5">
+						{* Email + change email *}
+						<div class="form-row form-group{if !$customerLoged} has-required{/if} chc-23">
+							<label for="frmregisterSummaryForm-email" class="col-md-8 col-form-label">{_'Your email'}</label>
+							<div class="col-md-16">
+								<div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text{if $customerLoged} c-mu{/if}"><i class="fa fa-envelope"></i></span></div>{input email class => 'form-control' . ($customerLoged ? ' disabled' : ''), readonly => $customerLoged}</div>
+								{if !$customerLoged}
+									<div class="CheckoutEmailAlert CheckoutEmailAlert-email collapse{if $checkoutEmailAlert == 'CheckoutEmailAlert-email'} show{/if}"><p class="alert alert-da mt-3"><i class="fa fa-exclamation fa-lg" aria-hidden="true"></i> {_'%label is not correct email address.'}</p></div>
+									<div class="CheckoutEmailAlert CheckoutEmailAlert-domain collapse{if $checkoutEmailAlert == 'CheckoutEmailAlert-domain'} show{/if}"><p class="alert alert-wa mt-3">{_'Do you have an email correctly? You have listed a non-existent domain.'}</p></div>
+									<div class="CheckoutEmailAlert CheckoutEmailAlert-login collapse{if $checkoutEmailAlert == 'CheckoutEmailAlert-login'} show{/if}"><p class="alert alert-in mt-3">{!_'We found an account for this email. You can sign in for quick filling in data.'}</p></div>
+									<div class="CheckoutEmailAlert CheckoutEmailAlert-blocked collapse{if $checkoutEmailAlert == 'CheckoutEmailAlert-blocked'} show{/if}"><p class="alert alert-da mt-3"><i class="fa fa-exclamation fa-lg" aria-hidden="true"></i> {_'This email has been blocked.'}</p></div>
+								{/if}
+							</div>
+						</div>
+						{* PHONE, NAME, OTHERS are not required *}
+						{if !$optional_data->delivery_phone_yn && !$optional_data->delivery_name_yn && !$optional_data->delivery_others_yn}
+							{include #checkout_optional_data output => true}
+							<div id="OptionalData" class="collapse{if $optional_data_yn} show{/if} OptionalData">
+								{include #checkout_company output => true}
+								{include #checkout_phone output => true}
+								{include #checkout_name output => true}
+								{include #checkout_others output => true}
+						{/if}
+						{* only PHONE is required *}
+						{if $optional_data->delivery_phone_yn && !$optional_data->delivery_name_yn && !$optional_data->delivery_others_yn}
+							{include #checkout_phone output => true}
+							{include #checkout_optional_data output => true}
+							<div id="OptionalData" class="collapse{if $optional_data_yn} show{/if} OptionalData">
+								{include #checkout_company output => true}
+								{include #checkout_name output => true}
+								{include #checkout_others output => true}
+						{/if}
+						{* only NAME is required *}
+						{if !$optional_data->delivery_phone_yn && $optional_data->delivery_name_yn && !$optional_data->delivery_others_yn}
+							{include #checkout_name output => true}
+							{include #checkout_optional_data output => true}
+							<div id="OptionalData" class="collapse{if $optional_data_yn} show{/if} OptionalData">
+								{include #checkout_company output => true}
+								{include #checkout_phone output => true}
+								{include #checkout_others output => true}
+						{/if}
+						{* only OTHERS is required *}
+						{if !$optional_data->delivery_phone_yn && !$optional_data->delivery_name_yn && $optional_data->delivery_others_yn}
+							{include #checkout_company output => true}
+							{include #checkout_others output => true}
+							{include #checkout_optional_data output => true}
+							<div id="OptionalData" class="collapse{if $optional_data_yn} show{/if} OptionalData">
+								{include #checkout_name output => true}
+								{include #checkout_phone output => true}
+						{/if}
+						{* only PHONE, NAME are required *}
+						{if $optional_data->delivery_phone_yn && $optional_data->delivery_name_yn && !$optional_data->delivery_others_yn}
+							{include #checkout_phone output => true}
+							{include #checkout_name output => true}
+							{include #checkout_optional_data output => true}
+							<div id="OptionalData" class="collapse{if $optional_data_yn} show{/if} OptionalData">
+								{include #checkout_company output => true}
+								{include #checkout_others output => true}
+						{/if}
+						{* only PHONE, OTHERS are required *}
+						{if $optional_data->delivery_phone_yn && !$optional_data->delivery_name_yn && $optional_data->delivery_others_yn}
+							{include #checkout_company output => true}
+							{include #checkout_phone output => true}
+							{include #checkout_others output => true}
+							{include #checkout_optional_data output => true}
+							<div id="OptionalData" class="collapse{if $optional_data_yn} show{/if} OptionalData">
+								{include #checkout_name output => true}
+						{/if}
+						{* only NAME, OTHERS are required *}
+						{if !$optional_data->delivery_phone_yn && $optional_data->delivery_name_yn && $optional_data->delivery_others_yn}
+							{include #checkout_company output => true}
+							{include #checkout_name output => true}
+							{include #checkout_others output => true}
+							{include #checkout_optional_data output => true}
+							<div id="OptionalData" class="collapse{if $optional_data_yn} show{/if} OptionalData">
+								{include #checkout_phone output => true}
+						{/if}
+						{* PHONE, NAME, OTHERS are required *}
+						{if $optional_data->delivery_phone_yn && $optional_data->delivery_name_yn && $optional_data->delivery_others_yn}
+							{include #checkout_company output => true}
+							{include #checkout_phone output => true}
+							{include #checkout_name output => true}
+							{include #checkout_others output => true}
+						{/if}
+						{* END of OptionalData div *}
+						{if !$optional_data->delivery_phone_yn || !$optional_data->delivery_name_yn || !$optional_data->delivery_others_yn}
+								<div class="clearfix"></div>
+							</div>
+						{/if}
+						<hr class="mt-0 mb-4">
+						<div class="form-row form-group chc-20-8">
+							<label for="frmregisterSummaryForm-customer_note" class="col-md-8 col-form-label">{_'Note to order'}</label>
+							<div class="col-md-16">{input customer_note class => "form-control"}</div>
+						</div>
+						{if !$customerLoged}
+							<div n:if="$newsletter_active_yn" class="form-row form-group mb-2 chc-21">
+								<div class="col-md-8 checkbox-offset"></div>
+								<div class="col-md-16">
+									<div class="custom-control custom-checkbox">{input newsletter_yn checked => false, class => 'custom-control-input'}<label class="custom-control-label" for="frmregisterSummaryForm-newsletter_yn">{_'Send newsletters'}</label></div>
+								</div>
+							</div>
+						{/if}
+						{foreach $presenter['registerSummaryForm']['agreements']->components as $agreement}
+							<div class="form-row form-group mb-2 chc-25{if $agreement->getOption('required_yn')} has-required{/if}">
+								<div class="col-md-8 checkbox-offset"></div>
+								<div class="col-md-16">
+									{if $agreement->getOption('type') == 'checkbox'}
+										<div class="custom-control custom-checkbox">
+											{input 'agreements.agreement_'.$agreement->getOption('agreement_id'), class => 'custom-control-input'}
+											{label 'agreements.agreement_'.$agreement->getOption('agreement_id'), class => 'custom-control-label'}
+										</div>
+									{elseif $agreement->getOption('type') == 'html'}
+										{!$agreement->control->getValue()}
+									{/if}
+								</div>
+							</div>
+						{/foreach}
+					</div>
+					<div class="d-flex ta-c flex-column flex-md-row jc-sm-b ai-c ai-md-s pt-2 pt-xl-5 mb-n5 order-buttons">
+						{input onRegisterForm class => 'hidden'}
+                        <div class="order-md-1 ta-md-r pb-2">
+                            <button class="btn ca-r fg bg-se bov-wh-o-20 bgr-l1 btn-xl sh-sm mb-4 mr-md-0 px-5" type="button" name="formSendButton">{_'Finish order'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></button>
+                            <div n:if="!TextFieldsService::_empty('finish-order-note', $language_id)" class="max-w-xs order_btn_note">{!_'finish-order-note'}</div>
+                        </div>
+						<a href="{link shipment}" class="btn fg bg-wh mb-5 bov-bl-o-5 bgr-l5 sh-sm" role="button"><i class="fa fa-angle-left mr-i" aria-hidden="true"></i>{_'Back to shipping'}</a>
+					</div>
+					<div class="d-xl-none pt-6 pt-xl-0 mb-n3">
+						{include '../components/summary-total.phtml', products_details_yn => false, classTable => 'mb-6', templateOptions => $templateOptions}
+					</div>
+				{/form}
+			{/snippet}
+		</div>
+	</div>
+@{/block}

@@ -1,0 +1,11 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $productCount} {* Part of add-to-cart-dialog.phtml *}
+	<section class="pt-6 car-n-xs products-bought-with">
+		<h2 class="_h_box x b bg-wh">{_'We recommend to buy'}</h2>
+		{include './products-mobile.phtml', sliderId => 14, sliderClass => 'poduct-list-fixed products-bought-with', carouselType => 'modal-lg'}
+	</section>
+{/if}

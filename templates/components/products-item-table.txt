@@ -1,0 +1,104 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{var $first $iterator->isFirst()}
+{default $showAddToCartButton => true}
+{default $availability_color => false}
+{var $productOnDemand !is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn}
+{var $productCanAddToCart $product->info->can_add_to_basket_yn}
+{var $go_to_detail $product->info->option_set_exist_yn || $productOnDemand || ($product->info->gift_count > 1) || $product->info->length_active}
+{if $first}
+	<thead class="rem-3"><tr>
+		<th></th>
+		<th>{_'Product'}</th>
+		<th>{_'Availability'}</th>
+		<th n:if="$show_prices" class="ws-n ta-r">{_'Price'}</th>
+		<th n:if="$cart_enable" class="ws-n">{_'Quantity'}</th>
+		<th n:if="$cart_enable"></th>
+	</tr></thead>
+	<tbody>
+{/if}
+<tr{if $product->in_cart_yn} class="in-cart"{/if} data-product-id="{$product->info->product_id}">
+	<td class="pit-image"><a href="{$product->link}" class="ta-c d-block">{img $product->info->file_id, max_width => 60, class => 'img-thumbnail', image_title => $product->info->image_title, title => $product->info->title}</a></td>
+	<td class="pit-head">
+		<a href="{$product->link}" class="fw-b">{$product->info->title}</a> <small n:if="$product->info->code" class="c-mu pit-code ws-n ml-1">{_'Code'}: {$product->info->code}</small>
+		<span class="d-flex flex-wrap ai-c rem-3">{control rating productId => $product->info->product_id, ratable => false, showVoteCount => false, componentName => $componentName, templateFile => 'rating-control-product-item.phtml', onlyApproved => true}<span n:if="$rating_and_reviews_yn" class="pr-2"></span> {include '../components/labels.phtml', b => true, class => 'mt-1 mr-1', links => false}</span>
+		{var $productListParameters $product->parameters->visibleInList}
+		<small n:if="count($productListParameters)" class="pt-1 pit-params">{foreach $productListParameters AS $parameter}{$parameter->name}: <span class="c-mu mr-2">{foreach $parameter->values as $value}{if $parameter->type_of_display == 'listing' && $value->file_id}<span class="d-inline-block mr-1" data-toggle="tooltip" title='{if $value->value}<p>{$value->value}</p>{/if}{img $value->file_id, max_width => 160, max_height => 320}' rel="nofollow">{img $value->file_id, lazy => true, max_width => 100, max_height => 15, class => 'img-thumbnail img-thumbnail-small', image_title => $value->value, title_show => false}</span>{else}{$value->value}{if !$iterator->isLast()}, {/if}{/if}{/foreach}</span>{/foreach}</small>
+		<small n:if="$product->info->short_description" class="pt-1 c-mu pit-desc">{!$product->info->short_description|striptags|truncate:140}</small>
+	</td>
+	<td class="rem-3"{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>{$product->info->availability_text}</td>
+	{if !is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn && $product->prices->price_with_vat == 0}
+		<td class="rem-3 mb-all-0 demand-price-table ta-r">{if !TextFieldsService::_empty('demand-price', $language_id)}{!_'demand-price'}{/if}</td>
+	{else}
+		<td n:if="$show_prices" class="pit-price rem-3 ws-n ta-r">
+			{if $product->info->option_set_exist_yn && $product->minPrices}
+				{var $product->prices $product->minPrices}
+				<strong class="ws-n fs-4">{_'from'}</strong>
+			{/if}
+			{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+				<strong class="ws-n fs-4"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$product->prices->price_without_vat|formatPrice} {_'excl. VAT'}">{$product->prices->price_with_vat|formatPrice}</abbr></strong>
+			{else}
+				<strong class="ws-n fs-4">{$product->prices->price_without_vat|formatPrice}</strong> <small class="c-mu ws-n">{!_'excl. VAT'}</small>
+			{/if}
+			{if $customer->show_with_vat_yn}
+				{if $product->prices->original_price_with_vat && $product->prices->common_price_with_vat}
+					<span n:if="$product->prices->price_with_vat < $product->prices->common_price_with_vat && $product->prices->common_price_with_vat >= $product->prices->original_price_with_vat" class="standard_price ws-n ml-1" title="{_'Standard price'}">{$product->prices->common_price_with_vat|formatPrice}</span>
+					<span n:if="$product->prices->price_with_vat < $product->prices->original_price_with_vat && $product->prices->original_price_with_vat > $product->prices->common_price_with_vat" class="common_price ws-n ml-1" title="{_'Original price'}">{$product->prices->original_price_with_vat|formatPrice}</span>
+				{else}
+					<span n:if="$product->prices->original_price_with_vat && $product->prices->price_with_vat < $product->prices->original_price_with_vat" class="common_price ws-n ml-1" title="{_'Original price'}">{$product->prices->original_price_with_vat|formatPrice}</span>
+				{/if}
+			{else}
+				{if $product->prices->original_price_without_vat && $product->prices->common_price_without_vat}
+					<span n:if="$product->prices->price_without_vat < $product->prices->common_price_without_vat && $product->prices->common_price_without_vat >= $product->prices->original_price_without_vat" class="standard_price ws-n ml-1" title="{_'Standard price'}">{$product->prices->common_price_without_vat|formatPrice}</span>
+					<span n:if="$product->prices->price_without_vat < $product->prices->original_price_without_vat && $product->prices->original_price_without_vat > $product->prices->common_price_without_vat" class="common_price ws-n ml-1" title="{_'Original price'}">{$product->prices->original_price_without_vat|formatPrice}</span>
+				{else}
+					<span n:if="$product->prices->original_price_without_vat && $product->prices->price_without_vat < $product->prices->original_price_without_vat" class="common_price ws-n ml-1" title="{_'Original price'}">{$product->prices->original_price_without_vat|formatPrice}</span>
+				{/if}
+			{/if}
+			<small n:if="!$customer->show_with_vat_yn && $customer->show_vat_label_yn && !$customer->vat_removed_yn" class="d-block c-mu ws-n">{if $product->info->option_set_exist_yn && $product->minPrices}{var $product->prices $product->minPrices}{_'from'}{/if} {$product->prices->price_with_vat|formatPrice}&nbsp;{!_'incl. VAT'}</small>
+			<span n:if="$show_price_per_measure_unit_yn && $product->pricesPerUnit && !empty($product->pricesPerUnit->prices)" class="d-block small c-mu ws-n pd-prices-default">({if $customer->show_with_vat_yn}{$product->pricesPerUnit->roundedPrices->price_with_vat|formatPrice}{else}{$product->pricesPerUnit->roundedPrices->price_without_vat|formatPrice} {!_'excl. VAT'}{/if}/{if $product->pricesPerUnit->unit_source == 'length'}{$product->info->length_superior_measure_unit_name}{else}{$product->info->superior_measure_unit_name}{/if})</span>
+		</td>
+	{/if}
+	<td n:if="$cart_enable" class="rem-3 form-short">
+		{if !($product->info->length_active && ($product->info->length_unit == $product->info->unit_name)) && ($cart_enable && ($productOnDemand || $productCanAddToCart) && $showAddToCartButton)}
+			<div class="d-flex ai-c">
+				<input name="{$product->info->product_id}_quantity" type="text" class="form-control spinner NoHref" value="1"><span class="my-1 ml-i">{$product->info->unit_name}</span>
+			</div>
+			{if $show_stock_quantity_yn}
+				{var $itemStock $stock_from_variants_yn && $product->info->option_set_exist_yn ? $product->info->variants_stock : $product->info->stock}
+				<em class="d-block pt-1 small c-mu ws-n">({if $itemStock > 0}{$itemStock}{else}0{/if} {$product->info->unit_name} {_'in stock'})</em>
+			{/if}
+		{/if}
+	</td>
+	<td n:if="$cart_enable" class="ta-c{if !$showAddToCartButton} product-set{/if}">
+		{if ($productOnDemand || $productCanAddToCart) && $showAddToCartButton}
+			{var $attr_href => '#'}
+			{var $attr_class => 'fg btn'}
+			{if $go_to_detail}
+				{var $attr_href => $product->link}
+			{else}
+				{var $attr_class => $attr_class.' NoHref AddProductToCart'}
+			{/if}
+			{var $attr_title => ''}
+			{if $productOnDemand}
+				{var $attr_title => 'Demand'}
+			{elseif $productCanAddToCart}
+				{if !$product->in_cart_yn}
+					{var $attr_title => 'Add to Cart'}
+				{else}
+					{var $attr_title => 'In the Cart'}
+				{/if}
+			{/if}
+			{if !$product->in_cart_yn}
+				<a href="{$attr_href}" class="bg-se sh-sm bov-wh-o-20 bgr-l1 {$attr_class}" title="{_$attr_title}" role="button">
+			{else}
+				<a href="{$attr_href}" class="bg-su sh-sm bov-wh-o-20 bgr-l1 {$attr_class}" title="{_$attr_title}" role="button">
+			{/if}
+				{if $productOnDemand}{_'Demand'}{elseif $productCanAddToCart}{if !$product->in_cart_yn}<i class="fa fa-shopping-cart fa-lg" title="{_'Add to Cart'}" aria-hidden="true"></i>{else}<i class="fa fa-check fa-lg" title="{_'In the Cart'}"></i>{/if}{/if}
+			</a>
+		{/if}
+	</td>
+</tr>

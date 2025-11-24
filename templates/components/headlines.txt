@@ -1,0 +1,96 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $headlinesCount}
+	{var $ShowContent false}
+	{default $class => false}
+	{default $imgLazy => true}
+	{default $endAside => false}
+	{if $templateOptions['content'] == 'footer'}
+		{if $templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'}
+			<aside class="section x b bg-de lrs bic-fhead bo-b-s-d anim headlines ftr_hdln">
+		{else}
+			<aside class="section b bg-wh lrs bic-fhead bo-b-s-0 anim headlines ftr_hdln pt-6 d-xxl-none">
+		{/if}
+		{var $ShowContent true}
+		{var $endAside true}
+	{elseif $templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'}
+		<div class="section x b bg-de lrs bic-hdln headlines bo-t-s-0 bo-l-s-0 bo-b-s-0 bo-r-s-0 pb-2 tra-try-11 tra-trx-11 tra-scx-100 pt-2">
+		{var $ShowContent true}
+	{else}
+		<div class="section b bg-de lrs bic-hdln anim headlines pt-0">
+		{var $ShowContent true}
+	{/if}
+		{if $ShowContent}
+			<div class="container">
+				<div class="row{if $templateOptions['cols']} row-col-break-2{/if} jc-c-v mb-n5">
+					{foreach $headlines as $headline}
+						{var $col 'col-sm-12 col-lg-8 col-xl-6 hl-item anim-i anim-fade anim-delay-'.(($iterator->counter-1)*200)}
+						{var $ShowContent1 false}
+						{if $iterator->counter == 1}
+							<article class="{$col} pb-3 {if $class}{$class}{/if}">
+							{var $ShowContent1 true}
+						{elseif $iterator->counter == 2}
+							<article class="{$col} pb-3 {if $class}{$class}{/if}">
+							{var $ShowContent1 true}
+						{elseif $iterator->counter == 3}
+							<article class="{$col} pb-3 {if $class}{$class}{/if}">
+							{var $ShowContent1 true}
+						{elseif $iterator->counter == 4}
+							<article class="{$col} pb-3 {if $class}{$class}{/if}">
+							{var $ShowContent1 true}
+						{elseif $iterator->counter == 5}
+							<article class="{$col} pb-3 {if $class}{$class}{/if}">
+							{var $ShowContent1 true}
+						{else}
+							<article class="{$col} pb-3 {if $class}{$class}{/if}">
+							{var $ShowContent1 true}
+						{/if}
+						{if $ShowContent1}
+								{var $attributeHref '#'}
+								{var $attributeTarget ""}
+								{if $headline->link}
+									{var $attributeHref $headline->link}
+									{if $headline->blank_yn}
+										{var $attributeTarget "target='_blank' rel='noopener'"}
+									{/if}
+								{/if}
+								{if $headline->image_id || $headline->icon}
+									{if $headline->icon}
+										{if ($templateOptions['content'] == 'footer' && !($templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'))}
+											<a href="{$attributeHref}" {$attributeTarget} class="fg flex-shrink-0 ico-xl bg-de mb-3 c-inh anim-i anim-fade-up anim-delay-{=($iterator->counter-1)*200} hl_ico{if !$headline->link} no-link NoScroll{/if} ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">
+										{else}
+											<a href="{$attributeHref}" {$attributeTarget} class="fg flex-shrink-0 ico-xl bg-wh sh-md c-inh mb-3 anim-i anim-fade-up anim-delay-{=($iterator->counter-1)*200} hl_ico{if !$headline->link} no-link NoScroll{/if} ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">
+										{/if}
+									{else}
+										<a href="{$attributeHref}" {$attributeTarget} class="flex-shrink-0 mb-3 anim-i anim-fade-up anim-delay-{=($iterator->counter-1)*200} d-block hl_ico_img{if !$headline->link} no-link NoScroll{/if}">
+									{/if}
+										{if $headline->icon}
+											<i class="fa fa-{$headline->icon}" aria-hidden="true"></i>
+										{else}
+											{img $headline->image_id, lazy => false, max_height => 88, image_title => $headline->title, class => 'img-thumbnail hl-img img-fluid'}
+										{/if}
+									</a>
+								{/if}
+								<div>
+									<h2 class="h-3"><a n:tag-if="$headline->link" href="{$attributeHref}"{if !$headline->link} class="no-link NoScroll"{/if} {$attributeTarget}>{!$headline->title}</a></h2>
+									<div n:if="$headline->short_description" class="c-pr fs-3 fw-r">{!$headline->short_description}</div>
+								</div>
+							</article>
+						{/if}
+					{/foreach}
+				</div>
+			</div>
+		{if $endAside}
+			</aside>
+		{else}
+			</div>
+			 <!-- Provázkový oddělovač -->
+        <div class="divider">
+            <img src="https://hklubicko.s18.cdn-upgates.com/v/v67b2415e189b3-wool-separator.svg" alt="Provázkový oddělovač">
+        </div>
+		{/if}
+	{/if}
+{/if}

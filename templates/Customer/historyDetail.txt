@@ -1,0 +1,347 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+ *}
+@{var $templateOptions['col_left_menu'] false}
+@{var $templateOptions['cols_right'] true}
+{var $templateOptions['col_account'] true}
+{var $templateOptions['col_help'] true}
+{var $templateOptions['col_articles-list'] false}
+@{block #columnRightMain}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Order', headerDesc => ' '.$order->order_number, translator => true, templateOptions => $templateOptions}
+	{include '../components/tabs-account.phtml', activeTab => 'orders', back => '/customer/'}
+	{include '../components/page-translation.phtml', page => 'history-detail'}
+	<div class="section x b bg-de">
+		<div class="container max-w-xl">
+			<div class="row pb-lg-0 ta-l hd-1">
+				<div class="col-md-12 hd-1-1">
+					<table class="table table-condensed table-head-n table-th-fix table-in mb-5">
+						<tbody>
+							<tr>
+								<th>{_'Order status'}:</th>
+								<td class="ff-base fs-4">{$order->status}</td>
+							</tr>
+							<tr>
+								<th>{_'Created'}:</th>
+								<td>{$order->creation_time|date:"j. n. Y, H:i"}</td>
+							</tr>
+							<tr>
+								{if $order->paid_yn}
+									<th>{_'Paid'}:</th>
+									<td>{$order->paid_date|date:"j. n. Y"}</td>
+								{elseif $order->isGatewayPayment && ($order->order_status_type != 'Canceled')}
+									<th>{_'Pay order'}:</th>
+									<td colspan="ta-l"><a href="{link payOrder!}" class="btn fg bg-se bov-wh-o-20 bgr-l1 px-5 ml-0 sh-sm" role="button" title="{_'Pay order'} {$order->order_number}" target="_blank" rel="nofollow"><i class="fa fa-credit-card mr-i"></i>{_'PaymentGatewayButton'}</a></td>
+								{else}
+									<th>{_'Paid'}:</th>
+									<td>--</td>
+								{/if}
+							</tr>
+							<tr>
+								<th>{_'Download'}:</th>
+								<td>
+									{foreach $order_documents as $template_id => $document}
+										<a href="{link downloadOrder! template_id => $template_id}" title="{_'Download'} {$document->name}" target="_blank" rel="nofollow noopener"><i class="fa fa-download mr-i" aria-hidden="true"></i>{_$document->name}</a><br>
+									{/foreach}
+									<a n:if="$order->invoice_yn" href="{link downloadInvoice!}" title="{_'Download invoice'} {$order->invoice_number}" target="_blank"  rel="nofollow noopener"><i class="fa fa-download mr-i" aria-hidden="true"></i>{_'Invoice'}</a>
+								</td>
+							</tr>
+							<tr n:if="$order->tracking_number">
+								<th>{_'Tracking'}:</th>
+								<td><a href="{$tracking_url}{$order->tracking_number}" target="_blank" rel="nofollow noopener">{$order->shipment_name}<i class="fa fa-external-link ml-i" aria-hidden="true"></i></a></td>
+							</tr>
+							<tr n:if="$order->customer_note">
+								<th>{_'Note'}:</th>
+								<td>{$order->customer_note}</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div n:if="$order->payment_type == 'command' && !$order->paid_yn && $order->show_command_information_yn" class="col-md-12 hd-1-2">
+					<div class="alert alert-su mt-1 mt-lg-0 mb-5">
+						<h2>{_'Data for the payment of transfer'}</h2>
+						<table>
+							<tbody>
+								<tr>
+									<th>{_'Amount'}:</th>
+									<td>{$order->order_total}</td>
+								</tr>
+								<tr>
+									<th>{_'Bank account number'}:</th>
+									<td>{$bankAccount->bank_account} / {$bankAccount->bank_symbol}</td>
+								</tr>
+								<tr n:if="$bankAccount->iban">
+									<th>{_'IBAN'}:</th>
+									<td>{$bankAccount->iban}</td>
+								</tr>
+								<tr n:if="$bankAccount->swift">
+									<th>{_'SWIFT'}:</th>
+									<td>{$bankAccount->swift}</td>
+								</tr>
+								<tr>
+									<th>{_'Variable symbol'}:</th>
+									<td>{$order->variable_symbol}</td>
+								</tr>
+								<tr n:if="$bankAccount->bank_specific_symbol">
+									<th>{_'Specific symbol'}:</th>
+									<td>{$bankAccount->bank_specific_symbol}</td>
+								</tr>
+								<tr n:if="$qrPayment">
+									<th>{_'QR payment'}:</th>
+									<td>{!$qrPayment}</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			{if $products}
+				{var $label_without_vat false}
+				{var $label_with_vat false}
+				{var $label_without_vat_sm false}
+				{var $label_with_vat_sm false}
+				{var $label_without_vat_value_sm false}
+				{var $label_with_vat_value_sm false}
+				{if $customer->show_with_vat_yn && !$customer->show_vat_label_yn}
+					{var $label_with_vat 'Price'}
+					{var $label_with_vat_sm 'Price'}
+					{var $label_with_vat_value_sm 'Value'}
+				{else}
+					{if !$customer->show_with_vat_yn}
+						{var $label_without_vat_sm 'Price excl. VAT'}
+						{var $label_without_vat_value_sm 'Value excl. VAT'}
+						{if !$customer->show_vat_label_yn && !$customer->show_vat_label_yn}
+							{var $label_without_vat 'Price excl. VAT'}
+						{else}
+							{var $label_without_vat 'Excl. VAT'}
+						{/if}
+					{/if}
+					{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}
+						{var $label_with_vat_sm 'Price incl. VAT'}
+						{var $label_with_vat_value_sm 'Value incl. VAT'}
+						{if $customer->show_with_vat_yn && $customer->show_vat_label_yn}
+							{var $label_with_vat 'Price incl. VAT'}
+						{else}
+							{var $label_with_vat 'Incl. VAT'}
+						{/if}
+					{/if}
+				{/if}
+				<hr class="m-0 mb-3 d-lg-none">
+				<table class="mb-0 table table-condensed table-items table-elastic">
+					<thead>
+						<tr>
+							<th></th>
+							<th>{_'Products'}</th>
+							<th>{_'Quantity'}</th>
+							<th class="ta-lg-r">{_'Price/unit'}</th>
+							<th n:if="$label_without_vat" class="ta-lg-r ws-n">{_$label_without_vat}</th>
+							<th n:if="$label_with_vat" class="ta-lg-r ws-n">{_$label_with_vat}</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr n:foreach="$products as $product">
+							{var $isGiftDiscount $product->gift_parent_order_product_id && !$product->gift_yn}
+							<td class="no-th">
+								<a n:if="!$isGiftDiscount" href="{if $product->link}{$product->link}{else}#{/if}" class="th-img" rel="nofollow">
+									{img $product->image_id, max_width => 60, class => 'img-thumbnail', image_title => $product->title}
+								</a>
+							</td>
+							<td class="no-th top-th">
+								<strong class="d-block mb-1 fs-v">
+									<a n:tag-if="!$isGiftDiscount" href="{$product->link}">
+										{if $product->info->gift_yn}<i class="fa fa-gift fa-lg mr-i" aria-hidden="true"></i>{_'Gift'}: {/if}{$product->title}
+									</a>
+								</strong>
+								<div n:if="$product->info->code" class="small">{_'Code'}: {$product->code}</div>
+								{if $product->options}
+									<div n:foreach="$product->options as $name => $value" class="small">{$name}: {$value}</div>
+								{/if}
+								{if isset($product->configuration)}
+									{foreach $product->configuration as $configuration}
+										{if $configuration->type_of_configuration == "attribute_group"}
+											{foreach $configuration->attributes as $configurationAttribute}
+												<div class="small">{$configurationAttribute->name}:	{if empty($configurationAttribute->values)}--{else}{foreach $configurationAttribute->values as $attributeValues}{if !$iterator->isFirst()}, {/if}{$attributeValues->value}{/foreach}{/if}</div>
+											{/foreach}
+										{elseif $configuration->type_of_configuration == "attribute"}
+											<div class="small">{$configuration->name}: {if is_array($configuration->values)}{if empty($configuration->values)}--{else}{foreach $configuration->values as $configurationValue}{if !$iterator->isFirst()}, {/if}{$configurationValue->value}{/foreach}{/if}{/if}</div>
+										{else}
+											<div class="small"><em>{$configuration->name}:</em></div>
+										{/if}
+									{/foreach}
+								{/if}
+								<div n:if="$product->length" class="small">{_'Length'}: {$product->length} {$product->length_unit}</div>
+								<div n:if="$product->invoice_info" class="small">{!$product->invoice_info|nl2br}</div>
+							</td>
+							<td data-title="{_'Quantity'}" class="ws-n th-inline">{$product->quantity}&nbsp;{$product->unit}</td>
+							<td data-title="{_'Price/unit'}" class="ta-lg-r ws-n th-inline">{$product->price_per_unit}</td>
+							<td n:if="!$customer->show_with_vat_yn" data-title="{_$label_without_vat_sm}" class="ta-lg-r ws-n fw-b th-inline cri-4">{$product->total_without_vat}</td>
+							<td n:if="$customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)" data-title="{_$label_with_vat_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline cri-5"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$product->total_without_vat} {_'excl. VAT'}">{$product->total_with_vat}</abbr></td>
+						</tr>
+						<tr n:if="$voucher != null" class="cart-discount">
+							<td colspan="4" class="no-th">
+								{var $voucher_code ""}
+								{if ($voucher->type == 'percentage' || $voucher->type == 'percent') && $voucher->correct && isset($voucher->type)}
+									{var $voucher_code $voucher->amount.'%'}
+								{elseif $voucher->correct}
+									{var $voucher_code $voucher->amount}
+								{/if}
+								{if $voucher->isVoucher()}
+									{_'Discount voucher'} <strong>{$voucher_code}</strong> ({$voucher->voucherCode})
+								{elseif $voucher->isSphereCard()}
+									{_'Discount card'} <strong>{$voucher_code}</strong> - Sphere card
+								{elseif $voucher->isCarte()}
+									{_'Discount card'} <strong>{$voucher_code}</strong> - Carte
+								{/if}
+							</td>
+							<td n:if="!$customer->show_with_vat_yn" data-title="{_$label_without_vat_value_sm}" class="ta-lg-r ws-n fw-b th-inline cri-4">{$voucher->priceWithoutVat}</td>
+							<td n:if="$customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)" data-title="{_$label_with_vat_value_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline cri-5"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$voucher->priceWithoutVat} {_'excl. VAT'}">{$voucher->price}</abbr></td>
+						</tr>
+						<tr n:if="$order->quantity_discount" class="cart-discount">
+							<td colspan="4" class="no-th">{_'Quantity discount'} <strong n:if='$order->quantity_discount_type == "percent"'>{$order->quantity_discount}%</strong></td>
+							<td n:if="!$customer->show_with_vat_yn" data-title="{_$label_without_vat_value_sm}" class="ta-lg-r ws-n fw-b th-inline cri-4">{$order->quantity_price_without_vat}</td>
+							<td n:if="$customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)" data-title="{_$label_with_vat_value_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline cri-5"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$order->quantity_price_without_vat} {_'excl. VAT'}">{$order->quantity_price}</abbr></td>
+						</tr>
+						<tr n:if="$loyalty_system_active && $order->used_points" class="cart-discount">
+							<td colspan="4" class="no-th"><strong>{$order->used_points} {_'points', $order->used_points}</strong> {_'from the loyalty system'}</td>
+							<td n:if="!$customer->show_with_vat_yn" class="ta-lg-r ws-n no-th cri-4" data-title="{_$label_without_vat_value_sm}">{$discountMoneyWithoutVat}</td>
+							<td n:if="$customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)" class="ta-lg-r ws-n no-th cri-5" data-title="{_$label_with_vat_value_sm}"><strong>{$discountMoney}</strong></td>
+						</tr>
+					</tbody>
+				</table>
+				<hr class="my-0 hr-lg bo-b-s-d">
+				<div class="row mt-2 ta-md-l">
+					<div class="col-md-8 col-lg-12 order-1 order-md-0">
+						<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 sh-sm mb-6 mb-md-0 mt-md-3" onclick="location.href={link orderAgain!};"><i class="fa fa-repeat fa-lg mr-i" aria-hidden="true"></i>{_'Add to Cart'}</button>
+					</div>
+					<div class="col-md-16 col-lg-12 ta-l">
+						<table class="mb-3 mb-md-5 table table-condensed table-md-0 summary-total">
+							<tr>
+								<td class="bo-t-s-0">{_'Shipping'}<small class="c-mu d-block pt-1">{$order->shipment_name}</small></td>
+								<td n:if="!$customer->show_with_vat_yn" class="ta-r bo-t-s-0 ws-n cri-4">{$order->shipment_price_without_vat}</td>
+								<td n:if="$customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)" class="ta-r bo-t-s-0 ws-n{if !$customer->show_with_vat_yn} d-none d-lg-table-cell{/if} cri-5">{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$order->shipment_price_without_vat} {_'excl. VAT'}">{$order->shipment_price}</abbr>{else}{$order->shipment_price_without_vat}{/if}</td>
+							</tr>
+							<tr>
+								<td>{_'Payment'}<small class="c-mu d-block pt-1">{$order->payment_name}</small></td>
+								<td n:if="!$customer->show_with_vat_yn" class="ta-r ws-n cri-4">{$order->payment_price_without_vat}</td>
+								<td n:if="$customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)" class="ta-r ws-n{if !$customer->show_with_vat_yn} d-none d-lg-table-cell{/if} cri-5">{if $customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn)}<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$order->payment_price_without_vat} {_'excl. VAT'}">{$order->payment_price}</abbr>{else}{$order->payment_price_without_vat}{/if}</td>
+							</tr>
+							{if $customer->show_with_vat_yn}
+								<tr n:if="$customer->show_vat_label_yn" class="fw">
+									<td class="pr-0">{_'Total'} <small class="c-mu">({_'excl. VAT'})</small></td>
+									<td class="ta-r ws-n fw-b">
+										<span class="ws-n fw-b">{$order->order_total_without_vat}</span>
+									</td>
+								</tr>
+								<tr class="fw">
+									<td class="pr-0 fs-4">{_'Total'} <small n:if="$customer->show_vat_label_yn" class="c-mu">({_'incl. VAT'})</small></td>
+									<td class="ta-r">
+										<span class="ws-n fw-b fs-6">{$order->order_total}</span>
+									</td>
+								</tr>
+							{else}
+								<tr class="fw">
+									<td class="pr-0">{_'Total'} <small class="c-mu">({_'excl. VAT'})</small></td>
+									<td class="ta-r ws-n">
+										<span class="ws-n fw-b fs-6">{$order->order_total_without_vat}</span>
+									</td>
+								</tr>
+								<tr n:if="$customer->show_vat_label_yn" class="fw">
+									<td class="pr-0">{_'Total'} <small class="c-mu">({_'incl. VAT'})</small></td>
+									<td class="ta-r">
+										<span class="ws-n fw-b">{$order->order_total}</span>
+									</td>
+								</tr>
+							{/if}
+						</table>
+					</div>
+				</div>
+			{/if}
+			<div class="row hd-2 ta-l mb-n5">
+				<div class="col-md-12 mb-5 hd-2-1">
+					<h2>{if !$orderCustomer->postal_yn}{_'Billing address'}{else}{_'Billing and delivery address'}{/if}</h2>
+					<table class="table table-condensed table-head-n table-th-fix table-in mb-0">
+						<tbody>
+							<tr>
+								<th class="ws-n">{_'Your email'}:</th>
+								<td>{$orderCustomer->email}</td>
+							</tr>
+							<tr n:if="$orderCustomer->phone">
+								<th class="ws-n">{_'Phone'}:</th>
+								<td>{$orderCustomer->phone}</td>
+							</tr>
+							<tr n:if="$orderCustomer->firstname || $orderCustomer->surname">
+								<th class="ws-n">{_'Name'}:</th>
+								<td>{$orderCustomer->firstname} {$orderCustomer->surname}</td>
+							</tr>
+							<tr n:if="$orderCustomer->invoice_street">
+								<th class="ws-n">{_'Street and number'}:</th>
+								<td>{$orderCustomer->invoice_street}</td>
+							</tr>
+							<tr n:if="$orderCustomer->invoice_city">
+								<th class="ws-n">{_'City'}:</th>
+								<td>{$orderCustomer->invoice_city}</td>
+							</tr>
+							<tr n:if="$orderCustomer->invoice_zip">
+								<th class="ws-n">{_'ZIP'}:</th>
+								<td>{$orderCustomer->invoice_zip}</td>
+							</tr>
+							<tr n:if="$orderCustomer->invoice_state || $orderCustomer->invoice_country">
+								<th class="ws-n">{if $orderCustomer->invoice_state && !in_array($language_actual, $disabled_states)}{_'State/Prov.'}, {/if}{_'Country'}:</th>
+								<td>{if $orderCustomer->invoice_state && !in_array($language_actual, $disabled_states)}{$orderCustomer->invoice_state} {/if}{$orderCustomer->invoice_country}</td>
+							</tr>
+							<tr n:if="$orderCustomer->company">
+								<th class="ws-n">{_'Company'}:</th>
+								<td>{$orderCustomer->company}</td>
+							</tr>
+							<tr n:if="$orderCustomer->ico">
+								<th class="ws-n">{_'Company ID'}:</th>
+								<td>{$orderCustomer->ico}</td>
+							</tr>
+							<tr n:if="$orderCustomer->dic">
+								<th class="ws-n">{_'VAT number'}:</th>
+								<td>{$orderCustomer->dic}</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+				<div n:if="$orderCustomer->postal_yn" class="col-md-12 mb-5 hd-2-2">
+					<h2>{_'Delivery address'}</h2>
+					<table class="table table-condensed table-head-n table-th-fix table-in mb-0">
+						<tbody>
+							<tr n:if="$orderCustomer->firstname_postal || $orderCustomer->surname_postal">
+								<th class="ws-n">{_'Name'}:</th>
+								<td>{$orderCustomer->firstname_postal} {$orderCustomer->surname_postal}</td>
+							</tr>
+							<tr n:if="$orderCustomer->street">
+								<th class="ws-n">{_'Street and number'}:</th>
+								<td>{$orderCustomer->street}</td>
+							</tr>
+							<tr n:if="$orderCustomer->city">
+								<th class="ws-n">{_'City'}:</th>
+								<td>{$orderCustomer->city}</td>
+							</tr>
+							<tr n:if="$orderCustomer->zip">
+								<th class="ws-n">{_'ZIP'}:</th>
+								<td>{$orderCustomer->zip}</td>
+							</tr>
+							<tr n:if="$orderCustomer->country || $orderCustomer->state">
+								<th class="ws-n">{if $orderCustomer->state && !in_array($language_actual, $disabled_states)}{_'State/Prov.'}, {/if}{_'Country'}:</th>
+								<td>{if $orderCustomer->state && !in_array($language_actual, $disabled_states)}{$orderCustomer->state} {/if}{$orderCustomer->country}</td>
+							</tr>
+							<tr n:if="$orderCustomer->company_postal">
+								<th class="ws-n">{_'Company'}:</th>
+								<td>{$orderCustomer->company_postal}</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</div>
+	</div>
+@{/block}

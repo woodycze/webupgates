@@ -1,0 +1,434 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $templateOptions['cols_one'] true}
+{var $templateOptions['col_help'] true}
+@{block #default}
+	{include '../components/page-header.phtml', headerText => 'Cart', translator => true, hidden => true, templateOptions => $templateOptions}
+	<div class="page-start"></div>
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/tabs-order.phtml', activeTab => 'cart', templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'cart'}
+	<div class="section x b bg-de">
+		<div class="container max-w-xl">
+			{snippet cartAjax}
+				{if $products}
+					{var $label_without_vat false}
+					{var $label_with_vat false}
+					{var $label_without_vat_sm false}
+					{var $label_with_vat_sm false}
+					{var $label_without_vat_value_sm false}
+					{var $label_with_vat_value_sm false}
+					{if $customer->show_with_vat_yn && !$customer->show_vat_label_yn}
+						{var $label_with_vat 'Price'}
+						{var $label_with_vat_sm 'Price'}
+						{var $label_with_vat_value_sm 'Value'}
+					{else}
+						{if $customer->vat_removed_yn || !$customer->show_with_vat_yn}
+							{var $label_without_vat_sm 'Price excl. VAT'}
+							{var $label_without_vat_value_sm 'Value excl. VAT'}
+							{if $customer->vat_removed_yn || (!$customer->show_vat_label_yn && !$customer->show_vat_label_yn)}
+								{var $label_without_vat 'Price excl. VAT'}
+							{else}
+								{var $label_without_vat 'Excl. VAT'}
+							{/if}
+						{/if}
+						{if !$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))}
+							{var $label_with_vat_sm 'Price incl. VAT'}
+							{var $label_with_vat_value_sm 'Value incl. VAT'}
+							{if $customer->show_with_vat_yn && $customer->show_vat_label_yn}
+								{var $label_with_vat 'Price incl. VAT'}
+							{else}
+								{var $label_with_vat 'Incl. VAT'}
+							{/if}
+						{/if}
+					{/if}
+					<div n:if="$cart_alerts || !TextFieldsService::_empty('alert-cart', $language_id)" class="mb-5">
+						<div n:foreach="$cart_alerts as $alert" class="alert alert-in py-2 mb-2 fs-4">{!_$alert}</div>
+						<div n:if="!TextFieldsService::_empty('alert-cart', $language_id)" class="alert alert-wa py-2 fs-4">{!_'alert-cart'}</div>
+					</div>
+					{var $columnCount (7 - ($label_without_vat ? 1 : 0) - ($label_with_vat ? 1 : 0))}
+					<table class="table table-condensed table-items table-elastic mb-0">
+						<thead>
+							<tr>
+								<th></th>
+								<th>{_'Products'}</th>
+								<th>{_'Quantity'}</th>
+								<th class="ta-lg-c">{_'Price/unit'}</th>
+								<th n:if="$label_without_vat" class="ta-lg-r ws-n">{_$label_without_vat}</th>
+								<th n:if="$label_with_vat" class="ta-lg-r ws-n">{_$label_with_vat}</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							{foreach $products as $key_name => $product}
+								{if !$product->related_cart_product_id}
+									{var $isAlert false}
+									{if !empty($cartProductsGiftsAlerts) && isset($cartProductsGiftsAlerts[$product->cart_product_id])}
+										{foreach $cartProductsGiftsAlerts[$product->cart_product_id] as $alert}
+											{if $alert['event'] === 'achieving'}
+												<tr class="CartRow">
+													<td class="no-th"></td>
+													<td class="no-th" colspan="{$columnCount-1}">
+														{var $alertClass 'in'}
+														{if $alert['type'] === 'success'}
+															{var $alertClass 'su'}
+														{elseif $alert['type'] === 'warning'}
+															{var $alertClass 'wa'}
+														{/if}
+														<div class="alert alert-{$alertClass} py-2 mb-n3">{$alert['text']}</div>
+													</td>
+												</tr>
+											{/if}
+										{/foreach}
+										{var $isAlert true}
+									{/if}
+									<tr data-id="{$product->product_id}_{$product->option_set_id}" data-keyname="{!$key_name}" class="CartRow">
+										<td class="no-th w-0{if $isAlert} bo-t-s-0{/if}"><a href="{$product->info->link}" class="th-img" rel="nofollow">{img $product->info->image, max_width => 60, class => 'img-thumbnail', image_title => $product->info->title}</a></td>
+										<td class="no-th top-th{if $isAlert} bo-t-s-0{/if}">
+											<a href="{$product->info->link}"><strong class="d-block fs-v">{$product->info->title}</strong></a>
+											<div n:if="$product->info->availability" class="small">{_'Availability'}: <strong class="availabity av-{$product->info->availability_id}"{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>
+												{if $product->info->delivery_days || $product->info->availability_note}
+													<abbr data-toggle="tooltip" title="{_'Delivery days'} = {$product->info->delivery_days} {_'days', $product->info->delivery_days}{if $product->info->availability_note}<br>{$product->info->availability_note}{/if}">
+												{/if}
+												{if $product->info->availability_icon}<i class="fa fa-{$product->info->availability_icon}" aria-hidden="true"></i>{/if} {$product->info->availability}
+												{if $product->info->delivery_days}
+													</abbr>
+												{/if}
+											</strong></div>
+											<div n:if="$product->info->code" class="small">{_'Code'}: {$product->info->code}</div>
+											{if $product->info->options}
+												<div n:foreach="$product->info->options as $option_name => $option_value" class="small">{$option_name}: {$option_value}</div>
+											{/if}
+											{if $product->info->configuration}
+												{foreach $product->info->configuration as $configuration}
+													{if $configuration->type_of_configuration == "attribute_group"}
+														{if is_array($configuration->value) || (!is_array($configuration->value) && !empty($configuration->value))}
+															<div class="small">{$configuration->name}: {if is_array($configuration->value)}{if empty($configuration->value)}--{else}{foreach $configuration->value as $configurationValue}{if !$iterator->isFirst()}, {/if}{$configurationValue}{/foreach}{/if}{else}{$configuration->value}{/if}</div>
+														{/if}
+													{elseif $configuration->type_of_configuration == "attribute"}
+														{if is_array($configuration->value) || (!is_array($configuration->value) && !empty($configuration->value))}
+															<div class="small">{$configuration->name}:	{if is_array($configuration->value)}{if empty($configuration->value)}--{else}{foreach $configuration->value as $configurationValue}{if !$iterator->isFirst()}, {/if}{$configurationValue}{/foreach}{/if}{else}{$configuration->value}{/if}</div>
+														{/if}
+													{else}
+														<div class="small"><em>{$configuration->name}:</em></div>
+													{/if}
+												{/foreach}
+											{/if}
+											<div n:if="$product->length" class="small">{_'Length'}: {$product->length} {$product->info->length_unit}</div>
+											<div n:if="$product->invoice_info" class="small">{_'Note'}: {$product->invoice_info}</div>
+										</td>
+										<td class="no-th ws-n{if $isAlert} bo-t-s-0{/if}">
+											{if ($product->info->length_active && $product->info->show_num_of_pcs) || !$product->info->length_active}
+												<div class="d-flex ai-c form-short">
+													<input type="text" name="p1" class="d-inline-block form-control spinner QuantityObject" id="quantity-object_{$key_name}" value="{$product->quantity}" inputmode="decimal">
+													<span class="ml-2">{!$product->info->unit}</span>
+													<abbr n:if="$product->hasActiveLimitOrder" class="ml-i LowStockWarning {if !$product->isOrderLimitedYn}hidden{/if}" data-toggle="tooltip" title="{if $show_stock_quantity_yn}{_'Number of items in stock is only'} {if $product->info->stock <= 0}0{else}{$product->info->stock|number:$product->info->order_decimal_places}{/if} {$product->info->unit}{else}{_'There is not enough stock amount.'}{/if}">
+														<i class="fa fa-exclamation-triangle fa-lg c-da" aria-hidden="true"></i>
+													</abbr>
+													<i class="pl-i fa fa-check fa-lg c-su TickCart_{$key_name} hidden" aria-hidden="true"></i>
+												</div>
+											{else}
+												{$product->quantity} {$product->info->unit}
+												<abbr n:if="$product->hasActiveLimitOrder" class="ml-i LowStockWarning {if !$product->isOrderLimitedYn}hidden{/if}" data-toggle="tooltip" title="{if $show_stock_quantity_yn}{_'Number of items in stock is only'} {if $product->info->stock <= 0}0{else}{$product->info->stock|number:$product->info->order_decimal_places}{/if} {$product->info->unit}{else}{_'There is not enough stock amount.'}{/if}">
+													<i class="fa fa-exclamation-triangle fa-lg c-da" aria-hidden="true"></i>
+												</abbr>
+											{/if}
+										</td>
+										<td data-title="{_'Price/unit'}" class="ta-lg-c ws-n th-inline{if $isAlert} bo-t-s-0{/if}">{$product->info->prices->price_per_unit|formatPrice:false}</td>
+										<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" data-title="{_$label_without_vat_sm}" class="ta-lg-r ws-n fw-b th-inline{if $isAlert} bo-t-s-0{/if}">{$product->info->prices->total_without_vat|formatPrice}</td>
+										<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" data-title="{_$label_with_vat_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline{if $isAlert} bo-t-s-0{/if}">
+											<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$product->info->prices->total_without_vat|formatPrice} {_'excl. VAT'}">{$product->info->prices->total_with_vat|formatPrice}</abbr>
+										</td>
+										<td class="ta-sm-l ta-lg-c no-th{if $isAlert} bo-t-s-0{/if}"><a href="#" class="btn cross close DeleteProduct" title="{_'Remove product'}"></a></td>
+									</tr>
+									{if $product->gift_cart_product_id && isset($products[$product->gift_cart_product_id])}
+										{var $cartGiftProduct $products[$product->gift_cart_product_id]}
+										<tr data-id="{$cartGiftProduct->product_id}_{$cartGiftProduct->option_set_id}" class="CartRow">
+											<td class="no-th"></td>
+											<td class="no-th" colspan="{$columnCount-1}">
+												<div class="small">
+													<i class="fa fa-gift fa-lg mr-i" aria-hidden="true"></i>{_'Gift'}: <a href="{$cartGiftProduct->info->link}">{$cartGiftProduct->info->title}</a>{if $cartGiftProduct->quantity > 1} ({$cartGiftProduct->quantity} {$cartGiftProduct->info->unit}){/if} <abbr n:if="$cartGiftProduct->hasActiveLimitOrder" class="ml-i LowStockWarning {if !$cartGiftProduct->isOrderLimitedYn}hidden{/if}" data-toggle="tooltip" title="{if $show_stock_quantity_yn}{_'Number of items in stock is only'} {if $cartGiftProduct->info->stock <= 0}0{else}{$cartGiftProduct->info->stock|number:$cartGiftProduct->info->order_decimal_places}{/if} {$cartGiftProduct->info->unit}{else}{_'There is not enough stock amount.'}{/if}"><i class="fa fa-exclamation-triangle fa-lg c-da" aria-hidden="true"></i></abbr>
+												</div>
+											</td>
+										</tr>
+									{elseif $product->gift_discount_cart_product_id && isset($products[$product->gift_discount_cart_product_id])}
+										{var $cartGiftProduct $products[$product->gift_discount_cart_product_id]}
+										<tr n:if="$cartGiftProduct->quantity" data-id="{$cartGiftProduct->product_id}_{$cartGiftProduct->option_set_id}" class="CartRow">
+											<td class="no-th"></td>
+											<td class="no-th">
+												<div class="small">
+													<i class="fa fa-percent mr-i" aria-hidden="true"></i>{_'Discount'}: {if $cartGiftProduct->percent_discount != 100}{$cartGiftProduct->percent_discount} %{else}{_'Free'}{/if}
+												</div>
+											</td>
+											<td class="no-th ws-n">
+												{$cartGiftProduct->quantity} {$cartGiftProduct->info->unit}
+											</td>
+											<td data-title="{_'Price/unit'}" class="ta-lg-c ws-n th-inline">{$cartGiftProduct->price_per_unit|formatPrice:false}</td>
+											<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" data-title="{_$label_without_vat_sm}" class="ta-lg-r ws-n fw-b th-inline">{$cartGiftProduct->total_without_vat|formatPrice}</td>
+											<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" data-title="{_$label_with_vat_sm}" class="ta-lg-c ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline">
+												<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$cartGiftProduct->total_without_vat|formatPrice} {_'excl. VAT'}">{$cartGiftProduct->total_with_vat|formatPrice}</abbr>
+											</td>
+										</tr>
+									{/if}
+									{var $required_addons 0}
+									{var $total_addons !empty($product->addons) ? count($product->addons) : 0}
+									{foreach $product->addons as $addon}
+										{var $addon_padding ''}
+										{if $total_addons == 1}
+											{var $addon_padding 'pb-lg-3'}
+										{/if}
+										{if $addon->mandatory_yn}
+											{var $required_addons ($required_addons + 1)}
+											{var $total_addons ($total_addons - 1)}
+											{if $addon->related_cart_product_id}
+												{var $addon_product isset($products[$addon->related_cart_product_id]) ? $products[$addon->related_cart_product_id] : null}
+											{else}
+												{var $addon_product null}
+											{/if}
+											<tr n:if="!empty($product->addons) && !$product->related_cart_product_id && $addon_product" class="cart-addon MandatoryAddon"{if $addon_product} data-id="{$addon_product->product_id}_{$addon_product->option_set_id}"{/if}>
+												<td class="no-th"></td>
+												<td class="no-th top-th {$addon_padding}">
+													<div class="d-flex ai-c">
+														{if $addon->info->image}
+															{img $addon->info->image, max_width => 32, max_height => 32, class => 'img-thumbnail mr-2', image_title => $addon->info->title}
+														{/if}
+														<span class="small">
+															<span class="a fw mb-0 ProductMoreInfo" data-product-id="{$addon->product_id}">{$addon->title}</span>
+															<span n:if="!$addon_product" id="addon_product_price_{$key_name}_{$addon->product_id}" class="c-mu">({$addon->info->prices->price_with_vat|formatPrice:false})</span>
+															<span n:if="$addon_product && $addon_product->info->options" class="d-block">{foreach $addon_product->info->options as $option_name => $option_value}{$option_name}: {$option_value}{if !$iterator->isLast()}, {/if}{/foreach}</span>
+														</span>
+													</div>
+												</td>
+												<td class="ws-n th-inline {$addon_padding}" data-title="{_'Quantity'}">
+													{$addon_product->quantity} {$addon_product->info->unit}
+													<abbr n:if="$addon_product->hasActiveLimitOrder" class="ml-i LowStockWarning {if !$addon_product->isOrderLimitedYn}hidden{/if}" data-toggle="tooltip" title="{if $show_stock_quantity_yn}{_'Number of items in stock is only'} {if $addon_product->info->stock <= 0}0{else}{$addon_product->info->stock|number:$addon_product->info->order_decimal_places}{/if} {$addon_product->info->unit}{else}{_'There is not enough stock amount.'}{/if}">
+														<i class="fa fa-exclamation-triangle fa-lg c-da" aria-hidden="true"></i>
+													</abbr>
+													{if ($addon_product->info->length_active && $addon_product->info->show_num_of_pcs) || !$addon_product->info->length_active}
+														<i class="pl-i fa fa-check fa-lg c-su TickCart_{$key_name} hidden" aria-hidden="true"></i>
+													{/if}
+												</td>
+												<td data-title="{_'Price/unit'}" class="ta-lg-c ws-n th-inline {$addon_padding}">{$addon_product->info->prices->price_per_unit|formatPrice:false}</td>
+												<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" data-title="{_$label_without_vat_sm}" class="ta-lg-r ws-n fw-b {$addon_padding} th-inline">{$addon_product->info->prices->total_without_vat|formatPrice}</td>
+												<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" data-title="{_$label_with_vat_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} {$addon_padding} th-inline"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$addon_product->info->prices->total_without_vat|formatPrice} {_'excl. VAT'}">{$addon_product->info->prices->total_with_vat|formatPrice}</abbr></td>
+												<td class="ta-sm-l ta-lg-c no-th"></td>
+											</tr>
+										{/if}
+									{/foreach}
+									<tr n:if="!empty($product->addons) && $required_addons < count($product->addons)" class="cart-addon no-th"><td></td><td class="italic c-mu fs-2 pt-0 pb-1 pb-lg-0{if $required_addons} pt-lg-1{/if}">{_'It might come in handy'}:</td></tr>
+									{foreach $product->addons as $addon}
+										{var $addon_padding ''}
+										{if $total_addons == 1}
+											{var $addon_padding 'pb-lg-3'}
+										{/if}
+										{if !$addon->mandatory_yn}
+											{var $total_addons ($total_addons - 1)}
+											{if $addon->related_cart_product_id}
+												{var $addon_product isset($products[$addon->related_cart_product_id]) ? $products[$addon->related_cart_product_id] : null}
+											{else}
+												{var $addon_product null}
+											{/if}
+											<tr n:if="!empty($product->addons) && !$product->related_cart_product_id" class="cart-addon"{if $addon_product} data-id="{$addon_product->product_id}_{$addon_product->option_set_id}"{/if}>
+												<td class="no-th"></td>
+												<td class="no-th top-th {$addon_padding}">
+													<div class="d-flex ai-c">
+														<div id="addon_{$key_name}_{$addon->product_id}" class="custom-control custom-checkbox custom-control-inline mr-1{if $addon->related_cart_product_id} DeleteProductAddon{else} AddProductAddon{/if}" data-cart_product_id="{$key_name}"><input class="custom-control-input addon_checkbox" type="checkbox" id="aditem_{$key_name}_{$addon->product_id}" data-related_product_id="{$addon->product_id}" data-related_cart_product_id="{$addon->related_cart_product_id}" {if $addon->related_cart_product_id}checked{/if}><label class="custom-control-label" for="aditem_{$key_name}_{$addon->product_id}"></label></div>
+														{if $addon->info->image}
+															{img $addon->info->image, max_width => 32, max_height => 32, class => 'img-thumbnail mr-2', image_title => $addon->info->title}
+														{/if}
+														<span class="small">
+															<span class="a fw mb-0 ProductMoreInfo" data-product-id="{$addon->product_id}">{$addon->title}</span>
+															<span n:if="!$addon_product" id="addon_product_price_{$key_name}_{$addon->product_id}" class="c-mu">
+																({if $addon->info->prices->price_without_vat == 0}{$addon->info->prices->price_without_vat|formatPrice:false}{else}{if $customer->vat_removed_yn || !$customer->show_with_vat_yn}{$addon->info->prices->price_without_vat|formatPrice:false}{if $customer->show_vat_label_yn} <small>{_'excl. VAT'}</small>{/if}{/if}{if !$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))}{if !$customer->show_with_vat_yn && $customer->show_vat_label_yn}, {/if}{$addon->info->prices->price_with_vat|formatPrice:false}{if $customer->show_vat_label_yn} <small>{if $customer->vat_removed_yn}{_'excl. VAT'}{else}<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$addon->info->prices->price_without_vat|formatPrice:false} {_'excl. VAT'}">{_'incl. VAT'}</abbr>{/if}</small>{/if}{/if}{/if})
+															</span>
+															<span n:if="$addon_product && $addon_product->info->options" class="d-block">
+																{foreach $addon_product->info->options as $option_name => $option_value}{$option_name}: {$option_value}{if !$iterator->isLast()}, {/if}{/foreach}
+															</span>
+														</span>
+													</div>
+												</td>
+												{if $addon_product}
+													<td class="ws-n th-inline {$addon_padding}" data-title="{_'Quantity'}">
+														{if ($addon_product->info->length_active && $addon_product->info->show_num_of_pcs) || !$addon_product->info->length_active}
+															<div class="d-flex ai-c form-short">
+																<input type="text" name="p1" class="form-control spinner QuantityObject" id="quantity-object_{$addon_product->cart_product_id}" value="{$addon_product->quantity}" inputmode="decimal">
+																<span class="ml-2">{!$product->info->unit}</span>
+																<abbr n:if="$addon_product->hasActiveLimitOrder" class="ml-i LowStockWarning {if !$addon_product->isOrderLimitedYn}hidden{/if}" data-toggle="tooltip" title="{if $show_stock_quantity_yn}{_'Number of items in stock is only'} {if $addon_product->info->stock <= 0}0{else}{$addon_product->info->stock|number:2}{/if} {$addon_product->info->unit}{else}{_'There is not enough stock amount.'}{/if}">
+																	<i class="fa fa-exclamation-triangle fa-lg c-da" aria-hidden="true"></i>
+																</abbr>
+																<i class="pl-i fa fa-check fa-lg c-su TickCart_{$addon_product->cart_product_id} hidden" aria-hidden="true"></i>
+															</div>
+														{else}
+															{$addon_product->quantity} {$addon_product->info->unit}
+															<abbr n:if="$addon_product->hasActiveLimitOrder" class="ml-i LowStockWarning {if !$addon_product->isOrderLimitedYn}hidden{/if}" data-toggle="tooltip" title="{if $show_stock_quantity_yn}{_'Number of items in stock is only'} {if $addon_product->info->stock <= 0}0{else}{$addon_product->info->stock|number:$addon_product->info->order_decimal_places}{/if} {$addon_product->info->unit}{else}{_'There is not enough stock amount.'}{/if}">
+																<i class="fa fa-exclamation-triangle fa-lg c-da" aria-hidden="true"></i>
+															</abbr>
+														{/if}
+													</td>
+													<td data-title="{_'Price/unit'}" class="ta-lg-c ws-n th-inline {$addon_padding}">{$addon_product->info->prices->price_per_unit|formatPrice:false}</td>
+													<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" data-title="{_$label_without_vat_sm}" class="ta-lg-r ws-n fw-b {$addon_padding} th-inline">{$addon_product->info->prices->total_without_vat|formatPrice}</td>
+													<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" data-title="{_$label_with_vat_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} {$addon_padding} th-inline"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$addon_product->info->prices->total_without_vat|formatPrice} {_'excl. VAT'}">{$addon_product->info->prices->total_with_vat|formatPrice}</abbr></td>
+													<td class="ta-sm-l ta-lg-c no-th"><a href="#" class="btn cross close DeleteProductAddon" data-cart_product_id="{$addon->related_cart_product_id}" title="{_'Remove product'}"></a></td>
+												{/if}
+											</tr>
+										{/if}
+									{/foreach}
+								{/if}
+							{/foreach}
+							{if $hasVouchers || $hasSphereCard || $hasCarte}
+								<tr class="cart-discount{if !$useDiscountVoucher && !$useSphereCard && !$useCarte} hidden{/if}" id="VoucherRow">
+									<td class="td_data_title_main" data-title="{if $useDiscountVoucher}{_'Discount voucher'}{elseif $useSphereCard}Sphere card{elseif $useCarte}Carte{/if}" colspan="2">
+										{if isset($voucher->amount) && !empty($voucher->message)}
+											<div class="alert alert-in mt-2 mt-sm-0 mb-3 py-2">
+												{if $useDiscountVoucher} {* Discount Voucher messages *}
+													{if $voucher->message == 'date'}
+														{_'voucher-message-date'} {$voucher->dateFrom|date:'%d.%m.%Y'}
+														{if isset($voucher->dateTo)} {_'to'} {$voucher->dateTo|date:'%d.%m.%Y'}{/if}.
+													{elseif $voucher->message == 'currency'}
+														{_'voucher-message-currency'} "{$voucher->currency}".
+													{elseif $voucher->message == 'code'}
+														{_'voucher-message-code'}.
+													{elseif $voucher->message == 'usedFrom'}
+														{_'voucher-message-usedfrom'} {$voucher->usedFrom|formatPrice}.
+													{elseif $voucher->message == 'category'}
+														{_'voucher-message-category'} ({$voucher->categoryNames}).
+													{elseif $voucher->message == 'action'}
+														{_'voucher-message-action'}.
+													{/if}
+												{elseif $useSphereCard} {* Sphere card messages *}
+													{if $voucher->message == 'code'}
+														{_'voucher-message-code-expired'}.
+													{elseif $voucher->message == 'action'}
+														{_'voucher-message-action'}.
+													{/if}
+												{elseif $useCarte} {* Carte messages *}
+													{if $voucher->message == 'code'}
+														{_'voucher-message-code-expired'}.
+													{elseif $voucher->message == 'action'}
+														{_'voucher-message-action'}.
+													{/if}
+												{/if}
+											</div>
+										{/if}
+										<div class="d-inline-flex ai-c form-group form-inline mb-0{if isset($voucher->correct)}{if $voucher->correct && $voucher->voucherCode != "" } has-success has-feedback{elseif !$voucher->correct && $voucher->voucherCode != "" } has-error has-feedback{/if}{/if} cart-input">
+											<label for="voucher-code" class="d-none d-lg-inline mr-3 ws-n">
+												{if $useDiscountVoucher}{_'Discount voucher'}{elseif $useSphereCard}Sphere card ({_'discount card'}){elseif $useCarte}Carte ({_'discount card'}){/if}
+												{if !empty($voucher->voucherCode)}
+													{if $voucher->correct && ($voucher->type == 'percentage' || $voucher->type == 'percent')}
+														= {$voucher->amount}%
+													{elseif $voucher->correct && $voucher->type == 'payment_shipment'}
+														= {_'Shipment and payment'}
+													{elseif $voucher->correct}
+														= {$voucher->amount|formatPrice}
+													{/if}
+												{/if}
+											</label>
+											<input type="text" class="form-control VoucherCode" name="voucher-code" id="voucher-code" value="{if isset($voucher->voucherCode)}{$voucher->voucherCode}{/if}" placeholder="{_'Insert your code'}" data-voucher-type="{if $useDiscountVoucher}discount_voucher{elseif $useSphereCard}sphere_card{elseif $useCarte}carte{/if}">
+											<i class="input-icon {if isset($voucher->correct) && $voucher->correct && $voucher->voucherCode != "" }fa fa-check{elseif isset($voucher->voucherCode) && $voucher->voucherCode != ""}fa fa-times-circle{/if}" aria-hidden="true"></i>
+										</div>
+									</td>
+									<td class="d-none d-lg-table-cell"></td>
+									<td class="d-none d-lg-table-cell"></td>
+									{if isset($voucher->correct) && $voucher->correct}
+										{if $voucher->correct === 'payment_shipment'}
+											<td class="ta-lg-r ws-n fw-b"{if !$customer->show_with_vat_yn && $customer->show_vat_label_yn} colspan="2"{/if}>{_'Free'}</td>
+										{else}
+											<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" data-title="{_$label_without_vat_value_sm}" class="ta-lg-r ws-n fw-b th-inline">{$voucher->priceWithoutVat|formatPrice}</td>
+											<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" data-title="{_$label_with_vat_value_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$voucher->priceWithoutVat|formatPrice} {_'excl. VAT'}">{$voucher->price|formatPrice}</abbr></td>
+										{/if}
+									{else}
+										<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="d-none d-lg-table-cell"></td>
+										<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="d-none d-lg-table-cell"></td>
+									{/if}
+									<td class="ta-sm-l ta-lg-c no-th"><a href="#" class="btn cross close DeleteVoucher" title="{_'Remove'}" aria-label="{_'Remove'}"></a></td>
+								</tr>
+							{/if}
+							{if $quantityDiscount}
+								<tr class="cart-discount">
+									<td class="td_data_title_main" data-title="{_'Quantity discount'}" colspan="2">
+										<span class="d-none d-lg-inline">{_'Quantity discount'}</span>
+										{if $quantityDiscount->type == "percent"}
+											<strong>{$quantityDiscount->discount}%</strong>{/if} {_'for purchase from'} {$quantityDiscount->from|formatPrice} {if $quantityDiscount->to}{_'to'} {$quantityDiscount->to|formatPrice}
+										{/if}
+									</td>
+									<td class="d-none d-lg-table-cell"></td>
+									<td class="d-none d-lg-table-cell"></td>
+									<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" data-title="{_$label_without_vat_value_sm}" class="ta-lg-c ws-n fw-b th-inline">{if $quantityDiscount->without_vat != 0}-{/if}{$quantityDiscount->without_vat|formatPrice}</td>
+									<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" data-title="{_$label_with_vat_value_sm}" class="ta-lg-r ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{if $quantityDiscount->without_vat != 0}-{/if}{$quantityDiscount->without_vat|formatPrice} {_'excl. VAT'}">{if $quantityDiscount->with_vat != 0}-{/if}{$quantityDiscount->with_vat|formatPrice}</abbr></td>
+									<td class="pt-0"></td>
+								</tr>
+							{/if}
+							{if $loyalty_system_active && $buyingPoints}
+								<tr class="cart-discount{if !$useLoyaltyPoints} hidden{/if}" id="PointsRow">
+									<td class="td_data_title_main" data-title="{_'Loyalty points'}" colspan="2">
+										<div class="alert alert-da mt-2 mt-sm-0 mb-3 py-2 MaxPointsAlert hidden">{_'You have exceeded the maximum number of points'}!</div>
+										<div class="d-inline-flex ai-c form-group form-inline mb-0 cart-input">
+											<label class="d-none d-lg-inline mr-3 ws-n">{_'Loyalty points'}</label>
+											<input type="hidden" class="AvailablePoints" value="{$points_to_use}">
+											<input type="text" name="points" class="form-control PointsObject" value="{$points}" placeholder="{_'Insert maximum of'} {$points_to_use} {_'points', $points_to_use}">
+											<i class="input-icon fa fa-check hidden" aria-hidden="true"></i>
+										</div>
+									</td>
+									<td class="d-none d-lg-table-cell"></td>
+									<td class="d-none d-lg-table-cell"></td>
+									{if $discountMoney != null}
+										{if $customer->show_with_vat_yn}
+											<td class="ta-lg-r ws-n final-price fw-b no-th"{if !$customer->show_with_vat_yn && $customer->show_vat_label_yn} colspan="2"{/if} data-title="{_$label_with_vat_value_sm}">{if $discountMoney != null}-{$discountMoney|formatPrice}{/if}</td>
+										{else}
+											<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-lg-r ws-n fw-b" data-title="{_$label_without_vat_value_sm}">{if $discountMoneyWithoutVat != null}-{$discountMoneyWithoutVat|formatPrice}{/if}</td>
+											<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-lg-r ws-n final-price" data-title="{_$label_with_vat_value_sm}">{if $discountMoney != null}-{$discountMoney|formatPrice}{/if}</td>
+										{/if}
+									{else}
+										<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="d-none d-lg-table-cell"></td>
+										<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="d-none d-lg-table-cell"></td>
+									{/if}
+									<td class="ta-sm-l ta-lg-c no-th"><a href="#" class="btn cross close DeletePoints" title="{_'Remove'}" aria-label="{_'Remove'}"></a></td>
+								</tr>
+							{/if}
+						</tbody>
+					</table>
+					{if $hasVouchers || $hasSphereCard || $hasCarte || $loyalty_system_active}
+						<hr class="mt-0 mb-2 bo-b-s-d">
+					{else}
+						<hr class="mt-0 mb-2 bo-b-s-d d-none d-md-block">
+					{/if}
+					<div class="row total">
+						<div class="col-md-11 col-lg-14 pt-3 pb-4 ta-l {if !($hasVouchers || $hasSphereCard || $hasCarte || $loyalty_system_active)}d-none d-md-block{/if} left-total">
+							<div n:if="$hasVouchers" id="ShowVoucher" class="pb-1 custom-control custom-checkbox">
+								<input id="ShowVoucher-DiscountCard" class="custom-control-input DiscountCard" type="checkbox"{if $useDiscountVoucher} checked{/if}><label class="custom-control-label" for="ShowVoucher-DiscountCard">{_'Use discount voucher'}</label>
+							</div>
+							<div n:if="$hasSphereCard" id="ShowSphereCard" class="pb-1 custom-control custom-checkbox">
+								<input id="ShowVoucher-ShowSphereCard" class="custom-control-input DiscountCard" type="checkbox"{if $useSphereCard} checked{/if}><label class="custom-control-label" for="ShowVoucher-ShowSphereCard">{_'Use Sphere card'}</label>
+							</div>
+							<div n:if="$hasCarte" id="ShowCarte" class="pb-1 custom-control custom-checkbox">
+								<input id="ShowVoucher-ShowCarte" class="custom-control-input DiscountCard" type="checkbox"{if $useCarte} checked{/if}><label class="custom-control-label" for="ShowVoucher-ShowCarte">{_'Use Carte'}</label>
+							</div>
+							<div n:if="$loyalty_system_active" id="ShowPoints" class="pb-1 custom-control custom-checkbox">
+								<input id="ShowVoucher-ShowPoints" class="custom-control-input{if $customer->loggedIn} LoggedIn{/if}" type="checkbox"{if $useLoyaltyPoints} checked{/if}><label class="custom-control-label" for="ShowVoucher-ShowPoints">{_'Use loyalty points'}</label>
+							</div>
+						</div>
+						<div class="col-md-13 col-lg-10 right-total">
+							<hr class="m-0 d-md-none">
+							{include '../components/summary-total.phtml', products_yn => false, products_details_yn => false, header_yn => false, classTable => 'mb-5', templateOptions => $templateOptions}
+						</div>
+					</div>
+					<div class="d-flex ta-c flex-column flex-md-row jc-b ai-c pt-3 pt-md-1 ta-l mb-n4 order-buttons">
+						<a href="{link shipment}" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-xl sh-sm order-md-1 mb-4 mr-md-0 px-5" role="button">{_'Continue to shipping'} <i class="fa fa-angle-right ml-2" aria-hidden="true"></i></a>
+						<a href="{link back!}" class="btn fg bg-wh mb-4 bov-bl-o-5 bgr-l5 sh-sm" role="button"><i class="fa fa-angle-left mr-2" aria-hidden="true"></i> {_'Back to shopping'}</a>
+					</div>
+				{else}
+					<div class="no-item pt-3 pb-4 mb-0">
+						<i class="fa fa-frown-o fs-7" aria-hidden="true"></i><br>{_'No item'}
+					</div>
+					<div class="ta-c"><a href="{link back!}" class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm mb-6" role="button"><i class="fa fa-angle-left mr-2" aria-hidden="true"></i> {_'Back to shopping'}</a></div>
+				{/if}
+			{/snippet}
+		</div>
+	</div>
+	{control productsCartRecommend count => 8, templateFile => 'products-cart-recommend-cols.phtml', templateOptions => $templateOptions}
+	{control advice, templateOptions => $templateOptions}
+	{*include '../components/top-offer.phtml', templateOptions => $templateOptions*}
+@{/block}

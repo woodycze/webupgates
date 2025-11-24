@@ -1,0 +1,109 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{default $template_top_menu => 1}
+<div n:if="!TextFieldsService::_empty('alert-header', $language_id) && !($type == 'order-shipment' || $type == 'order-checkout')" class="alert alert-wa {if $templateOptions['body'] == 'clear'}ra-0{/if} pt-2 px-0 pb-2 ta-c sh-sm fw-b ft-none lr _hdr_alert"><div class="container reset-container-px-0 text"><div class="text-start"></div>{!_'alert-header'}</div></div>
+{if $templateOptions['body'] == 'clear'}
+	<header class="header b x bg-de lrs bic-h lr _hdr_bg Header MenuOnTop Lazy">
+		<div class="container pos-r d-none d-xl-block ft-none _hdr_bglogo">
+{else}
+	<header class="header bg-page lrs bic-h the-h-1 bo-0 outer0 lr _hdr_bg Header MenuOnTop Lazy bov-re-o-5">
+		<div class="container x b bg-page pos-r d-none d-xl-block ft-none _hdr_bglogo">
+{/if}
+			{include './logo.phtml', bigger_height => true, navbar_brand_class => 'pos-a'}
+		</div>
+	{if $templateOptions['body'] == 'clear'}
+		<div class="navbar navbar-sm lrs bic-htop p-0 ft-none rem-3 _hdr_top" role="navigation">
+	{else}
+		<div class="navbar navbar-sm b bg-page lrs bic-htop ft-none rem-3 _hdr_top bov-cy-o-5" role="navigation">
+	{/if}
+		<nav class="container jc-e _hdr_nav">
+			<ul class="navbar-nav">
+				{include './languages.phtml'}
+				<li n:if="$owner->email" class="nav-item _hdr_email"><a href="mailto:{$owner->email}" class="nav-link navbar-email" title="{_'Email'}" rel="nofollow"><i class="fa fa-envelope" data-toggle="tooltip" title="{$owner->email}" aria-hidden="true"></i></a></li>
+				<li n:if="$owner->phone" class="nav-item fw _hdr_phn"><a href="tel:{$owner->phone|replace:' ':''}" class="nav-link" title="{_'Phone'}" rel="nofollow"><i class="fa fa-phone mr-i" data-toggle="tooltip" title="{$owner->phone}" aria-hidden="true"></i>{$owner->phone}</a></li>
+				{control contactMenu maxLevelsCount => 2}
+				@{if $allow_yn->customer && !$locked_for_unregistered_yn}
+					<li class="nav-item _hdr_cp">{snippet compareListCountAjax span}<a n:if="$allow_yn->shop && $comparelist_count > 0" href="{link $compare_link}" class="nav-link mr-2 navbar-compare{ifCurrent :Compare:view} active{/if}" title="{_'Go to compare list'}" rel="nofollow"><i class="fa fa-balance-scale" aria-hidden="true"></i><span class="sr-only">{_'Go to compare list'}</span>{if $comparelist_count}<span class="badge badge-sticker fg bg-so sh-sm">{$comparelist_count}</span>{/if}{ifCurrent :Compare:view}<span class="sr-only">({_'current'})</span>{/if}</a>{/snippet}</li>
+					@{if $customer->loggedIn}
+						<li class="nav-item _hdr_fp">{snippet favouriteListCountAjax span}<a n:if="$allow_yn->shop && $favourites_count > 0" href="{link $favourites_link}" class="nav-link mr-2 navbar-favourite{ifCurrent :Customer:favourites} active{/if}" title="{_'Go to favourites'}" rel="nofollow"><i class="fa fa-heart" aria-hidden="true"></i><span class="sr-only">{_'Go to favourites'}</span>{if $favourites_count}<span class="badge badge-sticker fg bg-so sh-sm">{$favourites_count}</span>{/if}{ifCurrent :Customer:favourites}<span class="sr-only">({_'current'})</span>{/if}
+							</a>{/snippet}</li>
+						<li n:if="$allow_yn->shop && $customer->customer_discount && !($customer->customer_pricelist_id == 1 && $customer->customer_discount->percent == 0)" class="nav-item _hdr_dscnt"><a href="{link Customer:view}" class="nav-link navbar-discount{if isset($isProductList)} active{/if}" title="{_'Your discount'}" rel="nofollow"><i class="fa fa-certificate mr-i" aria-hidden="true"></i><span class="sr-only">{_'Your discount'}</span>{if $customer->customer_discount->percent == 0}{_$customer->customer_discount->name}{else}{if $customer->customer_discount->percent > 0}{_'-'.$customer->customer_discount->percent.'%'}{else}{_$customer->customer_discount->percent.'%'}{/if}{/if}{if isset($isProductList)}<span class="sr-only">({_'current'})</span>{/if}</a></li>
+						<li class="nav-item dropdown pr-2 _hdr_acc CustomerDropdown">
+							<a href="#" class="nav-link{if $rating_and_reviews_yn && $account_info->productsNotRatedCount} mr-2{/if} dropdown-toggle{ifCurrent :Customer:*} active{/if}" id="customerDropdown" title="{_'Your account'}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" rel="nofollow">
+								<i class="fa fa-user mr-i" aria-hidden="true"></i><span class="sr-only">{_'Your account'}</span>{$customer->firstname|striptags|truncate:1,''}{$customer->surname|striptags|truncate:1,''}<i class="caret"></i><span n:if="($rating_and_reviews_yn && $account_info->productsNotRatedCount)||($watchdog && $watched_count)" class="badge badge-sticker fg bg-so sh-sm navbar-new accountCount">{$account_info->productsNotRatedCount + $watched_count}</span>{ifCurrent :Customer:*}<span class="sr-only">({_'current'})</span>{/if}
+							</a>
+							<div class="dropdown-menu dropdown-left dropdown-wh min-fa _hdr_accd fil-op-100 fil-sa-100 blend-0 c-pr" aria-labelledby="customerDropdown">
+								<a href="{link Customer:view}" class="dd-i{ifCurrent :Customer:view} active{/if}" rel="nofollow"><i class="fa fa-list-alt mr-i" aria-hidden="true"></i>{_'Orders'}{ifCurrent :Customer:view} <span class="sr-only">({_'current'})</span>{/if}</a>
+								<a n:if="$rating_and_reviews_yn" href="{link Customer:rating}" class="dd-i{if $account_info->productsNotRatedCount} dropdown-unread-cont{/if}{ifCurrent :Customer:rating} active{/if}" rel="nofollow"><i class="fa fa-star mr-i" aria-hidden="true"></i>{_'Rating'}{ifCurrent :Customer:rating} <span class="sr-only">({_'current'})</span>{/if}{if $account_info->productsNotRatedCount} ({$account_info->productsNotRatedCount}){/if}</a>
+								<a n:if="$watchdog" href="{link Customer:watched}" class="dd-i{if $watched_count} dropdown-unread-cont{/if}{ifCurrent :Customer:watched} active{/if}" rel="nofollow"><i class="fa fa-bullhorn mr-i" aria-hidden="true"></i>{_'Watched'}{ifCurrent :Customer:watched} <span class="sr-only">({_'current'})</span>{/if}{if $watched_count} (<span class="watchedCount">{$watched_count}</span>){/if}</a>
+								<a n:if="$discussion_active_yn" href="{link Customer:communication}" class="dd-i{ifCurrent :Customer:communication} active{/if}" rel="nofollow"><i class="fa fa-comments-o mr-i" aria-hidden="true"></i>{_'Discussion'}{ifCurrent :Customer:communication} <span class="sr-only">({_'current'})</span>{/if}</a>
+								<a href="{link Customer:profile}" class="dd-i divider{ifCurrent :Customer:profile} active{/if}" rel="nofollow"><i class="fa fa-user mr-i" aria-hidden="true"></i>{_'Profile'}{ifCurrent :Customer:communication} <span class="sr-only">({_'current'})</span>{/if}</a>
+								<a href="{link logout!}" class="dd-i" rel="nofollow"><i class="fa fa-sign-out mr-i" aria-hidden="true"></i>{_'Log Out'}</a>
+							</div><span class="dropdown-arrow"></span>
+						</li>
+					@{else}
+						<li class="nav-item dropdown pr-2 _hdr_acc CustomerDropdown">
+							<a href="#" id="customerDropdown" class="nav-link dropdown-toggle{ifCurrent :Customer:*} active{/if}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" rel="nofollow"><i class="fa fa-user mr-i" aria-hidden="true"></i>{_'Your account'}<i class="caret"></i>{ifCurrent :Customer:*}<span class="sr-only">({_'current'})</span>{/if}</a>
+							<div class="dropdown-menu dropdown-left dropdown-wh min-fa _hdr_accd fil-op-100 fil-sa-100 blend-0 c-pr" aria-labelledby="customerDropdown">
+								<a {if $type == 'customer-login'}href="#loginAnchor"{else}href="#" data-toggle="modal"{/if} class="dd-i{ifCurrent :Customer:login} active{/if}" data-target=".loginDialog" rel="nofollow"><i class="fa fa-sign-in mr-i" aria-hidden="true"></i>{_'Log In'}{ifCurrent :Customer:login} <span class="sr-only">({_'current'})</span>{/if}</a>
+								<a href="{link :Customer:registration}" class="dd-i{ifCurrent :Customer:registration} active{/if}" rel="nofollow"><i class="fa fa-list-alt mr-i" aria-hidden="true"></i>{_'Create an Account'}{ifCurrent :Customer:registration} <span class="sr-only">({_'current'})</span>{/if}</a>
+								{ifCurrent :Customer:sendNewPassword}{else}<a href="#" class="dd-i" data-toggle="modal" data-target=".forgottenPassword" rel="nofollow"><i class="fa fa-key mr-i" aria-hidden="true"></i>{_'Forgotten password'}</a>{/if}
+							</div><span class="dropdown-arrow"></span>
+						</li>
+					@{/if}
+				@{/if}
+			</ul>
+		</nav>
+	</div>
+	{if $templateOptions['body'] == 'clear'}
+		<div class="navbar navbar-lg lrs bic-hmain bo-b-s-d jc-c n-o-t-down flex-column _hdr_main MenuOnTop MenuOnTopResetX">
+			<div class="container jc-e mt-xl-n3 ResetContainerPX0">
+	{else}
+		<div class="navbar navbar-lg x b bg-page lrs bic-hmain n-o-t-down n-o-t-color flex-column jc-c _hdr_main MenuOnTop MenuOnTopResetX">
+			<div class="container jc-e mt-xl-n3">
+	{/if}
+			@{include './header-toggled.phtml', search_clear => true, $navbar_brand_class => 'd-xl-none', search_class => 'max-w-sm'}
+			@{if $allow_yn->shop && $cart_enable && !$locked_for_unregistered_yn}
+				{snippet basketTotalAjax}
+					<div id="userCartDropdown" class="d-none d-xl-flex ml-4 btn-group sh-sm user-cart-btn{if $basketTotalQuantity != 0} full{/if} _hdr_crt_group" role="group" aria-label="{_'Go to Cart'}"><a href="{link :Order:cart}" class="btn fg bg-se bov-wh-o-20 bgr-l1" title="{_'Go to Cart'}" rel="nofollow" role="button"><i class="fa fa-shopping-cart fa-lg mr-i" aria-hidden="true"></i><span class="sr-only">{_'Go to Cart'}</span> {$basketTotalPriceAfterProducts|formatOrderPrice}<span class="badge badge-sticker badge-cart fg bg-wh sh-sm BasketTotalQuantity" title="{$basketTotalQuantity} {_'items', $basketTotalQuantity}">{$basketTotalQuantity}</span></a>
+                        <a href="#" class="btn fg bg-se bov-wh-o-20 bgr-l1 dropdown-toggle dropdown-toggle-split" id="userCart" data-toggle="dropdown" rel="nofollow" role="button" aria-haspopup="true" aria-expanded="false"><i class="caret"></i><span class="sr-only">{_'Toggle Dropdown'}</span></a>
+						{include './user-cart.phtml', orientationLeft => true}
+					</div>
+				{/snippet}
+			@{/if}
+		</div>
+		{if $templateOptions['body'] == 'clear'}
+			<div class="container x b bg-de jc-e d-xl-none ResetContainerPX0 _hdr_page">
+		{else}
+			<div class="container jc-e d-xl-none _hdr_page">
+		{/if}
+			{include './header-toggled.phtml', logo => false, $icons => false, search_tablet_only => true}
+		</div>
+	</div>
+	@{if !($type == 'order-shipment' || $type == 'order-checkout')}
+		{if $templateOptions['body'] == 'clear'}
+			<div class="navbar navbar-md lrs bic-hbot bo-b-s-d n-o-t-up flex-column jc-e jc-xl-c _hdr_bottom{if $locked_for_unregistered_yn || !$isTopMenu} headar-hide-xl{/if} MenuOnTopResetX">
+				<div class="container pos-r ResetContainerPX0 SidebarColorContainer">
+					<nav id="menuCollapse" class="navbar-menu-xl bg-de x-xl jc-c collapse navbar-collapse nd-c-l _hdr_bg_ce SidebarIcons SidebarColor" aria-expanded="false">
+		{else}
+			<div class="navbar navbar-md b bg-se lrs bic-hbot the-h-3 n-o-t-up flex-column jc-e jc-xl-c _hdr_bottom{if $locked_for_unregistered_yn || !$isTopMenu} headar-hide-xl{/if} MenuOnTopResetX sh-md ra-tl-s-4 ra-bl-s-4 ra-tr-s-4 ra-br-s-4 pos-s fil-op-100">
+				<div class="container pos-r">
+					<nav id="menuCollapse" class="navbar-menu-xl bg-page x-xl jc-c align collapse navbar-collapse nd-c-l SidebarIcons SidebarColor" aria-expanded="false">
+		{/if}
+						@{include './top-menu-sidebar-icons.phtml'}
+						@{if !$locked_for_unregistered_yn}
+							@{control topLeftMenu maxLevelsCount => 3, templateOptions => extend($templateOptions, ['number' => $template_top_menu])}
+						@{/if}
+						@{if $templateOptions['cols_uni']}
+							@{include '../layout/column.phtml', space_bottom => true, templateOptions => extend($templateOptions, ['content' => 'sidebar', 'col_left_menu' => false])}
+						@{/if}
+					</nav>
+					<a href="#menuCollapse" class="ov-page d-xl-none transition NoScroll" title="{_'Close menu'}" role="button" data-toggle="collapse" aria-controls="menuCollapse" aria-expanded="false" aria-label="{_'Close menu'}"></a>
+					@{include './header-toggled.phtml', logo => false, search_form => false, search_icon => false, icons_fixed => true}
+				</div>
+			</div>
+	@{/if}
+</header>

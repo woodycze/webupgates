@@ -1,0 +1,10 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+*}
+<input id="{$id}" class="{$class}" type="{$type}" name="{$name}"{if $value} value="{$value}"{/if}{if $disabled} disabled{/if}{if $checked} checked{/if}{foreach $data as $key => $value} data-{$key}="{$value}"{/foreach}>

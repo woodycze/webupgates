@@ -1,0 +1,89 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $disabled_states ['cz', 'sk']}
+@{default $layout_version_class => 'layout-6'}
+@{default $body_class => ''}
+@{defaultArray $templateOptions => [
+	'body' => 'advanced',
+	'layout' => 'surround',
+	'maximum' => 'container',
+	'section' => 'clear',
+	'content' => false,
+	'structure' => false,
+	'class' => false,
+	'data_designer' => false,
+	'header' => true,
+	'page_top' => true,
+	'page_top_hp' => true,
+	'page_top_products' => false,
+	'cols' => true,
+	'cols_fixed' => false,
+	'cols_uni' => false,
+	'cols_one' => false,
+	'cols_one_top' => true,
+	'cols_right' => null,
+	'col_content' => 'default',
+	'col_left_menu' => true,
+	'col_left_menu_fixed' => true,
+	'col_filters_vertical' => false,
+	'col_top_sales' => true,
+	'col_articles' => false,
+	'col_advisor' => false,
+	'col_news' => false,
+	'col_total' => false,
+	'col_account' => false,
+	'col_banner' => true,
+	'col_help' => false,
+	'col_articles-list' => true
+]}
+@{var $category_show_left_menu isset($category) && $category->show_left_menu_yn && ((isset($isLeftMenu) && $isLeftMenu) || !isset($isLeftMenu) || (isset($isFiltersStandard) && $isFiltersStandard) || !isset($isFiltersStandard))}
+@{if !$templateOptions['cols_one'] && ($templateOptions['cols_right'] || !isset($category) || $category_show_left_menu)}
+	@{var $templateOptions['cols'] true}
+@{/if}
+@{var $template_left_menu null}
+<!DOCTYPE html>
+<html lang="{$language_actual|replace:'cz':'cs'}" class="js-n{if $cookies->wfont} wf-active{/if}">
+	<head>
+		<!-- Moderní font Inter -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+	</head>
+	{* body is included in ./layout/top.phtml *}
+	@{include './layout/top.phtml', link_prev => $link_prev, link_next => $link_next, body_class => $layout_version_class . ' ' . $body_class, templateOptions => $templateOptions}
+		<div class="wrapper wrapper-max-w bg-page lrs bic-w sh-lg ca-c">
+			@{block #header}
+				@{include './components/header.phtml', templateOptions => $templateOptions}
+			@{/block}
+			<div class="MenuOnTopMargin"></div>
+			{if $homepage}
+				{include 'components/banners-main.phtml', id => 'banner1', templateOptions => extend($templateOptions, ['number' => $category->meta->template_banners_main, 'cols' => false])}
+			{else}
+				{include 'components/banners-system.phtml', templateOptions => extend($templateOptions, ['cols' => false, 'section' => 'advanced'])}
+			{/if}
+			<main class="page bg bg-de lrs bic-p lr _p bov-wh-o-40 pt-5">
+				<div class="p-start"></div>
+				@{if $templateOptions['cols'] && !$locked_for_unregistered_yn}
+					<div class="container pb-0">
+						<div class="wrap-c layout-row cols">
+							<div class="section sc-container column column-left rem-col pt-xl-0 ColumnPage">@{include './layout/column.phtml' templateOptions => $templateOptions}</div>
+							<article class="content ContentPage">
+								<div class="page-start"></div>
+				@{/if}
+				@{block #columnRightMain}@{/block}@{block #defaultCol}@{/block}@{block #default}@{/block}
+				@{if $templateOptions['cols']}
+							</article>
+						</div>
+					</div>
+				@{/if}
+			</main>
+			@{include './components/footer.phtml', layout_cols => false, templateOptions => $templateOptions}
+		</div>
+		<script>function scriptsBlockCallback() { @{block #scripts}@{/block} }</script>
+		@{include './layout/bottom.phtml', templateOptions => $templateOptions}
+		<div class="conversion-codes">{block #conversionCodes} {/block}{conversionCodesBodyBottom}</div>
+	</body>
+</html>

@@ -1,0 +1,23 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<div class="form-group">
+	<span class="rvw-name"><strong>{_'Your name'}:</strong> {if $customer->nick}{$customer->nick}{else}<strong>{$customer->firstname} {$customer->surname}</strong> - <a href="{plink :Customer:profile}#frmcustomerEditForm-nick" target="_blank" rel="nofollow noopener">{_'set nickname'}<i class="fa fa-external-link ml-i" aria-hidden="true"></i></a>{/if}</span>{if $admin_approve_review_yn && isset($status_id) && $status_id != '1'},<strong class="ml-3">{_'Status'}: </strong> {$status}{elseif $pointsForReview},<span class="ml-3">{$pointsForReview}</span>{/if}
+</div>
+{form productReviewForm class=>"review-form"}
+	<div class="row">
+		<div id="positivesCharactersLeft" class="col-md-12 form-group mb-md-1 has-success positive rvw-1">
+			{input positives class => "form-control", placeholder => "Positives", "aria-label" => 'Positives', "aria-describedby" => 'positivesNote'}
+			<small id="positivesNote" class="form-text c-mu ta-md-l pr-3">{_'Characters left'}: <span class="NumChars"></span></small>
+		</div>
+		<div id="negativesCharactersLeft" class="col-md-12 form-group mb-3 mb-md-1 has-error negative rvw-2">
+			{input negatives class => "form-control", placeholder => "Negatives", "aria-label" => 'Negatives', "aria-describedby" => 'negativesNote'}
+			<small id="negativesNote" class="form-text c-mu ta-md-r pr-3">{_'Characters left'}: <span class="NumChars"></span></small>
+		</div>
+	</div>
+	<div class="form-group rvw-submit">
+		<button type="submit" class="btn fg bg-pr bov-wh-o-20 bgr-l1 btn-xl sh-sm">{_'Save'}</button>{input save class => "hidden"}
+	</div>
+{/form}

@@ -1,0 +1,12 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $sliderClass => 'p-l-by-label'}
+{if $templateOptions['content'] == 'tabs'}
+	{var $sliderClass $sliderClass.' p-l-by-label'}
+{/if}
+{if $productList}
+	{include './products-mobile.phtml', itemIdPostfix => '-lbl'.$label_id, sliderId => 'Label'.$label_id, sliderClass => $sliderClass}
+{/if}

@@ -1,0 +1,60 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $category->meta->body_class}
+@{var $hp_menu_number 2}
+@{if $top_into_left_yn}
+	@{var $hp_menu_number 1}
+@{/if}
+{block #conversionCodes}{!$category->meta->conversion_code}{/block}
+@{block #default}
+	{include '../components/banners-main.phtml', id => 'banner1', templateOptions => extend($templateOptions, ['number' => $category->meta->template_banners_main, 'col_content' => 'first'])}
+<!-- Sekce kategorií na hlavní stránce pro mobilní zařízení -->
+<div class="category-grid">
+    <a href="https://hklubicko.s18.upgates.shop/akcni-nabidky" class="category-tile">
+        <img src="ikona-akcni-nabidky.png" alt="Akční nabídky" class="category-icon">
+        Akční nabídky
+    </a>
+    <a href="https://hklubicko.s18.upgates.shop/prize-na-hackovani-a-pleteni" class="category-tile">
+        <img src="ikona-prize.png" alt="Příze na háčkování a pletení" class="category-icon">
+        Příze na háčkování a pletení
+    </a>
+    <a href="https://hklubicko.s18.upgates.shop/galanterie-dekorace-a-doplnky" class="category-tile">
+        <img src="ikona-galanterie.png" alt="Galanterie, dekorace a doplňky" class="category-icon">
+        Galanterie, dekorace a doplňky
+    </a>
+    <a href="https://hklubicko.s18.upgates.shop/hacky-pony-jehly" class="category-tile">
+        <img src="ikona-jehly.png" alt="Háčky Pony, jehly" class="category-icon">
+        Háčky Pony, jehly
+    </a>
+    <a href="https://hklubicko.s18.upgates.shop/skolni-a-umelecke-potreby" class="category-tile">
+        <img src="ikona-skolni-potreby.png" alt="Školní a umělecké potřeby" class="category-icon">
+        Školní a umělecké potřeby
+    </a>
+    <a href="https://hklubicko.s18.upgates.shop/hracky-mix" class="category-tile">
+        <img src="ikona-hracky.png" alt="Hračky, mix" class="category-icon">
+        Hračky, mix
+    </a>
+</div>
+
+	{control headlines limit => 48, templateOptions => extend($templateOptions, ['number' => $category->meta->template_headlines])}
+	{include '../components/top-offer.phtml', meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/banners-system.phtml', id => 'cover_1', templateOptions => $templateOptions}
+	{control hpMenu rootCategoriesIds => $hp_menu_number, templateOptions => $templateOptions}
+	@{control products templateOptions => $templateOptions}
+	{control newsBox limit => 8, templateOptions => extend($templateOptions, ['number' => $category->meta->template_news_box])}
+	{include '../components/hp-section.phtml', templateOptions => $templateOptions}
+	{include '../components/page-text-hp.phtml', module => $category, meta => $category->meta, templateOptions => $templateOptions}
+	{control backlinks limit => 100, templateFile => '../components/backlinks-partners.phtml', templateOptions => $templateOptions}
+	{include '../components/articles.phtml', articles => $articles, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/downloads.phtml', files => $category_files, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/gallery.phtml', images => $category_images, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/dynamic-form-wrap.phtml', module => $category, meta => $category->meta, templateOptions => $templateOptions}
+	{control advice templateOptions => $templateOptions}
+	{include '../components/map.phtml', templateOptions => $templateOptions}
+	{include '../components/marketing.phtml', module => $category, meta => $category->meta, templateOptions => $templateOptions}
+	{control newsletterForm templateOptions => extend($templateOptions, ['number' => $category->meta->newsletter_box_template_number])}
+	{include '../components/banners-system.phtml', id => 'cover_2', templateOptions => $templateOptions}
+@{/block}

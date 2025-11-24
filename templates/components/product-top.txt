@@ -1,0 +1,56 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $functions => false}
+@{default $part_order => true}
+@{if isset($product->info->archived_yn) && $product->info->archived_yn}
+	@{var $part_order false}
+@{/if}
+{include 'page-header.phtml', meta => $product->meta, headerText => $product->info->title, headerTemplate => 'pg-hdr-1-md', templateOptions => extend($templateOptions, ['microdata' => false])}
+<div class="section x bg-de pt-0 lrs or or-l ProductTop">
+	<div class="container max-w-xxl mb-n5">
+		<div class="row row-col-break-1">
+			<div class="col-lg-12 col-xl-14 d-flex pb-2 flex-column ta-c-v pd-pics">
+				<div class="pos-sy pd-pics-cont">
+					<div class="x b bg-de d-flex flex-column pt-lg-4 pd-pics-in">
+						@{include 'product-top-photo.phtml'}
+						<div n:if="$functions && !(isset($product->info->archived_yn) && $product->info->archived_yn)" class="d-none d-sm-block mx-n1 pb-5 underline product-functions">{include 'product-modules.phtml', part => 'functions', is_in_product_detail => true, classLink => 'px-1'}</div>
+					</div>
+					{include 'help.phtml', meta => $product->meta->support, product_top_template => '1-up'}
+					<div n:if="isset($product->meta->product_text1) && $product->meta->product_text1" class="x b bg-de mb-4 mb-all-0 product_text1">{if isset($product->meta->product_text1) && $product->meta->product_text1}{!$product->meta->product_text1}{/if}</div>
+					<div class="clearfix"></div>
+				</div>
+			</div>
+			<div class="col-lg-12 col-xl-10 pb-2 ta-lg-l pd-info">
+				<div class="x b bg-de lct-ta-c-v mb-1">
+					<header class="d-none d-lg-block lct-none">
+						{include 'page-header.phtml', breadcrumbs_only => true, templateOptions => extend($templateOptions, ['microdata' => false, 'section' => true])}
+						<h2 class="h-1 h1AddVariant">{$product->info->title}</h2>
+					</header>
+					{include 'product-modules.phtml', part => 'rating', margin_bottom => 'mt-n2 mb-3 fs-3'}
+					{snippet labelsAjax}
+						{include 'labels.phtml', b => true, quickInfo => false}
+						{include 'benefits.phtml'}
+					{/snippet}
+					<hr class="my-2">
+					{snippet codeAjax}
+						{include 'product-top-desc.phtml'}
+					{/snippet}
+					{*snippet pricesAjax span}{/snippet*}
+				</div>
+				{form productForm}
+					@{include 'product-top-order.phtml', part_prices => false, order => $part_order}
+				{/form}
+				{snippet codeAjax1}
+					<div class="x b bg-de mb-4 d-lg-none lct-ta-c-v">
+						{include 'product-top-desc.phtml', descriptionClass => false, order => $part_order, show_prices => false, position => 'show_md'}
+					</div>
+				{/snippet}
+				{if isset($product->meta->product_text2) && $product->meta->product_text2}<div class="my-4 mb-all-0 product_text2">{!$product->meta->product_text2}</div>{/if}
+			</div>
+		</div>
+		{include 'help.phtml', meta => $product->meta->support, product_top_template => '1-down'}
+	</div>
+</div>

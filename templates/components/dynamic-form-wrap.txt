@@ -1,0 +1,32 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if isset($module->product_id) || ($module->form_id != 'contactform' && $module->form_id != 'writeus') && $widgets['dynamicForm']->exists()}
+	{default $class => false}
+	{default $header => true}
+	{default $endDiv => false}
+	{if $templateOptions['section'] == 'advanced'}
+		<section class="section b bg-wh lrs bic-df anim print-n dyn-frm sc-dyn-frm{if $class} {$class}{/if}">
+			<div class="container max-w-lg">
+			{var $endDiv true}
+	{elseif $templateOptions['section'] == 'clear'}
+		<section class="section x b bg-de lrs bic-df anim print-n dyn-frm{if $class} {$class}{/if}">
+			<div class="container max-w-lg">
+			{var $endDiv true}
+	{else}
+		<div class="print-n dyn-frm">
+		{var $header false}
+	{/if}
+		<h2 n:if="$header" class="_h_block bo-b-s-0 anim-i anim-fade is-un pb-0">{$widgets['dynamicForm']->getFormName()}<span class="un und-6 mt-2"></span></h2>
+		{control dynamicForm templateOptions => extend($templateOptions, ['number' => $meta->template_dynamic_form])}
+		{if $endDiv}
+			</div>
+		{/if}
+	{if $header}
+		</section>
+	{else}
+		</div>
+	{/if}
+{/if}

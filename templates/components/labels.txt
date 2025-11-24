@@ -1,0 +1,101 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $product => null}
+{default $module => $product}
+{default $b => false}
+{default $classContainer => false}
+{default $class => 'mr-1 mb-2'}
+{default $productsItem => false}
+{if $productsItem}
+	{var $class 'mb-1'}
+{/if}
+{default $links => true}
+{default $quickInfo => true}
+{default $designer => true}
+{default $after => false}
+{if $show_prices}
+	{if $module->info->option_set_exist_yn && $module->minPrices && !isset($module->option_set_id)}
+		{var $module->prices $module->minPrices}
+	{/if}
+	{if $module->prices->original_price_save_percent && $module->prices->original_price_save_percent > $module->prices->common_price_save_percent}
+		{var $percent_save $module->prices->original_price_save_percent}
+	{else}
+		{var $percent_save $module->prices->common_price_save_percent}
+	{/if}
+{else}
+	{var $percent_save 0}
+{/if}
+{default $noLabels => ''}
+{if $quickInfo && !((!isset($module->labels[1]) && $percent_save != 0) || count($module->labels) > 0 || $module->gift_yn)}
+	{var $noLabels 'p-i-l-no'}
+{/if}
+{if $quickInfo || (!isset($module->labels[1]) && $percent_save != 0) || count($module->labels) > 0 || $module->gift_yn}
+	{var $attr_class => 'badge label ws-w lbl'}
+	{if $b}
+		{var $attr_class => $attr_class.' b'}
+	{/if}
+	{if $productsItem}
+		<div class="p-i-labels rem-3 mb-2 {$noLabels}{if $classContainer} {$classContainer}{/if}">
+	{/if}
+		{if $quickInfo}
+			<span class="{$attr_class} badge-ico fg bg-de cursor-pointer {$class} lbl-quickinfo ProductMoreInfo NoHref sh-0" title="{_'Quick info'}"{if $designer}{/if}><i class="fa fa-info" aria-hidden="true"></i><span class="sr-only">{_'Quick info'}</span></span>
+		{/if}
+		{if !isset($module->labels[1]) && $percent_save != 0}
+			<span class="{$attr_class} fg bg-de sh-0 ta-l {$class} lbl-sale"{if $designer}{/if}><strong>-{$percent_save}%</strong></span>
+		{/if}
+		{if count($module->labels) > 0}
+			{foreach $module->labels as $label}
+				{var $ShowContent false}
+				{var $attr_style => ''}
+				{if $label->color}
+					{var $attr_style => 'style="background: #'.$label->color.'"'}
+				{/if}
+				{if $label->label_id == 1}
+					{if $label->url && $links}
+						<a href="{$label->url}" {!$attr_style} class="{$attr_class} fg bg-de sh-0 ta-l {$class} lbl-{$label->label_id}" role="button"{if $designer}{/if}>
+					{else}
+						<span {!$attr_style} class="{$attr_class} fg bg-de sh-0 ta-l {$class} lbl-{$label->label_id}"{if $designer}{/if}>
+					{/if}
+					{var $ShowContent true}
+				{elseif $label->label_id == 2}
+					{if $label->url && $links}
+						<a href="{$label->url}" {!$attr_style} class="{$attr_class} fg bg-de sh-0 ta-l {$class} lbl-{$label->label_id}" role="button"{if $designer}{/if}>
+					{else}
+						<span {!$attr_style} class="{$attr_class} fg bg-de sh-0 ta-l {$class} lbl-{$label->label_id}"{if $designer}{/if}>
+					{/if}
+					{var $ShowContent true}
+				{elseif $label->label_id == 3}
+					{if $label->url && $links}
+						<a href="{$label->url}" {!$attr_style} class="{$attr_class} fg bg-de sh-0 ta-l {$class} lbl-{$label->label_id}" role="button"{if $designer}{/if}>
+					{else}
+						<span {!$attr_style} class="{$attr_class} fg bg-de sh-0 ta-l {$class} lbl-{$label->label_id}"{if $designer}{/if}>
+					{/if}
+					{var $ShowContent true}
+				{else}
+					{if $label->url && $links}
+						<a href="{$label->url}" {!$attr_style} class="{$attr_class} fg bg-pr sh-0 ta-l {$class} lbl-{$label->label_id}" role="button"{if $designer}{/if}>
+					{else}
+						<span {!$attr_style} class="{$attr_class} fg bg-pr sh-0 ta-l {$class} lbl-{$label->label_id}"{if $designer}{/if}>
+					{/if}
+					{var $ShowContent true}
+				{/if}
+				{if $ShowContent}
+					{$label->name}{if $label->label_id == 1 && $percent_save != 0} <strong class="d-inline-block">-{$percent_save}%</strong>{/if}{if $label->url && $links}</a>{else}</span>{/if}
+				{/if}
+			{/foreach}
+		{/if}
+		{if $module->gift_yn && !empty($module->giftLabelName)}
+			{if isset($module->info->gifts_url)}
+				<a href="{$module->info->gifts_url}" class="{$attr_class} fg bg-de sh-0 ta-l {$class} gift"{if $designer} role="button"{/if}>{$module->giftLabelName}</a>
+			{else}
+				<span class="{$attr_class} fg bg-de sh-0 ta-l {$class} gift"{if $designer}{/if}>{$module->giftLabelName}</span>
+			{/if}
+		{/if}
+	{if $productsItem}
+		</div>
+	{/if}
+	<span n:tag-if="!$productsItem && $after" class="after"></span>
+{/if}

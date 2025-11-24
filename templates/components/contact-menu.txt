@@ -1,0 +1,37 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #desktopMenu}
+	{var $max_level 2}
+	{if $templateOptions['cols_uni'] && !$templateOptions['header']}
+		{var $max_level 1}
+	{/if}
+	{if $template_number == null}
+		{if count($tree)}
+			{if $level == 2}
+				<div class="dropdown-menu dropdown-pr" aria-labelledby="cc_{$category['category_id']}">
+			{/if}
+				{foreach $tree as $category}
+					<li n:tag-if="$level == 1" class="{if $level == 1}nav-item {/if}{if count($category['childs'])}dropdown {/if}cc-{$category['target_category_id']} _hdr_cntcmn HdrC fw-r" data-target-category="{$category['target_category_id']}"><a href="{$category['url']}" id="cc_{$category['category_id']}" class="{if $level == 1}nav-link{else}dd-i{/if}{if $category['active']} active{/if}{if count($category['childs'])} dropdown-toggle{/if}"{if $category["blank_yn"]} target="_blank" rel="noopener"{/if}{if count($category['childs'])} data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"{/if}>{$category['name']}{if $category['active']}<span class="sr-only">({_'current'})</span>{/if}<i n:if="count($category['childs']) && $level < $max_level" class="caret"></i></a>{if $level < $max_level}{include #desktopMenu tree => $category['childs'], level => $level + 1}{/if}</li>
+				{/foreach}
+			{if $level == 2}
+				</div><span class="dropdown-arrow"></span>
+			{/if}
+		{/if}
+	{else}
+		{* Menu in sidebar *}
+		{if count($tree)}
+			{if $level == 2}
+				<ul class="dropdown-menu{if $level >= 2} a td-n{/if}{if $level == 2} navbar-dropdown-1 rem-3{if $iterator->isLast()} dropdown-left {/if}{else} navbar-dropdown-2{/if}" aria-labelledby="ct_{$category['category_id']}">
+			{/if}
+				{foreach $tree as $category}
+					<li class="{if $level == 1}nav-item {else}{if count($category['childs'])}dropdown {/if}{/if}ct-{$category['target_category_id']}" data-target-category="{$category['target_category_id']}"><a href="{$category['url']}" id="ct_{$category['category_id']}" class="{if $level == 1}nav-link fw{else}dd-i{/if}{if $templateOptions['cols_fixed']} px-4{/if}{if $category['active']} active{/if}{if count($category['childs'])} dropdown-toggle{/if} TM"{if $category["blank_yn"]} target="_blank" rel="noopener"{/if} aria-haspopup="true" aria-expanded="false">{$category['name']}{if $category['active']}<span class="sr-only">({_'current'})</span>{/if}<i n:if="count($category['childs']) && $level < $max_level" class="caret"></i></a><a n:if="count($category['childs']) && $level < $max_level" href="#" class="{if $level == 1}nav-link {/if}nav-arrow rotate-n ScLink"><i class="fa fa-angle-down" aria-hidden="true"></i></a>{if $level < $max_level}{include #desktopMenu tree => $category['childs'], level => $level + 1}{/if}</li>
+				{/foreach}
+			{if $level == 2}
+				</ul>
+			{/if}
+		{/if}
+	{/if}
+{/block}

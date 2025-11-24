@@ -1,0 +1,14 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<section class="section x bg-de anim lrs clp-xs car-n-xs products-articles">
+	<div class="container">
+		<a href="#collapseRecommand" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseRecommand" data-toggle="collapse" rel="nofollow">{_'Recommended products'} ({$productCount})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+		<h2 class="_h_box x b bg-de hdr-clp anim-i anim-fade">{_'Recommended products'}<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$productCount}</span></h2>
+		<div id="collapseRecommand" class="collapse">
+			{include './products-mobile.phtml', sliderId => 15, carouselType => 'card-group'}
+		</div>
+	</div>
+</section>

@@ -1,0 +1,19 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+*}
+<div n:tag-if="$wrapperClass" class="{$wrapperClass} PriceSlider">
+	<div id="{$id}" class="mb-2 bg-so progress ui-slider ui-slider-horizontal" tabindex="-1">
+		<div class="bg-so ui-slider-range ui-widget-header ui-corner-all" style="left: 0%; width: 100%;"></div>
+		<span class="btn fg bg-inv ov-wh-o-10 b-ma-0 sh-sm ui-slider-handle ui-state-default ui-corner-all HandleMin" style="left: 0%;" role="slider" aria-label="min" aria-valuenow="{$minPriceRaw}" aria-valuemin="{$minPriceRaw}" aria-valuemax="{$maxPriceRaw}" aria-orientation="horizontal"></span>
+		<span class="btn fg bg-inv ov-wh-o-10 b-ma-0 btn-ico sh-sm ui-slider-handle ui-state-default ui-corner-all HandleMax" style="left: 100%;" role="slider" aria-label="max" aria-valuenow="{$maxPriceRaw}" aria-valuemin="{$minPriceRaw}" aria-valuemax="{$maxPriceRaw}" aria-orientation="horizontal"></span>
+	</div>
+	<div class="d-flex ai-c jc-b">
+		<input type="text" maxlength="15" inputmode="decimal" class="form-control ui-slider-input px-1 py-1 mr-3 ta-c FilterPriceMin" value="{$symbolLeft} {$minPrice} {$symbolRight}">-<input type="text" maxlength="15" inputmode="decimal" class="form-control ui-slider-input px-1 py-1 ml-3 ta-c FilterPriceMax" value="{$symbolLeft} {$maxPrice} {$symbolRight}">
+	</div>
+</div>

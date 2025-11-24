@@ -1,0 +1,54 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $category->meta->body_class}
+{block #conversionCodes}{!$category->meta->conversion_code}{/block}
+@{var $template_products null}
+@{var $template_products_list null}
+@{var $template_products_item null}
+@{var $template_labels null}
+@{var $template_left_menu null}
+@{var $templateOptions['col_filters_vertical'] false}
+@{block #default}
+	{if $templateOptions['page_top_products']}
+		<div class="page-start"></div>
+		{include '../components/page-header.phtml', headerText => $category->title, meta => $category->meta, templateOptions => $templateOptions}
+		{if $products_paginator_page == 1}
+			{include '../components/page-text.phtml', module => $category, chapters_yn => false, microdata => false, meta => $category->meta, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+		{/if}
+		{include '../components/subcategories.phtml', subcategories => $subcategories, meta => $category->meta, location => 'top', templateOptions => $templateOptions}
+		{if !isset($filter_page) && $products_paginator_page == 1}
+			{control productsRecommand templateOptions => $templateOptions}
+		{/if}
+	{/if}
+@{/block}
+@{block #defaultCol}
+	{if $products_paginator_page == 1}
+		{include '../components/banners-system.phtml', first => true, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+	{/if}
+	{if !$templateOptions['page_top_products']}
+		{include '../components/page-header.phtml', headerText => $category->title, meta => $category->meta, templateOptions => $templateOptions}
+	{/if}
+	{if $products_paginator_page == 1 && !$templateOptions['page_top_products']}
+		{include '../components/page-text.phtml', module => $category, chapters_yn => false, microdata => false, meta => $category->meta, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+	{/if}
+	{if !$templateOptions['page_top_products']}
+		{include '../components/subcategories.phtml', subcategories => $subcategories, meta => $category->meta, max => false, location => 'top', templateOptions => $templateOptions}
+		{if !isset($filter_page) && $products_paginator_page == 1}
+			{control productsRecommand templateOptions => $templateOptions}
+		{/if}
+	{/if}
+	@{control products templateOptions => extend($templateOptions, ['number' => $template_products, 'list_number' => $template_products_list, 'item_number' => $template_products_item, 'label_number' => $template_labels])}
+	{if $products_paginator_page == 1}
+		{include '../components/articles.phtml', articles => $articles, meta => $category->meta, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+		{include '../components/downloads.phtml', files => $category_files, location => 'products', meta => $category->meta, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+		{include '../components/gallery.phtml', images => $category_images, location => 'products', meta => $category->meta, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+		{control advice, templateOptions => $templateOptions}
+		{include '../components/dynamic-form-wrap.phtml', module => $category, meta => $category->meta, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+		{include '../components/map.phtml', templateOptions => $templateOptions}
+		{include '../components/marketing.phtml', module => $category, meta => $category->meta, class => 'OnlyFirstPage', templateOptions => $templateOptions}
+	{/if}
+	{include '../components/share.phtml', templateOptions => $templateOptions}
+@{/block}

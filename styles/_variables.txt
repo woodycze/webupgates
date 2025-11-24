@@ -1,0 +1,2722 @@
+//
+// DESIGNER INPUTS ****************************
+//
+
+
+// Options
+// set by Designer
+
+$enable-radius:            false !default;
+$enable-rounded:           false !default;
+$enable-blur:              true !default;
+$enable-transitions:       true !default;
+$enable-animations:        true !default;
+$enable-elastic:           true !default;
+$enable-font-family-load:  true !default;
+
+
+
+//
+// COLOR SYSTEM ****************************
+//
+
+$brand-primary:         #668dff !default; // set by Designer
+$brand-secondary:       #ffcba4 !default; // set by Designer
+
+$brand-red:             #d9636f !default; // set by Designer
+$brand-yellow:          #ffc107 !default; // set by Designer
+$brand-green:           #1abc9c !default; // set by Designer
+$brand-cyan:            #17a2b8 !default; // set by Designer
+
+$bg-saturation-max:     100% !default;
+$bg-lightness-max:      70% !default;
+$bg-lightness-level:    6% !default;
+$fg-saturation-max:     100% !default;
+$fg-lightness-max:      60% !default;
+$fg-lightness-level:    6% !default;
+$text-saturation-max:   25% !default;
+$text-lightness-max:    25% !default;
+$text-lightness-level:  15% !default;
+
+
+// Base colors
+//
+
+$color-white:                      #fff !default;
+$color-red:                        $brand-red !default;
+$color-yellow:                     $brand-yellow !default;
+$color-green:                      $brand-green !default;
+$color-cyan:                       $brand-cyan !default;
+$color-black:                      #000 !default;
+
+$color-success:                    $color-green !default;
+$color-info:                       $color-cyan !default;
+$color-warning:                    $color-yellow !default;
+$color-danger:                     $color-red !default;
+
+// Color helpers
+$primary-hue:                      hue($brand-primary) !default;
+$primary-saturation:               saturation($brand-primary) !default;
+$primary-lightness:                lightness($brand-primary) !default;
+$secondary-hue:                    hue($brand-secondary) !default;
+$secondary-saturation:             saturation($brand-secondary) !default;
+$secondary-lightness:              lightness($brand-secondary) !default;
+
+$primary-default-saturation:       0% !default; // set by Designer
+$primary-default-lightness:        85% !default; // set by Designer
+$secondary-default-saturation:     68% !default; // set by Designer
+$secondary-default-lightness:      94% !default; // set by Designer
+
+// Background colors
+$color-bg-primary:                 hsl($primary-hue, saturation-max($brand-primary, $bg-saturation-max), lightness-max($brand-primary, $bg-lightness-max)) !default;
+$color-bg-primary-light:           lighten($color-bg-primary, $bg-lightness-level) !default;
+$color-bg-primary-dark:            darken-max($color-bg-primary, $bg-lightness-level) !default;
+$color-bg-secondary:               hsl($secondary-hue, saturation-max($brand-secondary, $bg-saturation-max), lightness-max($brand-secondary, $bg-lightness-max)) !default;
+$color-bg-secondary-light:         lighten($color-bg-secondary, $bg-lightness-level) !default;
+$color-bg-secondary-dark:          darken-max($color-bg-secondary, $bg-lightness-level) !default;
+$color-bg-page:                    linear-gradient(180deg, #F48C74 15%, #ffffff) !default;
+
+// Foreground colors
+$color-fg-primary:                 hsl($primary-hue, $primary-saturation, lightness-max($brand-primary, $fg-lightness-max)) !default;
+$color-fg-primary-light:           lighten($color-fg-primary, $fg-lightness-level) !default;
+$color-fg-primary-dark:            darken-max($color-fg-primary, $fg-lightness-level) !default;
+$color-fg-secondary:               hsl($secondary-hue, saturation-max($brand-secondary, $fg-saturation-max), lightness-max($brand-secondary, $fg-lightness-max)) !default;
+$color-fg-secondary-light:         lighten($color-fg-secondary, $fg-lightness-level) !default;
+$color-fg-secondary-dark:          darken-max($color-fg-secondary, $fg-lightness-level) !default;
+
+// Text colors
+$color-text-primary:               hsl($primary-hue, saturation-max($brand-primary, $text-saturation-max), lightness-max($brand-primary, $text-lightness-max)) !default;
+$color-text-primary-light:         lighten($color-text-primary, $text-lightness-level) !default;
+$color-text-primary-dark:          darken-max($color-text-primary, $text-lightness-level) !default;
+$color-text-secondary:             hsl($secondary-hue, $secondary-saturation, lightness-max($brand-secondary, $text-lightness-max)) !default;
+$color-text-secondary-light:       lighten($color-text-secondary, $text-lightness-level) !default;
+$color-text-secondary-dark:        darken-max($color-text-secondary, $text-lightness-level) !default;
+$color-text-default-p:             hsl($primary-hue, $primary-saturation, 98%) !default;
+$color-text-default-s:             hsl($secondary-hue, $secondary-saturation, 98%) !default;
+
+// Default colors
+$color-default:                    hsl($primary-hue, $primary-default-saturation, $primary-default-lightness) !default;
+$color-default-light:              lighten($color-default, ($bg-lightness-level * .5)) !default;
+$color-default-dark:               darken-max($color-default, $bg-lightness-level) !default;
+
+// Default colors from secondary
+$color-default-s:                  hsl($secondary-hue, $secondary-default-saturation, $secondary-default-lightness) !default;
+$color-default-s-light:            lighten($color-default-s, ($bg-lightness-level * .5)) !default;
+$color-default-s-dark:             darken-max($color-default-s, $bg-lightness-level) !default;
+
+// Lighten amount, if element is not visible enough on the dark background
+$color-diff-lighten:               25% !default;
+
+// Set a specific jump point for requesting color jumps
+$color-theme-interval:             8% !default;
+
+// The yiq lightness value that determines when the lightness of color changes from "dark" to "light". Acceptable values are between 0 and 255.
+$yiq-contrasted-threshold:         200 !default;
+
+$yiq-text-light:                   $color-white !default;
+$yiq-text-dark:                    $color-text-primary !default;
+
+
+// Base background and text colors
+// .bg-xxx
+
+$colors-bg: (
+	"bg-page": $color-bg-page,
+	"pr":   $color-bg-primary,
+	"de":   $color-default,
+	"se":   $color-bg-secondary,
+	"des":  $color-default-s,
+	"wh":   $color-white,
+	"su":   $color-success,
+	"da":   $color-danger,
+	"wa":   $color-warning,
+	"in":   $color-info,
+	"bl":   $color-black
+) !default;
+
+// Is enough difference between primary and secondary colors
+$color-bg-primary-secondary-diff:  color-diff($color-bg-primary, $color-bg-secondary, $yiq-contrasted-threshold) !default;
+
+$colors-text: (
+	"pr":   $color-text-default-p,
+	"de":   $color-text-primary,
+	"se":   $color-text-default-s,
+	"des":  $color-text-secondary,
+	"wh":   $color-text-primary,
+	"su":   $color-white,
+	"da":   $color-white,
+	"wa":   $color-white,
+	"in":   $color-white,
+	"bl":   $color-white
+) !default;
+
+
+// Component background and text colors
+
+$colors-fg: (
+	"pr":   $color-fg-primary,
+	"de":   null,
+	"se":   $color-fg-secondary,
+	"des":  null,
+	"wh":   null
+) !default;
+
+$colors-fg-text: (
+	"pr":   $color-white,
+	"de":   $color-fg-primary,
+	"se":   $color-white,
+	"des":  $color-fg-secondary,
+	"wh":   $color-fg-primary
+) !default;
+
+
+// Section colors
+// .b.bg-xxx
+
+$colors-section: (
+	"pr":   map-get($colors-bg, "pr"),
+	"de":   map-get($colors-bg, "de"),
+	"se":   map-get($colors-bg, "se"),
+	"des":  map-get($colors-bg, "des"),
+	"wh":   map-get($colors-bg, "wh")
+) !default;
+
+
+// Text colors (for colors without background effects; separated texts)
+// .c-xxx
+
+$colors-text-separate: (
+	"pr":   $color-text-primary,
+	"de":   $color-text-default-p,
+	"se":   $color-text-secondary,
+	"des":  $color-text-default-s,
+	"wh":   $color-white,
+	"inv":  $color-text-primary,
+	"su":   $color-success,
+	"da":   $color-danger,
+	"wa":   $color-warning,
+	"in":   $color-info,
+	"bl":   $color-black
+) !default;
+
+
+// Text muted (for unimportant texts)
+// .b.bg-xxx .c-mu
+
+$colors-text-muted-opacity: .6 !default;
+
+$colors-text-muted: (
+	"pr":   rgba(map-get($colors-text, "pr"), $colors-text-muted-opacity),
+	"de":   rgba(map-get($colors-text, "de"), $colors-text-muted-opacity),
+	"se":   rgba(map-get($colors-text, "se"), $colors-text-muted-opacity),
+	"des":  rgba(map-get($colors-text, "des"), $colors-text-muted-opacity),
+	"wh":   rgba(map-get($colors-text, "wh"), $colors-text-muted-opacity)
+) !default;
+
+
+// Soft inverse bg colors (for better display of the element on the background)
+// .b.bg-xxx .bg-so
+
+$color-soft-base:   hsl($primary-hue, $primary-default-saturation, 0%) !default;
+$color-soft-alpha:  ((100%-$primary-default-lightness) / 100% * 2) !default;
+
+$colors-soft-bg: (
+	"pr":   rgba((hsl($primary-hue, 100%, ($primary-default-lightness))), $color-soft-alpha),
+	"de":   $color-white,
+	"se":   rgba((hsl($secondary-hue, 100%, ($secondary-default-lightness))), $color-soft-alpha),
+	"des":  $color-white,
+	"wh":   rgba($color-soft-base, ((100%-$primary-default-lightness) / 100%))
+) !default;
+
+$color-soft-alpha-hover:        1.5 !default;
+$color-soft-alpha-white-hover:  .5 !default;
+
+$colors-soft-bg-hover: (
+	"pr":   rgba((hsl($primary-hue, 100%, ($primary-default-lightness))), $color-soft-alpha * $color-soft-alpha-hover),
+	"de":   rgba($color-white, $color-soft-alpha-white-hover),
+	"se":   rgba((hsl($secondary-hue, 100%, ($secondary-default-lightness))), $color-soft-alpha * $color-soft-alpha-hover),
+	"des":  rgba($color-white, $color-soft-alpha-white-hover),
+	"wh":   rgba($color-soft-base, ((100%-$primary-default-lightness) / 100% / $color-soft-alpha-hover))
+) !default;
+
+
+// Links
+// .b.bg-xxx a
+
+$link-decoration:             none !default;
+$link-hover-decoration:       underline !default;
+$link-texts-decoration:       underline !default;
+$link-text-hover-decoration:  none !default;
+$link-hover-bg:               rgba($color-bg-primary-dark, .075) !default;
+$link-hover-bg-dark:          rgba($color-black, .2) !default;
+$link-cursor:                 pointer !default;
+
+$colors-link-text: (
+	"pr":   $color-white,
+	"de":   $color-fg-secondary-dark,
+	"se":   $color-white,
+	"des":  $color-fg-secondary-dark,
+	"wh":   $color-fg-secondary-dark
+) !default;
+
+$colors-link-text-hover: (
+	"pr":   $color-white,
+	"de":   $color-text-secondary-light,
+	"se":   $color-white,
+	"des":  $color-text-secondary-light,
+	"wh":   $color-text-secondary-light,
+) !default;
+
+// All areas (e.g. lists) with the link except buttons
+$colors-link-bg-hover: (
+	"pr":   $color-bg-primary-dark,
+	"de":   $color-default-dark,
+	"se":   $color-bg-secondary-dark,
+	"des":  $color-default-s-dark,
+	"wh":   $color-default-light
+) !default;
+
+
+// Disabled elements
+// .disabled
+
+$disabled-opacity: .5 !default;
+
+
+
+//
+// BASE ****************************
+//
+
+
+// Z-index
+// .zin-xxx
+
+$z-indexes: (
+	"n10":  -10,
+	"n1":   -1,
+	"1":    1,
+	"2":    2,
+	"3":    3,
+	"4":    4,
+	"5":    5,
+	"6":    6,
+	"7":    7,
+	"8":    8,
+	"9":    9,
+	"10":   10,
+	"20":   20,
+	"30":   30,
+	"40":   40,
+	"50":   50
+) !default;
+
+$zindex-dropdown:        1000 !default;
+$zindex-sticky:          1020 !default;
+$zindex-tooltip:         1030 !default;
+$zindex-popover:         1040 !default;
+$zindex-fixed:           1050 !default;
+$zindex-overlay:         1060 !default;
+$zindex-sidebar:         1070 !default;
+$zindex-modal-backdrop:  1080 !default;
+$zindex-modal:           1090 !default;
+$zindex-lightbox:        1100 !default;
+
+
+// Centering
+//
+
+$center-default: center !default;
+
+
+// Scrollbar width
+//
+
+$scroll-bar-width: 15px !default;
+
+
+// Body
+// body
+
+$body-bg:             map-get($colors-bg, "wh") !default;
+$body-color:          map-get($colors-text-separate, "pr") !default;
+$body-font-size:      1em !default;
+$body-font-size-max:  1.0789 !default;
+$body-elastic:        .25vw !default;
+
+
+// Column sizes
+// .column
+
+$column-width:            25vw !default;
+$column-max-width:        300px !default;
+$column-sticky-position:  sticky !default;
+
+
+//
+// GRID SYSTEM
+//
+
+
+// Grid breakpoints
+// Define the minimum dimensions at which your layout will change,
+// adapting to different screen sizes, for use in media queries.
+
+$enable-grid-classes: true !default;
+
+$grid-breakpoints: (
+	xs:   0,
+	sm:   576px,
+	md:   768px,
+	lg:   992px,
+	xl:   1204px,
+	xxl:  1502px
+) !default;
+
+@include _assert-ascending($grid-breakpoints, "$grid-breakpoints");
+@include _assert-starts-at-zero($grid-breakpoints);
+
+// Grid columns
+// Set the number of columns and specify the width of the gutters.
+
+$grid-columns:         24 !default;
+$grid-gutter-width:    2rem !default;
+$grid-gutter-space:    $grid-gutter-width / 2 !default;
+$grid-gutter-space-2:  $grid-gutter-width / 1.5 !default;
+$grid-float-down:      lg !default;
+$grid-float-up:        xl !default;
+
+// Grid containers
+// Define the maximum width of `.container` for different screen sizes.
+
+$container-xs:      380px !default;
+$container-sm:      576px !default;
+$container-md:      768px !default;
+$container-lg:      992px !default;
+$container-xl:      1204px !default;
+$container-xxl:     1502px !default;
+$container-fluid:   1811px !default;
+
+$container-max-widths: (
+	xl:  $container-xl
+) !default;
+
+$container-elastic:       5.2vw !default;
+$container-limit:         calc(#{$container-fluid} + 2 * #{$grid-gutter-width}) !default;
+$container-column-break:  calc(#{$container-xl} + #{$column-max-width} + #{$grid-gutter-width}) !default;
+
+@include _assert-ascending($container-max-widths, "$container-max-widths");
+
+
+
+//
+// SIZING ****************************
+//
+
+
+// Min width
+// .min-w-xxx (responsive)
+
+$min-width-sizes: (
+	"0":  0,
+	"1":  14rem,
+	"2":  24rem,
+	"3":  34rem,
+	"4":  54rem
+) !default;
+
+
+// Max width
+// .max-w-xxx
+
+$max-width-sizes: (
+	"xs":   ( size: $container-xs, enable-elasticity: false, layout-surround: true ),
+	"sm":   ( size: $container-sm, enable-elasticity: false, layout-surround: true ),
+	"md":   ( size: $container-md, enable-elasticity: false, layout-surround: true ),
+	"lg":   ( size: $container-lg, enable-elasticity: false, layout-surround: true ),
+	"xl":   ( size: $container-xl, enable-elasticity: false, layout-surround: true ),
+	"xxl":  ( size: $container-xxl, enable-elasticity: false, layout-surround: false ) // Only for layout-maximum-fluid
+) !default;
+
+
+// Min height
+// .min-h-xxx (responsive)
+
+$min-height-sizes: (
+	0:   0,
+	1:   3rem,
+	2:   4.5rem,
+	3:   8rem,
+	4:   13em,
+	5:   21rem,
+	6:   33rem,
+	7:   35em,
+	8:   345px, // pixel height of headlines 1
+	9:   50vh,
+	10:  100vh,
+	11:  25vw,
+	12:  33.33vw,
+	13:  50vw
+) !default;
+
+
+// Max height
+// .max-h-xxx (responsive)
+
+$max-height-sizes: (
+	0:  0,
+	1:  1rem,
+	2:  2rem,
+	3:  4rem,
+	4:  8rem,
+	5:  16rem,
+	6:  32rem,
+	7:  48rem,
+	8:  64rem
+) !default;
+
+
+
+//
+// SPACERS ****************************
+//
+// Values can be higher becouse of font elastic enable
+
+$condensed:  3 !default; // Set by Designer
+$section-y:  3.3334rem * 0.5 * $condensed !default;
+$spacers: (
+	0:  0,
+	1:  .33334rem,   // 5.3344px
+	2:  .66667rem,   // 10.6667px
+	3:  1rem,        // 16px - paragraphs
+	4:  1.3334rem,   // 21.3344px - components
+	5:  2rem,        // 32px - inside section 3.18218em
+	6:  $section-y,  // section space with condendensed setting
+	7:  calc(#{$section-y} + #{map-get($min-height-sizes, 3)}) // section space with condendensed setting and divider height
+) !default;
+
+$space-ico: map-get($spacers, 1) * 1.25 !default;
+
+// px
+$px: 15px !default;
+
+// This variable affects the `.h-*` and `.w-*` classes.
+$sizes: (
+	0:     0%,
+	25:    25%,
+	50:    50%,
+	75:    75%,
+	100:   100%,
+	auto:  auto
+) !default;
+
+
+
+//
+// Components ****************************
+//
+
+
+// Background overlays
+// .bov-xxx-o-xxx
+
+$bg-overlays: (
+	"wh":   '255,255,255',
+	"bl":   '0,0,0',
+	"cy":   '26,38,56',
+	"re":   '56,26,26',
+	"gr":   '38,55,47',
+	"ye":   '120,89,42'
+) !default;
+
+$bg-overlay-opacities: (
+	"5":    .05,
+	"10":   .1,
+	"20":   .2,
+	"40":   .4,
+	"60":   .6,
+	"80":   .8,
+	"100":  1
+) !default;
+
+
+// Background gradients
+// .bgr-xxx
+
+$bg-gradient-default-type:       linear !default;
+$bg-gradient-default-direction:  180deg !default;
+$bg-gradient-size-md:            75% !default;
+$bg-gradient-size-lg:            100% !default;
+
+$bg-gradient-directions: (
+	"l1":   ( type: null, direction: 0deg, size: null ),
+	"l2":   ( type: null, direction: 45deg, size: null ),
+	"l3":   ( type: null, direction: 90deg, size: null ),
+	"l4":   ( type: null, direction: 135deg, size: null ),
+	"l5":   ( type: null, direction: null, size: null ),
+	"l6":   ( type: null, direction: 225deg, size: null ),
+	"l7":   ( type: null, direction: 270deg, size: null ),
+	"l8":   ( type: null, direction: 315deg, size: null ),
+	"r9":   ( type: 'radial', direction: circle, size: $bg-gradient-size-md),
+	"r10":  ( type: 'radial', direction: circle, size: null )
+) !default;
+
+
+// Background textures
+// .bte-xxx
+
+$bg-textures-color: $brand-primary !default;
+
+$bg-textures: (
+	"th":  null,
+	"1":   (width: 2190px, height: 1160px),
+	"2":   (width: 2600px, height: 298px),
+	"3":   (width: 2613px, height: 1017px),
+	"4":   (width: 2620px, height: 980px),
+	"5":   (width: 2335px, height: 725px),
+	"6":   (width: 2376px, height: 1343px),
+	"7":   (width: 2600px, height: 1210px),
+	"8":   (width: 2820px, height: 1215px),
+	"9":   (width: 151px, height: 151px),
+	"10":  (width: 919px, height: 990px),
+	"11":  (width: 2310px, height: 1045px),
+	"12":  (width: 2000px, height: 1277px),
+	"13":  (width: 1500px, height: 797px),
+	"14":  (width: 1418px, height: 508px),
+	"15":  (width: 1500px, height: 1426px),
+	"16":  (width: 1230px, height: 820px),
+	"17":  (width: 1742px, height: 1008px),
+	"18":  (width: 2552px, height: 1856px),
+	"19":  (width: 1500px, height: 1448px),
+	"20":  (width: 1200px, height: 750px),
+	"21":  (width: 1565px, height: 1606px),
+	"22":  (width: 998px, height: 998px),
+	"23":  (width: 1496px, height: 1020px),
+	"24":  (width: 1500px, height: 1000px),
+	"25":  (width: 2000px, height: 1334px),
+	"26":  (width: 2888px, height: 1836px),
+	"27":  (width: 2617px, height: 586px)
+) !default;
+
+
+// Background images - custom
+// .bic-xxx
+
+$bg-images-custom: (
+	"bic-b":         url(),
+	"bic-w":         url(),
+	"bic-p":         url(),
+	"bic-h":         url(theme/custom/26467c62bc0d7d-image-user39204-1684522435erg9k.png),
+	"bic-htop":      url(),
+	"bic-hmain":     url(),
+	"bic-hbot":      url(theme/custom/26467c62bc0d7d-image-user39204-1684522435erg9k.png),
+	"bic-bnr":       url(),
+	"bic-bnr-sl":    url(),
+	"bic-bnr-sl-1":  url(),
+	"bic-bnr-sl-2":  url(),
+	"bic-bnr-sl-3":  url(),
+	"bic-bnr-sl-4":  url(),
+	"bic-bnr-sl-5":  url(),
+	"bic-hdln":      url(),
+	"bic-topoffer":  url(),
+	"bic-last":      url(),
+	"bic-nl":        url(),
+	"bic-nws":       url(),
+	"bic-hp":        url(),
+	"bic-hpmenu":    url(),
+	"bic-hptxt":     url(),
+	"bic-prtnr":     url(),
+	"bic-prcs":      url(),
+	"bic-artcl":     url(),
+	"bic-dwnld":     url(),
+	"bic-glr":       url(),
+	"bic-df":        url(),
+	"bic-adv":       url(),
+	"bic-mkt":       url(),
+	"bic-fhead":     url(),
+	"bic-fnl":       url(),
+	"bic-f":         url(),
+	"bic-demo":      url()
+) !default;
+
+
+// Background patterns
+// .bpa-xxx
+
+$bg-patterns-opacity:  .2 !default;
+$bg-patterns-color:    $color-black !default;
+
+$bg-patterns: (
+    1:  ( path: 'M0,8V0H8A8,8,0,0,1,0,8ZM80,8V0H72A8,8,0,0,0,80,8ZM0,72v8H8A8,8,0,0,0,0,72ZM40,32a8,8,0,1,0,8,8A8,8,0,0,0,40,32ZM80,72a8,8,0,0,0-8,8h8Z', width: 80px, height: 80px ),
+    2:  ( path: 'M28,28H56V56H28ZM0,0H28V28H0Z', width: 56px, height: 56px ),
+    3:  ( path: 'M32,24v8h-8v8h8v8h8v-8h8v-8h-8v-8H32z', width: 72px, height: 72px ),
+    4:  ( path: 'M56,129.3L0,97l56-32.3L112,97L56,129.3z M56,0H0v32.3L56,0z M112,32.3V0H56L112,32.3z M56,194h56v-32.3L56,194,z M0,161.7V194h56L0,161.7z', width: 112px, height: 194px ),
+    5:  ( path: 'M1.41,0,0,1.41V0ZM11,0H9.59L0,9.59V11H1.41L11,1.41Zm0,9.59L9.59,11H11Z', width: 11px, height: 11px ),
+    6:  ( path: 'M32,0,0,32V0Zm0,64L64,32V0L0,64Z', width: 64px, height: 64px ),
+    7:  ( path: 'M20,0,0,32V0ZM40,0H20L40,32ZM0,64H20L0,32ZM40,32,20,64H40Z', width: 40px, height: 64px ),
+    8:  ( path: 'M50,0V40L0,0Zm0,80L0,40V80Zm50-40V0L50,40V80Z', width: 100px, height: 80px ),
+    9:  ( path: 'M11.27,27.67C17.9,33.35,23.62,38.26,23.62,48S17.9,62.66,11.27,68.34c-4,3.39-8.2,7-11.27,11.9H0V96H4.38c0-9.74,5.72-14.64,12.35-20.33,4-3.39,8.2-7,11.27-11.9,3.07,4.87,7.31,8.51,11.27,11.9C45.9,81.35,51.62,86.26,51.62,96H56V80.24c-3.07-4.87-7.31-8.51-11.27-11.91C38.1,62.65,32.38,57.74,32.38,48S38.1,33.35,44.73,27.67c4-3.39,8.2-7,11.27-11.91h0V0H51.62c0,9.74-5.72,14.65-12.35,20.33-4,3.4-8.2,7-11.27,11.91-3.07-4.87-7.31-8.51-11.27-11.9C10.1,14.65,4.38,9.74,4.38,0H0V15.76C3.07,20.64,7.31,24.28,11.27,27.67Z', width: 56px, height: 96px ),
+    10: ( path: 'M48,0A48,48,0,0,1,96,48,48,48,0,0,1,48,0Zm0,0A48,48,0,0,0,0,48,48,48,0,0,0,48,0ZM96,48A48,48,0,0,0,48,96,48,48,0,0,0,96,48ZM0,48A48,48,0,0,0,48,96,48,48,0,0,0,0,48Z', width: 96px, height: 96px ),
+    11: ( path: 'M0 0h4v4H0Z', width: 8px, height: 8px ),
+    12: ( path: 'M70,120H0L35,60ZM70,0,35,60H70ZM0,0V60H35Z', width: 70px, height: 120px ),
+	13: ( path: 'M9.85,54.15a1,1,0,0,1-.71,1.71,1,1,0,0,1-.7-.3,1,1,0,0,1,1.41-1.41ZM17.58,45a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0A1,1,0,0,0,17.58,45Zm9.85-7.44a1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.42,1,1,0,0,0-1.42,1.42A1,1,0,0,0,27.43,37.57Zm8.43-10.85a1,1,0,0,0,0,1.42,1,1,0,0,0,1.42,0,1,1,0,0,0-1.42-1.42ZM45,17.58A1,1,0,0,0,45,19a1,1,0,0,0,1.41,0A1,1,0,1,0,45,17.58Zm9.14-9.14a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0,1,1,0,1,0-1.41-1.41Zm0,109.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0,1,1,0,1,0-1.41-1.41ZM45,109a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0A1,1,0,1,0,45,109Zm-9.15-9.15a1,1,0,0,0,0,1.42,1,1,0,0,0,1.42,0,1,1,0,1,0-1.42-1.42Zm-9.14-9.14a1,1,0,0,0,0,1.42,1,1,0,0,0,.71.29,1,1,0,0,0,.71-.29,1,1,0,0,0-1.42-1.42Zm-9.14-9.14a1,1,0,0,0,0,1.41A1,1,0,0,0,19,83a1,1,0,0,0-1.41-1.41ZM8.44,72.44a1,1,0,0,0,0,1.41,1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29,1,1,0,0,0-1.41-1.41Zm64,45.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0,1,1,0,0,0-1.41-1.41ZM81.58,109a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0A1,1,0,0,0,81.58,109Zm9.14-9.15a1,1,0,0,0,0,1.42,1,1,0,0,0,1.42,0,1,1,0,1,0-1.42-1.42Zm9.14-9.14a1,1,0,0,0,0,1.42,1,1,0,0,0,1.42,0,1,1,0,0,0-1.42-1.42ZM109,81.58A1,1,0,0,0,109,83a1,1,0,0,0,1.41,0A1,1,0,0,0,109,81.58Zm9.14-9.15a1,1,0,0,0,0,1.42,1,1,0,0,0,1.41,0,1,1,0,0,0-1.41-1.42Zm0-18.28a1,1,0,0,0,0,1.41,1,1,0,1,0,1.41-1.41A1,1,0,0,0,118.15,54.15ZM109,45a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0A1,1,0,0,0,109,45Zm-9.15-9.15a1,1,0,0,0,0,1.42,1,1,0,0,0,1.42,0,1,1,0,0,0-1.42-1.42Zm-8.43-7.43a1,1,0,0,0,.7-.3,1,1,0,1,0-.7.3ZM81.58,17.58a1,1,0,0,0,0,1.41A1,1,0,0,0,83,19a1,1,0,1,0-1.41-1.41ZM72.44,8.44a1,1,0,0,0,.7,1.7,1,1,0,0,0,.71-.29,1,1,0,0,0,0-1.41A1,1,0,0,0,72.44,8.44ZM64,3a3.15,3.15,0,0,0,2.13-.87A3.13,3.13,0,0,0,67,0H61a3.13,3.13,0,0,0,.87,2.12A3.15,3.15,0,0,0,64,3ZM3,64a3.15,3.15,0,0,0-.87-2.13A3.07,3.07,0,0,0,0,61v6a3.15,3.15,0,0,0,2.13-.87A3.15,3.15,0,0,0,3,64Zm63.13,61.87A3,3,0,0,0,61,128h6A3.15,3.15,0,0,0,66.13,125.86Zm59.11-63A3,3,0,0,0,125,64a3,3,0,0,0,3,3V61a2.86,2.86,0,0,0-2.76,1.85Z', width: 128px, height: 128px ),
+    14: ( path: 'M33.77,0C25.09,3.81,14.57,6.5,0,6.5V0ZM200,6.5V0H166.23C174.91,3.81,185.43,6.5,200,6.5ZM133.77,0H100c24,0,35.79,7.64,48.23,15.73a125,125,0,0,0,18,10.27H200c-24,0-35.79-7.64-48.23-15.73A125,125,0,0,0,133.77,0ZM100,0H66.23a125,125,0,0,0-18,10.27C35.79,18.36,24,26,0,26H33.77a125,125,0,0,0,18-10.27C64.21,7.64,76,0,100,0ZM66.23,26h67.54c-8.68-3.81-19.2-6.5-33.77-6.5S74.91,22.19,66.23,26Z', width: 200px, height: 26px ),
+    15: ( path: 'M0,35,56,0l56,35v5L56,5,0,40Z', width: 112px, height: 40px ),
+    16: ( path: 'M0,0H56L0,28ZM112,0H56l56,28Zm0,56L56,28,0,56Z', width: 112px, height: 56px )
+) !default;
+
+
+// Background masks
+// .bma-xxx; fixed width: 1920px, height: 1440px
+
+$bg-masks-count:  28 !default;
+$bg-masks-color:  $color-white !default;
+
+
+// Underlines
+// .und-xxx
+
+$underlines-bg:              currentcolor !default;
+$underlines-bg-spaces-y:     .3em !default;
+$underlines-bg-spaces-y-h1:  .2em !default;
+$underlines-bg-spaces-y-hg:  .2em !default;
+
+$underlines: (
+	"1":   (svg: false, width: 4.3rem, height: 6%),
+	"2":   (svg: true, width: 10rem, height: 6.36%),
+	"3":   (svg: true, width: 12.375rem, height: 7.1%),
+	"4":   (svg: true, width: 13.5rem, height: 12.5%),
+	"5":   (svg: true, width: 12.5rem, height: 10%),
+	"6":   (svg: true, width: 11rem, height: 14.7%),
+	"7":   (svg: true, width: 10.115rem, height: 21%),
+	"8":   (svg: true, width: 8.625rem, height: 11.8%),
+	"9":   (svg: true, width: 4.3rem, height: 20.8%),
+	"10":  (svg: true, width: 6.125rem, height: 14.6%),
+	"11":  (svg: true, width: 6.5rem, height: 19%),
+	"12":  (svg: true, width: 6rem, height: 18.2%),
+	"13":  (svg: true, width: 5.5rem, height: 17%)
+) !default;
+
+
+// Dividers
+// .di-xxx
+
+$divider-full-width:  1440px !default; //
+$divider-height:      80px !default; //
+$divider-height-xs:   map-get($min-height-sizes, 1);
+$divider-height-md:   map-get($min-height-sizes, 2);
+$divider-color:       $color-white !default;
+
+$dividers: (
+   1: (
+		path1: 'M-5.2,34v53.4h1450.3l-4.4-7.4L-5.2,34z',
+		path2: 'M-5.2,0v87.4h1450.3l-1.3-7.3L-5.2,0z',
+		width: 1440px
+	),
+   2: (
+		path1: 'M-7.3,85.2h1452.4l0.2-6.1C644.2,79.1-7.3,21.5-7.3,21.5V85.2z',
+		path2: 'M-5.3,85.2h1450.6c-5.6-0.6,46.4-6.6,46.4-6.6S894.6,90.9-5.3,2c0,0,0-2,0-2V85.2z',
+		width: 1440px
+	),
+   3: (
+		path1: 'M720,78.1L-5.3,24.8v65.4h1450.6V24.8L720,78.1z',
+		path2: 'M720,78.1L-5.3,2v88.2h1450.6V2L720,78.1z',
+		width: 1440px
+	),
+   4: (
+		path1: 'M720,78.2 c400.6,0,730.4-57.7,730.4-57.3v67.4H-10.4V20.6C-10.4,20.6,319.4,78.2,720,78.2z',
+		path2: 'M720,78.1 c400.6,0,730.4-78,730.4-77.4V89H-9.4V0.1C-9.4,0.1,319.4,78.1,720,78.1z',
+		width: 1440px
+	),
+   5: (
+		path1: 'M1447.9,86.2l-0.1-84h-8c-180,0-179.9,75.3-359.9,75.3S899.8,2.2,719.8,2.2S539.9,77.6,359.9,77.6 S174.8,2.2-5.2,2.2l0.1,84H1447.9z',
+		path2: '',
+		width: 1440px
+	),
+   6: (
+		path1: 'M1394.7,75.3c-41.9,3.8-85.5-2.9-122.4-11.8s-70.6-20.2-110.1-27c-75.2-13-168.1-7.2-230.2,14.4 c-26,9-47.8,18.8-79.6,24c-44.3,7.3-95.9,1.8-133.3-10.3S653.7,36.5,619.3,23S539.8,0.4,492.2,2.4c-97.8,4-151.4,57.3-249.7,56 c-62.3-0.8-108.2-24.8-168.8-30.8C49.1,25.2,19.3,27-5.2,30.8v54.5h1449.9l0.2-20.2C1429.6,69.5,1410.1,74,1394.7,75.3z',
+		path2: 'M1385,73.4c-43,0.5-56.3-2.3-87.7-8.4c-38.7-7.6-95.6-21.7-135.2-28.5c-75.1-12.9-168-7.1-230.1,14.4 c-26,9-47.8,14.9-79.6,20.1c-44.3,7.3-104.1-3-141.5-15.1S653.7,36.5,619.3,23S539.8,0.4,492.2,2.4c-97.8,4-151.4,48.5-249.7,47.2 c-62.3-0.8-100.9-19-161.4-25c-24.4-2.4-62.8,2.5-86.2,6.2v54.3h1449.7V65.7C1428.7,68.2,1404.3,73.2,1385,73.4z',
+		width: 1440px
+	),
+   7: (
+		path1: 'M720,2.5L404.4,38.4L295.2,2.5L0,57c-2.2,0.4-4.6,0.7-4.6,1.5c0,8.9,0,18.8,0,27.7c482.3,0.1,969.1,0.2,1451.3,0.3 c0-9.4,0.3-20.7,0.3-30c0-0.6-3.6-0.1-7.1,0.5c-30.3,5.6-60.7,11.1-91,16.7l-122.1-35.3l-173.5,39.3L720,2.5z',
+		path2: '',
+		width: 1440px
+	),
+   8: (
+		path1: 'M-5.4,97h1448.7c-0.9-25.2,4.2-36.8,3.2-61.9c-0.1-2.1-6.2,1.3-6.2-0.7c-38.3-1.7-86.5-3.2-142.3-3.2 c-360-0.1-360,46.3-720.1,46.3C272.8,77.5,226.2,45.2,0,34.3c-0.2,2.7-7.1-1.7-7.3,1C-8.9,57.5-3.8,74.7-5.4,97z',
+		path2: 'M1445.3,97H-5c0-31.1-7.8-55.1-7.8-86.2c0-2.8,9.5-0.7,12.8-0.7c43.3,8.1,106.4,16.7,181.8,33.1 c90,19.6,180.1,33.5,360.1,33.5C902,76.7,902,3,1262,3c71.9,0,129.4,2.1,178.3,7.1l7.1,1C1447.6,16.1,1445.1,92,1445.3,97z',
+		width: 1440px
+	),
+   9: (
+		path1: 'M1331.7,66.2c-12.8,7.9-26.9,12.3-43.3,11.5c-11-0.5-22-1.2-33-1.8C1234.2,74.6,3.2,3.3-5.2,2.9v82.6h1450.5V-0.7 C1444.4-0.3,1366.9,44.6,1331.7,66.2z',
+		path2: '',
+		width: 1440px
+	),
+   10: (
+		path1: 'M759.3,39C635.9,57.8,595.7,75.7,484.7,73.2C308.2,71.9,246.3,9.1-5.7,1.6v95.3h1451.3V2c-141.8,11.8-284,60.1-445.1,61.2 C901.7,63.3,847,52,759.3,39z',
+		path2: 'M759.3,39C637.8,20.8,448,1.5-5,2V1.6C246.2,9,308.2,71.9,484.7,73.2C595.7,75.7,635.9,57.8,759.3,39z',
+		width: 1440px
+	),
+   11: (
+		path1: 'M21.8,70.1L-0.1,51.7c-3.1,0.2-5.7-0.9-5.7,0.5c0,10.1,0.7,28.7,0.7,38.8c228.6,0,467.2,0,695.8,0 c-1.5-11.8,1.2-26.5-0.3-38.2c-0.2-1.3-2.3-1.1-4.7-1.1c-5.5,0-11-0.9-16.5-1.4L641.9,67L635,47.4L617.9,46L607,64.5l-10.6-9.4 l-21-13.1l-13.8,9.8l-9.5-3.6L533,49.4l-19.7,15.1l-11-12.1L474,63.7l1.8-47l-12,15.5L387.9,26l-27.7,51l-12.6-43.4l-21.4,14.5 l-20.5-1.4l-2-27.3l-34.4-2.8l-12,15.5l-10.4-11.9l-21.2-7l-11.4-1L202,30.5l-0.6,13.7l-16.9-1.8l-19.7,18.9l-17.1-21.9l-9.4,19.7 L122.6,37l-5.9,21.7L100,67.1l-18.6-11l-26.6-2.4l-15.5,8.6L22.6,51.1L21.8,70.1z',
+		path2: 'M8.7,44.4L0,31.9c-2.6,0-6.3-0.4-6.4,0.6C-7.6,49.6-4.7,70-5.9,87.1c231.7,0,468.4,0,700.2,0 c0-17.4-0.6-35.3-0.6-52.7c0-0.6-5.2-1.9-7.9-2.5c-8.4-2.8-16.8-5.5-25.2-8.3l-10.2,15.9l-7.5-20.7l-35.4,1.8L589.2,30l-24,8.2 L533.9,35l-46.4-3.6L476.4,3l-28.7,19.7l-9.4,0.6l-16.9,2.2L404,23.3l-18.9,0.8l-14.7,4.8l-20.3,8.3L330,32.4l-22.2-2l-22-5.8 l0.8,11.1l-20.9,0.8l-17.9-11l-0.6-7.2L226.4,7.4l-8.9-3.6l-17.3-1l-14.6,8L175,19.9l-14.4,2.8L149.9,8.6l-27.3,25.9l-14.8,2.2 l-25.2-1.8L8.7,44.4z',
+		path2_stroke: false,
+		width: 685px
+	),
+   12: (
+		path1: 'M633.1,79.1h-7.7c-12.3,0-23.8-5.6-35-10.1c-141.9-70.4-127.3,6.5-245.2,9.1c-56.7,1.3-94.7-55.5-146.9-71.7 C121.1-19.7,67.9,76.5-5.2,79.1v6.1h638.3V79.1z',
+		path2: '',
+		width: 627px
+	),
+   13: (
+		path1: 'M77.4,13.9c2.4-1.7,6-3.6,9.3-5.3c8.7-4.5,20-6.1,33.1-5.2C151.3,5.6,1413.9,75.6,1447.2,78c0.5,0,0.2,10.7,0.6,10.8 c0,2.1-1373.7,4.8-1454.7,3.3c-2.5,0-1.4-7.4-1.4-7.4S75.9,15,77.4,13.9z',
+		path2: 'M187.4,92.6c0,0,91.2-64.4,114.1-79.7c2.8-1.9,6-3.6,9.3-5.3c8.7-4.5,20-6.1,33.1-5.2 C375.4,4.6,1448.2,78,1448.2,78s0.2,10.7,0.6,10.8c-404.8,0-1230.5,3.7-1230.5,3.7L187.4,92.6z',
+		path2_stroke: false,
+		width: 1440px
+	),
+   14: (
+		path1: 'M493.7,2c-5.1,0-32.1-1.4-36.1,0c-0.2,0.1-0.3,0.1-0.5,0.2C444.3,6.5,436,17,436,28.7v0.1c0,2.6,0.5,5.1,1.5,7.6 c1.4,3.5,3.2,9.1,1.7,12.4c-1.5,3.3-3.7,5.8-7.6,5.8s-6.1-2.6-7.6-5.8c-1.5-3.3,0.2-8.7,1.6-12.2c1-2.5,1.6-5.1,1.6-7.9 c0-6.6-7.8-11.1-14.9-8.6c-17.1,5.9-74.7,9.6-92.6,6.9c-0.8-0.1-1.6-0.3-2.4-0.4c-12.9-2.3-25,6-25,17.2c0,3.3,0.6,6.5,1.9,9.6 c1.8,4.3,3.8,11,2,15c-1.8,3.9-4.6,7.1-9.2,7.1s-7.5-3.2-9.2-7.1c-1.8-4,0.3-10.7,2-15c1.3-3.1,1.9-6.3,1.9-9.6V37 c0-16.5-15.7-29.9-34.9-29.6c-5.4,0.1-8.6,3.6-8.6,7.3v6c0,2.1,0.4,4.2,1.2,6.2c1.1,2.7,2.5,7,1.3,9.6c-1.1,2.5-2.9,4.5-5.9,4.5 s-4.8-2.1-5.9-4.5c-1.2-2.6,0.2-6.8,1.3-9.6c1.5-3.8,1.2-6,1.2-14c0-1.3-1.6-2.1-3-1.5c-10.9,9.3-10.8,15.3-10.8,17.1v2.8 c0,2.8,0.5,5.6,1.6,8.2c1.5,3.7,3.3,9.4,1.7,12.8c-1.5,3.4-3.9,6.1-7.9,6.1s-6.4-2.7-7.9-6.1c-1.6-3.5,0.2-9.2,1.7-12.8 c1.1-2.7,1.6-5.5,1.6-8.3c-0.3-2,1.7-9.4-5.8-14.4c-6.8-4.5-54.1-9.2-62.5-8.5c-12.9,1-18.1,13.3-33.7,12.1c-19.5-1.5-33,11.1-33,25 c0,3.4,0.7,6.8,2,10.2c1.9,4.5,4.1,10.6,2.1,14.9c-1.9,4.2-4.9,7.5-9.8,7.5s-7.9-3.3-9.8-7.5s0.3-10.4,2.1-14.9 c1.3-3.3,2-6.7,2-10.2v-18C62,11.6,12,2-5.5,2v81.1h499.2V2z',
+		path2: '',
+		width: 489px
+	),
+   15: (
+		path1: 'M720.3,2c-18.3-0.2-39.6,4.5-62.9,25.6c-55.8-34.5-78.7,25.1-78.7,25.1S542,42.5,524.3,62.9 c-17.6-16.4-63.5-48-119.2,2.5c-39-24.1-61.9-5-72.2,10.3l-1.2,0.1c-9.6-9.4-28.2-15.4-62.1-4.8c0,0-55.4-70.3-126.9-5.6 c-28.1-17.5-47.9-10.5-60.6,0.3v0.1c-0.9-3.2-2.4-6.9-4.5-11c-2.8-5.4-9-16.1-13.4-21.2C62.6,31.7,38,2.4-0.3,2.1 c-2.4,0-12-0.6-12,1.1c0,25.8,7,53.8,7,79.6c244.2,0,493.4,0,737.6,0c0-26-0.6-53.5-0.6-79.6C731.7,1.7,726.7,2,720.3,2z',
+		path2: 'M720.4,57c-8,0.3-16.6,3-26.4,9c-47-42.6-85.8-16-100.6-2.1c-14.9-17.3-46-8.5-46-8.5S528,5,481,34.1 c-60.4-54.7-105.2,2.5-107.1,4.7c-3.8,4.3-9,13.3-11.3,17.9c-1.8,3.5-3,6.5-3.8,9.2v-0.1c-10.7-9.1-27.4-15-51.2-0.3 c-60.4-54.5-107.1,4.9-107.1,4.9c-28.7-9-51.1-3.8-59.3,4.1l-6.3-9.7c-8.7-13-28-31.5-61-11.1C39.3,22.3,15.6,35-0.3,49.4 c-2.7,0-7.5,0-7.7,1.6c-1.4,9.7,4.1,22.4,2.7,32c243.9,0,487.8,0,731.7,0c-1.7-7.2,3.4-17.6,1.7-24.7C727.8,56.8,725.4,57,720.4,57z',
+		path2_stroke: false,
+		width: 719px
+	),
+   16: (
+		path1: 'M790.9,84.4V65.8c-3.6,0.1-14.3-9.8-18.1-11.1c-14.4-4-24.5,4-38,3.7c-13.3,0-27.5-7.7-41-22.8 c-13.3-15.2-27.4-35.3-41-33.4c-13.3,2-27.3,25.6-41,31.3c-13.3,5.4-27.2-9.3-41-13.3c-13.3-4-27.2,4-41,0 c-13.3-4-27.1-18.8-41-9.5c-13.3,9.5-26.9,41.6-41,56.8c-13.3,15-26.8,11.3-40.1-5.2c-13.3-16.9-26.8-45.5-39.9-43.5 c-14.4,1.8-27.8,35.9-41,47.3c-14.4,11.3-27.7,0-41-9.5c-14.4-9.6-27.6-17.3-41-15.3c-14.4,1.8-27.5,13.1-41,9.3 c-13.3-3.6-27.5-22.9-41-28.5c-13.3-5.8-27.4,2-41,5.6c-13.3,4-27.3,4-41,7.7c-13.3,3.5-27.2,11.3-41,18.8 c-12.7,7-29.8,16.4-44,7.3v22.9H790.9z',
+		path2: '',
+		width: 786px
+	),
+   17: (
+		path1: 'M54,2.4H-8.4v83.9h787.9c0,0,20,0.1,20,0.1v-84h-20c0,0,0,73.8,0,73.7c-25.7,0-51.5,0-77.2,0V7.7h-72v26.8h-72v17.9h-72v-50 h-72v50h-72V16.7H270V2.4h-72v32.1h-72V16.7H54V2.4z',
+		path2: '',
+		width: 792px
+	),
+   18: (
+		path1: 'M-10.1,2.5h613.5l116.5,75.4L836.6,2.5h609.5l-0.9,100.4c0,0-971.9,0-1455.4,0L-10.1,2.5z',
+		path2: '',
+		width: 1440px
+	),
+   19: (
+		path1: 'M1447,0 c-180.3,64.1-705.8-7.6-727,74.2C698.8-7.6,200.7,64.1-7,0l2,88h1449L1447,0z',
+		path2: '',
+		width: 1440px
+	),
+   20: (
+		path1: 'M236.5,2.7c-3.4-0.5-5.9,1.4-6.8,4.2c-0.4,1.3-0.6,2.8-0.6,4.4c-0.1,22.6,0,28-0.2,50.3c0,2.3-1.4,5.2-3.3,7 c-2.4,2.1-6,2.3-9.3,0.5c-3.2-1.9-4.2-4.2-4.2-7.3c0-10.1,0-10.5,0-20.6c0-4.2-3.1-6.7-7.4-6.5c-3.7,0-6.1,2.3-6.1,6.2 c-0.1,9.1-0.4,8.1,0.1,17.2c0.2,3.4-1.6,6.5-4.4,7.5c-2.6,0.9-6.1,0.7-8.2-0.3c-3.2-1.6-4.6-5-4.6-8.9c0.2-21.2,0.1-2.8,0.1-24 c0-1,0-2.4-0.3-3.6c-0.8-3.2-3.8-4.9-7.8-4.4c-3.8,0.5-5.6,2.6-5.4,5.9c0,0.7,0,1.6,0,2.3c0,15.8,0,13.8,0,29.6 c0,5.4-3.3,8.7-8.6,8.5c-5.2-0.5-8.9-2.9-8.4-8.3c0.4-3.9, 0.6-47.8-0.1-51.7c-0.3-1.3-0.9-2.7-2.1-4c-3.8-3.8-7.8-1.7-9.4-0.5 c-1.6,1.2-2.6,3.8-2.6,5.9c-0.2,23.6-0.1,35.4-0.1,59c0,3.2-3.1,6.3-6.5,6.8c-3.8,0.5-7.2-1.3-8.7-4.1c-1.9-4.8-1.1-21.1-1.3-25.8 c0-3.6-2.5-7.8-6.4-8c-3.9-0.5-6.8,2.3-6.9,6.5c-0.1,2.3-0.3,4.7-0.9,7c-0.8,3.3-5.2,5.9-8.7,5.4c-4.5-0.5-7.2-3.4-7.2-7.3 c0-22,0-5.6,0-27.7c0-0.8,0.1-1.9,0-2.6c-0.4-3.1-5.8-7.2-8.3-6.2c-3.4,1.6-6,3.9-6,7.5c0.2,10.9,0.4,34.8,0.7,45.7 c0,2.3-3.2,6.5-5.9,7c-7.2,1.6-11.8-1.7-11.8-8.5c0-24.4,0-8.9,0-33.3c0-1,0.1-2.1-0.1-3.1c-0.7-3.1-2.8-4.9-6.5-4.9 c-3.5,0-5.9,1.6-6.1,4.9c-0.3,5.1,0.1,10.3-0.4,15.5c-0.3,2.4-1.5,5-3.3,6.8c-2.7,2.5-6.7,2.3-10.1,0.7c-3.5-1.3-4.1-4.4-4.1-7.5 c0-25.4,0-11.8,0-37.2c0-4.9-3.1-7.5-7.9-7c-2.9,0.5-5.6,4.2-5.6,7.8c0,23.4,0,27.7-0.1,51c0,1.8-0.7,4.4-2.1,5.4 c-2.5,1.8-5.6,3-9.5,1.8c-0.6-0.2-1.9-0.6-3-1.7c-0.5-0.5-0.8-0.9-0.9-1c-0.7-1-1-2-1.1-2.6c-0.5,0.6-4.7-1.1-5.3-0.1 c0,0,0.2,4.3,0,6.7c-0.2,2.5-0.4,7.8-0.8,16c81.6,0,177.1,0,258.7,0c0-3.1-0.2-10.8-0.2-10.8s1.7-6-1-6.2c-5.2-0.5-6.7-4.2-6.8-5.6 c0-0.1,0-0.3,0-0.4c0-17.8,0-33.3,0-51.2v-2C242.4,5,240.1,2.9,236.5,2.7z',
+		path2: '',
+		width: 244px
+	),
+   21: (
+		path1: 'M1079.7,60.4c-8.7,0.1-15.8,5.9-24.2,7.8c-12.9,2.4-26,2.3-39,2.6c-11.7,0.2-16.6-14.5-29-12.8 c-16.7-1.2-31.5,8-47.4,13.2c-1.5,0.4-3,1.3-4.5-0.4c-3.5-4,6.7-11.5-3.8-12.9c-15,0-32.4,21.9-44.7,0.3 c3.6-2.1,7.3-1.7,8.8-7.2c-4-2.4-7.2,0.6-10.8,3.2c-7.4,0.6-14.5-2.3-22.2-0.4c7.1-15-13.2-0.3-10-10.7c2.1-2.9,6.6-7.8,0.1-7.8 c-2.6,0.1-11,0.9-6.7-5.7c1.2-1.2,6-2.5,2.8-5.5c-7.6-6.8,5.5-6.7,5.7-13.1c-7.4-1.7-9.5,9.9-17.6,10.5c-2,0.3-3.1,1.9-3.4,4 c-0.1,1.4-0.5,2.8-0.5,4.2c-0.1,4.2-4.5,3.8-4.8-0.6c0.1-3.3,0.7-6-1.5-8.3c-7.7,1.5-2.6,14.2-9,19.1c-2.5,1.4-6.8,2.4-5.3-4 c-0.1-5.5-6.2-0.3-7.4,1.9c-4.9,10.5-6.8,21.1-17.4,21.1c-1.7,4.4-3.1,8.9-4.6,13.5c-6.1,11.6-13.2-5.9-5.2-13.5 c5.4-8.7,26-21,24.2-33.5c-0.6-12.5,12.9-12.7,16.4-21.9c-14.4-6.7-23.6,13-32.2,25.7c-7.2,6.5-10.1-2.1-7.2-12.6 c-1.2-6.9-7-0.8-8.2,3.2c-3.8,7.6-6.1,15.8-11.7,22.3c-6.2,7.4-19.8,8.8-24.4-2.2c-4.6-8.6-3-30.4-13.6-24.6 c-24.2,20.5-8.5-3.8-28.8-0.4c-4,0.4-4.4,0.4-5.5-3.4c-1.9-6.5-7.6,0.8-10.6-3.6c-3.8-3.4-15-9.5-15.5,0.6 c5.7,9.1,17.2,0.3,19.7,19.4c3.6,15.3,37.5,26.3,31,47.8c-4.8,8-10.5-13.4-13.8-17.5c-15.8,2.5-14.7-21.1-27.9-21.7 c1.5,13.5-6.9,7.3-9.8,1c-1.8-4.7-2.5-13.7-7.3-11.6c-3.1,1.9,0.4,6.9-0.2,10.5c-0.7,2.3-3,1.7-4.2,0.1c0.7-0.9,1.2-1.4,1.6-1.9 c-3.5-2.5-3.8-7.6-8-7.4c-7-0.1-10.4-8.6-17.2-8.8c-2.5,8,12,4.2,8,12.6c-5.8,6.1,4.9,3.6,4.4,9.3c-1.3,4.2-6.4,2.1-9,3.7 c-4.6,1.7,1.2,5,2.4,6.8c4.1,4.8-3.5,5.7-5.7,4.4c-5.7-2.6-11.7-2.9-17.8-2.5c-8-0.8-10.5,6.9-17,11.1 c-11.7,9.4-24.5-5-36.5-6.7c-18.8,0.1,15.2,24.7-27.5,6.7c-14.4-5.5-35-13.2-47.9,2.2c-13.2,8.6-29.3,2.2-43.4,2.6 c-14.5,0.1-36.9-21.7-48.8-3.4c-1.2,4.2-3.3,4.9-8.3,4.4C325.2,65.9-0.1,56.2-0.1,56.2c0,0.2-5.5-0.9-5.5-0.7 c0,0.9,0.1,10,0,14.4c0,3.1,0,7.7,0.5,13.7l1452.3,3V58.1c-0.3,0-6.6,0.2-6.9,0.2c-281.8,30.3-326.8,9.3-336.7,10.6 C1103.1,69,1101.3,69.3,1079.7,60.4z',
+		path2: '',
+		width: 1440px
+	),
+   22: (
+		path1: 'M720,77.7L401.9,23.1L256.8,45.8L-6.3,10.9v74.2h1451.9v-84l-271.4,23L1009.2,5L720,77.7z',
+		path2: 'M720,77.7L454.4,12.8L243.1,37.2L-6.3,11.1v74h1451.9V1.2l-253.9,18.5l-298.3-8.9L720,77.7z',
+		path2_stroke: false,
+		width: 1440px
+	)
+) !default;
+
+
+// Background size
+// .bsi-xxx (responsive)
+
+$bg-size-padding-y: map-get($spacers, 6) !default;
+$bg-size-padding-x: map-get($spacers, 5) !default;
+
+$background-sizes: (
+	"cov":   cover,
+	"cont":  contain,
+	"act":   initial,
+	"str":   100% 100%,
+	"2":     50% 100%,
+	"4":     25% 100%,
+	"5":     20% 100%,
+	"10":    10% 100%,
+	"20":    5% 100%,
+	"100":   1% 100%
+) !default;
+
+
+// Background positions
+// .bpo-xxx (responsive)
+
+$background-positions: (
+	"c":   center,
+	"t":   top,
+	"b":   bottom,
+	"l":   left,
+	"r":   right,
+	"tl":  top left,
+	"bl":  bottom left,
+	"tr":  top right,
+	"br":  bottom right
+) !default;
+
+
+// Background repeats
+// .bre-xxx (responsive)
+
+$background-repeats: (
+	"xy":  repeat,
+	"x":   repeat-x,
+	"y":   repeat-y,
+	"s":   space,
+	"r":   round,
+	"n":   no-repeat
+) !default;
+
+
+// Blends
+// .blend-xxx
+
+$blends: (
+	"1":   multiply,
+	"2":   screen,
+	"3":   overlay,
+	"4":   darken,
+	"5":   lighten,
+	"6":   color-dodge,
+	"7":   color-burn,
+	"8":   hard-light,
+	"9":   soft-light,
+	"10":  difference,
+	"11":  exclusion,
+	"12":  hue,
+	"13":  saturation,
+	"14":  color,
+	"15":  luminosity,
+) !default;
+
+
+// Hues
+// .fil-hu-xxx
+
+$hues: (
+	"0":    0deg,
+	"20":   20deg,
+	"40":   40deg,
+	"60":   60deg,
+	"80":   80deg,
+	"100":  100deg,
+	"120":  120deg,
+	"140":  140deg,
+	"160":  160deg,
+	"180":  180deg,
+	"200":  200deg,
+	"220":  220deg,
+	"240":  240deg,
+	"260":  260deg,
+	"280":  280deg,
+	"300":  300deg,
+	"320":  320deg,
+	"340":  340deg,
+	"350":  350deg
+) !default;
+
+
+// Saturation
+// .fil-sa-xxx
+
+$saturations: (
+	"0":    0%,
+	"20":   20%,
+	"40":   40%,
+	"60":   60%,
+	"80":   80%,
+	"100":  100%,
+	"120":  120%,
+	"140":  140%,
+	"160":  160%,
+	"180":  180%,
+	"200":  200%
+) !default;
+
+
+// Brightness
+// .fil-br-xxx
+
+$brightnesses: (
+	"0":    0%,
+	"20":   20%,
+	"40":   40%,
+	"60":   60%,
+	"80":   80%,
+	"100":  100%,
+	"120":  120%,
+	"140":  140%,
+	"160":  160%,
+	"180":  180%,
+	"200":  200%
+) !default;
+
+
+// Contrast
+// .fil-co-xxx
+
+$contrasts: (
+	"0":    0%,
+	"20":   20%,
+	"40":   40%,
+	"60":   60%,
+	"80":   80%,
+	"100":  100%,
+	"120":  120%,
+	"140":  140%,
+	"160":  160%,
+	"180":  180%,
+	"200":  200%
+) !default;
+
+
+// Invert
+// .fil-in-xxx
+
+$inverts:  (
+	"0":    0%,
+	"20":   20%,
+	"40":   40%,
+	"60":   60%,
+	"80":   80%,
+	"100":  100%
+) !default;
+
+
+// Sepia
+// .fil-se-xxx
+
+$sepias:  (
+	"0":    0%,
+	"20":   20%,
+	"40":   40%,
+	"60":   60%,
+	"80":   80%,
+	"100":  100%
+) !default;
+
+
+// Opacity
+// .fil-op-xxx (responsive)
+
+$opacities: (
+	"0":    0%,
+	"5":    5%,
+	"10":   10%,
+	"20":   20%,
+	"40":   40%,
+	"60":   60%,
+	"80":   80%,
+	"100":  100%
+) !default;
+
+
+// Blur
+// .fil-bl-xxx
+
+$blur-transform: scale(1.01) !default;
+
+$blurs: (
+	"0":   0,
+	"1":   1px,
+	"3":   3px,
+	"6":   6px,
+	"10":  10px,
+	"20":  20px,
+	"30":  30px,
+	"40":  40px,
+	"50":  50px
+) !default;
+
+
+// Visibility
+// .vis-xxx (responsive)
+
+$visibilities: (
+	"h":  hidden,
+	"v":  visible
+) !default;
+
+
+// Line height
+// .lh-xxx
+
+$line-height-base: 1.4 !default;
+$line-height-sizes: (
+	"0":   0,
+	"xs":  1.2,  // .lh-xs
+	"sm":  1.3,  // .lh-sm
+	"md":  1.45, // .lh-md
+	"lg":  1.6,  // .lh-lg
+	"xl":  1.75  // .lh-xl
+) !default;
+
+$line-height:          $line-height-base !default;
+$line-height-heading:  map-get($line-height-sizes, "xs") !default;
+
+
+// Border
+// .bo-xxx-s-xxx (responsive)
+
+$border-size-base:  1px !default; // set by Designer
+$border-style:      solid !default; // set by Designer
+$border-darkening:  0% !default; // set by Designer
+
+$border-positions: (
+	"t":  "top",
+	"r":  "right",
+	"b":  "bottom",
+	"l":  "left"
+) !default;
+
+$border-sizes: (
+	"0":  0,
+	"1":  1px,
+	"2":  2px,
+	"d":  $border-size-base
+) !default;
+
+// .bos-
+$border-styles: (
+	"so":  "solid",
+	"da":  "dashed",
+	"do":  "dotted"
+) !default;
+
+// Border colors (with background effects)
+// .bg-xxx
+
+$colors-border-opacity:           .075 !default;
+$colors-border-primary-darken:    border-inverse(lightness($color-bg-primary)) !default;
+$colors-border-secondary-darken:  border-inverse(lightness($color-bg-secondary)) !default;
+
+$colors-border: (
+	"de":   $color-white,
+	"des":  $color-white,
+	"pr":   rgba($color-white, $colors-border-opacity + $colors-border-primary-darken + decimal($border-darkening)),
+	"se":   rgba($color-white, $colors-border-opacity + $colors-border-secondary-darken + decimal($border-darkening)),
+	"wh":   rgba($color-text-primary, $colors-border-opacity + decimal($border-darkening))
+) !default;
+
+$color-border-white-s: rgba($color-text-secondary, $colors-border-opacity + decimal($border-darkening)) !default;
+
+
+// Border radius
+// .ra-xxx (responsive)
+
+$radius-positions: (
+	"tl":  "top-left",
+	"tr":  "top-right",
+	"br":  "bottom-right",
+	"bl":  "bottom-left"
+) !default;
+
+// .ras-xxx (responsive)
+$radius-sizes: (
+	"0":  0,
+	"1":  .25rem,
+	"2":  .45rem,
+	"3":  1.7rem,
+	"4":  10em
+) !default;
+
+$radius-rounded-fixed:   1.3em !default;
+$border-radius-default:  border-radius-default();
+
+
+// Outer
+// .ou
+
+$outer-size: map-get($border-sizes, "2") !default;
+
+
+// Shadow
+// .sh-xxx
+
+$shadows-left: (
+	"sm":  0,
+	"md":  0,
+	"lg":  0,
+	"xl":  0
+) !default;
+
+$shadows-top: (
+	"sm":  .1rem,
+	"md":  .25rem,
+	"lg":  .625rem,
+	"xl":  .625rem
+) !default;
+
+$shadows-blur: (
+	"sm":  .27rem,
+	"md":  .6rem,
+	"lg":  1.26rem,
+	"xl":  1.26rem
+) !default;
+
+$shadows-color: (
+	"sm":  .05,
+	"md":  .05,
+	"lg":  .05,
+	"xl":  .25
+) !default;
+
+$shadows-top-multiple:   2 !default;
+$shadows-blur-multiple:  3 !default;
+
+$shadows: (
+	"0":   none,
+	"sm":  map-get($shadows-left, "sm") map-get($shadows-top, "sm") shadow-blur(map-get($shadows-blur, "sm")) rgba($color-black, map-get($shadows-color, "sm")),
+	"md":  shadow-multiple(map-get($shadows-left, "md") map-get($shadows-top, "md") shadow-blur(map-get($shadows-blur, "md")) rgba($color-black, map-get($shadows-color, "md")), map-get($shadows-left, "md") (map-get($shadows-top, "md") * $shadows-top-multiple) shadow-blur(map-get($shadows-blur, "md") * $shadows-blur-multiple) rgba($color-black, map-get($shadows-color, "md")), shadow-blur(map-get($shadows-blur, "md"))),
+	"lg":  shadow-multiple(map-get($shadows-left, "lg") map-get($shadows-top, "lg") shadow-blur(map-get($shadows-blur, "lg")) rgba($color-black, map-get($shadows-color, "lg")), map-get($shadows-left, "lg") (map-get($shadows-top, "lg") * $shadows-top-multiple) shadow-blur(map-get($shadows-blur, "lg") * $shadows-blur-multiple) rgba($color-black, map-get($shadows-color, "lg")), shadow-blur(map-get($shadows-blur, "lg"))),
+	"xl":  shadow-multiple(map-get($shadows-left, "xl") map-get($shadows-top, "xl") shadow-blur(map-get($shadows-blur, "xl")) rgba($color-black, map-get($shadows-color, "xl")), map-get($shadows-left, "xl") (map-get($shadows-top, "xl") * $shadows-top-multiple) shadow-blur(map-get($shadows-blur, "xl") * $shadows-blur-multiple) rgba($color-black, map-get($shadows-color, "xl")), shadow-blur(map-get($shadows-blur, "xl")))
+) !default;
+
+
+// Text shadow
+// .sht-xxx
+
+$shadow-texts-left: (
+	"sm":  .05rem,
+	"md":  .1rem,
+	"lg":  .25rem
+) !default;
+
+$shadow-texts-top: (
+	"sm":  .1rem,
+	"md":  .25rem,
+	"lg":  .625rem
+) !default;
+
+$shadow-texts-blur: (
+	"sm":  .05rem,
+	"md":  .15rem,
+	"lg":  .625rem
+) !default;
+
+$shadow-texts-color: (
+	"sm":  .15,
+	"md":  .2,
+	"lg":  .25
+) !default;
+
+$shadow-texts: (
+	"0":   none,
+	"sm":  map-get($shadow-texts-left, "sm") map-get($shadow-texts-top, "sm") shadow-blur(map-get($shadow-texts-blur, "sm")) rgba($color-black, map-get($shadow-texts-color, "sm")),
+	"md":  map-get($shadow-texts-left, "md") map-get($shadow-texts-top, "md") shadow-blur(map-get($shadow-texts-blur, "md")) rgba($color-black, map-get($shadow-texts-color, "md")),
+	"lg":  map-get($shadow-texts-left, "lg") map-get($shadow-texts-top, "lg") shadow-blur(map-get($shadow-texts-blur, "lg")) rgba($color-black, map-get($shadow-texts-color, "lg"))
+) !default;
+
+
+// Transform
+// .tra-
+
+// Rotate
+// .tra-rox-xxx, .tra-roy-xxx, .tra-roz-xxx (responsive)
+$rotates: (
+	1:   0deg,
+	2:   22.5deg,
+	3:   45deg,
+	4:   67.5deg,
+	5:   90deg,
+	6:   102.5deg,
+	7:   135deg,
+	8:   157.5deg,
+	9:   180deg,
+	10:  202.5deg,
+	11:  225deg,
+	12:  247.5deg,
+	13:  270deg,
+	14:  292.5deg,
+	15:  315deg
+) !default;
+
+// Scale
+// .tra-scx-xxx, .tra-scy-xxx (responsive)
+$scales: (
+	0:    0,
+	10:   .1,
+	20:   .2,
+	40:   .4,
+	60:   .6,
+	80:   .8,
+	90:   .9,
+	95:   .95,
+	100:  1,
+	105:  1.05,
+	110:  1.1,
+	120:  1.2,
+	140:  1.4,
+	180:  1.8,
+	260:  2.6,
+	520:  5.2
+) !default;
+
+// Translate
+// .tra-trx-xxx, .tra-try-xxx (responsive)
+$translates: (
+	1:   -300px,
+	2:   -200px,
+	3:   -150px,
+	4:   -100px,
+	5:   -80px,
+	6:   -40px,
+	7:   -20px,
+	8:   -10px,
+	9:   -5px,
+	10:  -3px,
+	11:  0,
+	12:  3px,
+	13:  5px,
+	14:  10px,
+	15:  20px,
+	16:  40px,
+	17:  80px,
+	18:  100px,
+	19:  150px,
+	20:  200px,
+	21:  300px
+) !default;
+
+// Skew
+// .tra-skx-xxx, .tra-sky-xxx (responsive)
+$skews: (
+	1:   -90deg,
+	2:   -70deg,
+	3:   -50deg,
+	4:   -30deg,
+	5:   -20deg,
+	6:   -10deg,
+	7:   -5deg,
+	8:   0deg,
+	9:   5deg,
+	10:  10deg,
+	11:  20deg,
+	12:  30deg,
+	13:  50deg,
+	14:  70deg,
+	15:  90deg
+) !default;
+
+
+// Origin
+// .ori-x-xxx (responsive)
+$origins-x: (
+	"l":  left,
+	"c":  center,
+	"r":  right
+) !default;
+
+// .ori-y-xxx (responsive)
+$origins-y: (
+	"t":  top,
+	"c":  center,
+	"b":  bottom
+) !default;
+
+
+// Float
+// .float-xxx (responsive)
+
+$float-sizes: (
+	'n':  none,
+	'l':  left,
+	'r':  right
+) !default;
+
+
+// Position
+// .pos-xxx (responsive)
+
+$positions: (
+	's':  static,
+	'r':  relative,
+	'a':  absolute,
+	'f':  fixed
+) !default;
+
+
+// Overflow
+// .ovx-xxx, .ovy-xxx (responsive)
+
+$overflows: (
+	'v':  visible,
+	's':  scroll,
+	'a':  auto,
+	'h':  hidden
+) !default;
+
+
+// .caret
+$caret-icon:         "\f107" !default;
+$caret-font-size:    inherit !default;
+$caret-margin-left:  .45em !default;
+$caret-opacity:      null !default;
+
+// hr - horizontal rule
+$hr-border-width:     map-get($border-sizes, "1") !default;
+$hr-border-width-lg:  map-get($border-sizes, "d") !default;
+$hr-border-style:     $border-style !default;
+$hr-margin-y:         map-get($spacers, 3) !default;
+
+// Effects duration
+$duration:          .25s !default;
+$duration-longer:   .5s !default;
+$duration-longest:  .75s !default;
+
+// .transition
+$transition-base:  all $duration ease-out !default;
+$transition-fade:  opacity $duration linear !default;
+
+// .collapse
+$collapse-btn-margin-bottom:  map-get($spacers, 5) !default;
+$collapse-transition:         height $duration ease-out !default;
+$collapse-icon-rotate:        $duration-longer !default;
+
+// .ov-page
+$overlay-color:    $color-white !default;
+$overlay-bg:       rgba($color-black, .5) !default;
+$overlay-bg-full:  0 200vw 0 calc(200vw - 1px) $overlay-bg !default;
+$overlay-align:    center !default;
+
+// .active
+$active-color:                   $color-white !default;
+$active-bg:                      $color-fg-secondary !default;
+$active-color-alternative:       $active-bg !default;
+$active-bg-alternative:          $active-color !default;
+$active-bg-diff:                 lighten($active-bg, $color-diff-lighten) !default;
+$active-color-alternative-diff:  lighten($active-color-alternative, $color-diff-lighten) !default;
+
+// .active-line
+$active-width-x:  map-get($border-sizes, "d") + 2 !default;
+$active-width-y:  map-get($border-sizes, "d") + 3 !default;
+
+
+// Fonts
+//
+
+$font-family-advanced:        'Roboto', sans-serif !default; // set by Designer
+$font-family-base:            'Roboto', sans-serif !default; // set by Designer
+
+$font-family-sans-serif:      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji" !default;
+$font-family-loading:         $font-family-sans-serif !default;
+$font-family-monospace:       SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !default;
+$font-family-icon:            'FontAwesome' !default;
+
+// Show custom font from breakpoint
+$font-family-break:           $grid-float-up !default;
+$font-family-headings-break:  sm !default;
+
+// Font size
+// .fs-xxx (responsive)
+
+$scale-factor:    1.5 !default; // set by Designer
+$font-size-base:  1rem !default; // 16px; set by Designer
+
+// em
+$font-size: 1em !default; // .fs
+$font-sizes: (
+	"0":  0,
+	"1":  .815em,
+	"2":  .875em,
+	"3":  1em,
+	"4":  1.125em,
+	"5":  1.5em,
+	"6":  2em,
+	"7":  3em,
+	"8":  4em,
+	"9":  6em,
+	"10":  8em
+) !default;
+
+// rem
+$rem: $font-size-base !default;
+$font-rem-sizes: (
+	"2":  $rem * strip-unit(map-get($font-sizes, "2")), // .rem-2
+	"3":  $rem * strip-unit(map-get($font-sizes, "3")), // .rem-3
+	"4":  $rem * strip-unit(map-get($font-sizes, "4"))  // .rem-4
+) !default;
+
+// pt
+
+$font-pt-sizes: (
+	"8pt":   85%,
+	"10pt":  95%,
+	"12pt":  105%,
+	"14pt":  115%,
+	"18pt":  135%,
+	"24pt":  165%,
+	"36pt":  225%
+) !default;
+
+// Font weight
+// .fw-xxx
+
+$font-weight:       400 !default; // .fw; set by Designer
+$font-weight-base:  font-weight-custom($font-weight) !default; // .fw
+$font-weights: (
+	"l":   300, // .fw-l
+	"r":   400, // .fw-r
+	"m":   600, // .fw-m
+	"b":   700, // .fw-b
+	"br":  800  // .fw-br
+) !default;
+
+
+// Letter spacing
+// .ls-xxx
+
+$letter-spacing:      0em !default; // set by Designer
+$text-letter-spacing: normal !default;
+
+$letter-spacing-sizes: (
+	"n7":  -1rem,
+	"n6":  -.4rem,
+	"n5":  -.2rem,
+	"n4":  -.1em,
+	"n3":  -.075em,
+	"n2":  -.05em,
+	"n1":  -.025em,
+	"0":   0,
+	"1":   .025em,
+	"2":   .05em,
+	"3":   .075em,
+	"4":   .1em,
+	"5":   .2rem,
+	"6":   .4rem,
+	"7":   1rem
+) !default;
+
+
+
+// Type
+// p, ul, ol, small, abbr, address, dt, dd, sub, sup
+
+$paragraph-margin-bottom:    map-get($spacers, 3) !default;
+
+$ul-ol-align:                left !default;
+
+$small-font-size:            smaller !default;
+$small-font-weight:          map-get($font-weights, "r") !default;
+$small-letter-spacing:       map-get($letter-spacing-sizes, "0") !default;
+
+$abbr-text-decoration:       underline dotted !default;
+$abbr-decoration-thickness:  map-get($border-sizes, "d") !default;
+$abbr-cursor:                help !default;
+
+$address-font-style:         normal !default;
+
+$dt-font-weight:             $font-weight !default;
+$dd-margin-bottom:           .5rem !default;
+
+$sub-sup-font-size:          75% !default;
+$sub-bottom:                 -.25em !default;
+$sup-top:                    -.5rem !default;
+
+// Headings
+// h1, h2, h3, h4, h5, h6, card-header ...
+
+$headings-font-family:          $font-family-advanced !default;
+$headings-font-weight:          font-weight-max(map-get($font-weights, "br")) !default;
+$headings-line-height:          $line-height-heading !default;
+$headings-color:                inherit !default;
+$headings-letter-spacing:       $letter-spacing !default;
+$headings-margin-bottom:        .65em !default;
+$headings-text-margin-top:      calc(#{$headings-margin-bottom} * 2 + .8vw) !default;
+$headings-text-margin-bottom:   calc(#{$headings-margin-bottom} + .8vw) !default;
+$headings-small-font-size:      65% !default;
+
+$headings-padding-bottom:       map-get($spacers, 4) !default;  //[class*='_h_']
+$headings-main-margin-bottom:   0 !default;  //._h_main
+$headings-block-margin-bottom:  map-get($spacers, 5) !default;  //._h_block
+$headings-box-margin-bottom:    0 !default;  //._h_box
+
+$hhg-font-size:                 2.8em * $scale-factor !default;
+$h1-font-size:                  1.5em * $scale-factor !default;
+$h2-font-size:                  1.3em * $scale-factor !default;
+$h3-font-size:                  .95em * $scale-factor !default;
+$h4-font-size:                  .8em * $scale-factor !default;
+$h5-font-size:                  0.7585em * $scale-factor !default;
+$h6-font-size:                  0.69em * $scale-factor !default;
+
+$hhg-font-size-max:             3.5em * $scale-factor !default;
+$h1-font-size-max:              2.115em * $scale-factor !default;
+$h2-font-size-max:              1.471em * $scale-factor !default;
+$h3-font-size-max:              1.15em * $scale-factor !default;
+$h4-font-size-max:              0.9655em * $scale-factor !default;
+
+$hhg-margin-bottom:             .3em !default;
+$h1-margin-bottom:              .4em !default;
+
+$h1-small-display:              block !default;
+$h1-small-font-size:            $rem !default;
+$h1-small-line-height:          $line-height-base !default;
+$h1-small-margin-top:           .2em !default;
+$h1-small-padding-bottom:       .3em !default;
+
+
+// Icons
+// .ico-xxx
+
+$ico-font-size:      calc(#{$px} * 2 + .22vw) !default;
+$ico-border-radius:  map-get($radius-sizes, "2") !default;
+
+$ico-font-sizes: (
+	"sm":  map-get($font-sizes, "3"),
+	"md":  map-get($font-sizes, "4"),
+	"lg":  map-get($font-sizes, "5"),
+	"xl":  map-get($font-sizes, "6")
+) !default;
+
+$ico-sizes: (
+	"sm":  2em,
+	"md":  2.45em,
+	"lg":  2.45em,
+	"xl":  2.55em,
+) !default;
+
+
+// No item
+// .no-item
+
+$no-item-font-size:      2em !default;
+$no-item-padding-y:      map-get($spacers, 5) !default;
+$no-item-margin-bottom:  map-get($spacers, 5) !default;
+$no-item-opacity:        .4 !default;
+$no-item-align:          center !default;
+
+
+// Text decoration
+// .td-xxx
+
+$text-decorations: (
+	"lt":  line-through,
+	"u":   underline,
+	"n":   none
+) !default;
+
+
+// Text transform
+// .tt-xxx
+
+$text-transforms: (
+	"l":  lowercase,
+	"u":  uppercase,
+	"c":  capitalize
+) !default;
+
+
+// Heading line through
+// .hlt
+
+$hlt-border-width:       map-get($border-sizes, "d") !default;
+$hlt-border-style:       $border-style !default;
+$hlt-spaces-x:           map-get($spacers, 4) !default;
+$hlt-small-margin-left:  .5rem !default;
+
+
+// Printing
+//
+
+$enable-print-styles:   true !default;
+$print-bg-color:        $color-white !default;
+$print-text-color:      $color-black !default;
+$print-border:          map-get($border-sizes, "d") solid desaturate($color-fg-primary-light, 100%) !default;
+$print-page-size:       a3 !default;
+$print-body-min-width:  map-get($grid-breakpoints, "lg") !default;
+$print-img-width:       360px !default;
+
+
+
+//
+// FORMS ****************************
+//
+
+
+// Form layout
+//
+
+$form-horizontal-align:     left !default;  //.form-horizontal
+$form-group-margin-bottom:  map-get($spacers, 4) !default;  //.form-group
+$form-row-gutter-space:     map-get($spacers, 3) / 2 !default;  //.form-row
+$form-text-margin-top:      .45em !default;  //.form-text
+$form-width-short:          6em !default;  //.form-short
+$form-align-short:          center !default;  //.form-short
+
+// label
+$label-space-bottom:  $form-row-gutter-space !default;
+
+// Buttons + Forms
+// Shared variables that are reassigned to `$input-` and `$btn-` specific variables.
+
+$input-btn-padding-y:                     map-get($spacers, 2) !default;
+$input-btn-padding-x:                     map-get($spacers, 4) !default;
+$input-btn-line-height:                   map-get($line-height-sizes, "md") !default;
+
+$input-btn-focus-opacity:                 .5 !default;
+$input-btn-focus-width:                   .2rem !default;
+$input-btn-focus-color:                   rgba($active-bg, $input-btn-focus-opacity) !default;
+$input-btn-focus-box-shadow:              0 0 0 $input-btn-focus-width $input-btn-focus-color !default;
+$input-btn-focus-box-shadow-alternative:  0 0 0 $input-btn-focus-width rgba($active-bg-alternative, $input-btn-focus-opacity) !default;
+
+
+// Buttons
+// .btn
+
+$btn-padding-y:            $input-btn-padding-y !default;
+$btn-padding-x:            $input-btn-padding-x !default;
+$btn-padding-xl-y:         $input-btn-padding-y * 1.1 !default;
+$btn-padding-xl-x:         $input-btn-padding-x * 1.25 !default;
+$btn-line-height:          $input-btn-line-height !default;
+
+$btn-font-weight:          map-get($font-weights, "r") !default;
+$btn-border-width:         map-get($border-sizes, "d") !default;
+$btn-border-style:         $border-style !default;
+$btn-focus-box-shadow:     0 0 0 $input-btn-focus-width $input-btn-focus-color !default;
+$btn-disabled-opacity:     $disabled-opacity !default;
+$btn-icon-space:           $space-ico * 1.5 !default;
+
+$btn-border-radius:        map-get($radius-sizes, "2") !default;
+$btn-hover-bg-darken:      $fg-lightness-level !default;
+$btn-active-shadow:        none !default;
+
+$btn-transition:           $transition-base !default;
+
+// .btn-block-max
+$btn-block-width:          90% !default;
+$btn-block-max-width:      19em !default;
+
+//.btn-link
+$btn-link-font-weight:     map-get($font-weights, "r") !default;
+
+// Button preloader
+$btn-preloader-bg-color:   null !default;
+$btn-preloader-shadow:     none !default;
+$btn-preloader-ico:        '\f110' !default;
+$btn-preloader-animation:  fa-spin 2s infinite linear !default;
+$btn-preloader-cursor:     not-allowed !default;
+
+$btn-sizes: (
+	"sm":   map-get($font-sizes, "2"),
+	"md":   $font-size,
+	"lg":   map-get($font-sizes, "4"),
+	"xl":   map-get($font-sizes, "4")
+) !default;
+
+$colors-button: (
+	"de":   map-get($colors-bg, "de"),
+	"des":  map-get($colors-bg, "des"),
+	"pr":   map-get($colors-fg, "pr"),
+	"se":   map-get($colors-fg, "se"),
+	"su":   map-get($colors-bg, "su"),
+	"in":   map-get($colors-bg, "in"),
+	"wa":   map-get($colors-bg, "wa"),
+	"da":   map-get($colors-bg, "da"),
+	"so":   null,
+	"inv":  map-get($colors-bg, "pr"),
+	"wh":   map-get($colors-bg, "wh")
+) !default;
+
+$colors-button-text-separate: (
+	"de":   null,
+	"des":  null,
+	"pr":   $color-fg-primary,
+	"se":   $color-fg-secondary,
+	"su":   null,
+	"in":   null,
+	"wa":   null,
+	"da":   null,
+	"wh":   $color-white
+) !default;
+
+// Inputs
+// .form-control
+
+$input-bg:                    $color-white !default;
+$input-color:                 $body-color !default;
+$input-padding-y:             $input-btn-padding-y !default;
+$input-padding-x:             map-get($spacers, 3) !default;
+$input-font-size:             $font-size !default;
+$input-font-size-sm:          map-get($font-sizes, "2") !default;
+$input-height:                calc(#{$input-font-size} * #{$input-btn-line-height} + #{$input-btn-padding-y} * 2) !default;
+$input-height-sm:             calc(#{$input-font-size-sm} * #{$input-btn-line-height} + #{$input-btn-padding-y}) !default;
+$input-line-height:           $input-btn-line-height !default;
+$input-border-width:          0 !default;
+$input-border-style:          $border-style !default;
+$input-border-radius:         map-get($radius-sizes, "2") !default;
+
+$input-min-width:             235px !default;
+$input-placeholder-lighten:   .5 !default;
+$input-disabled-style:        italic !default;
+$input-disabled-cursor:       not-allowed !default;
+$input-disabled-opacity:      $disabled-opacity !default;
+$input-transition:            border-color .15s ease-in-out, box-shadow .15s ease-in-out, background-color $duration ease-in-out !default;
+
+$input-focus-width:           $input-btn-focus-width !default;
+$input-focus-box-shadow:      0 0 0 $input-focus-width $input-btn-focus-color !default;
+
+// .input-icon
+$input-icon-size:             1.25em !default;
+$input-icon-right:            $input-btn-padding-x * 0.65 !default;
+
+// .col-form-label
+$col-form-label-line-height:  $input-line-height !default;
+$col-form-label-padding-y:    $input-padding-y !default;
+$col-form-label-centering:    right !default;
+
+
+// Input group
+// .input-group
+
+$input-group-color:             $input-color !default;
+$input-group-weight:            $font-weight-base !default;
+$input-group-line-height:       $input-line-height !default;
+$input-group-size:              $input-padding-x + 1.8rem !default;
+$input-group-right-overlap:     1.2em !default;
+$input-group-padding-y:         $input-padding-y !default;
+$input-group-padding-x:         $input-padding-x !default;
+
+
+// File input
+// .custom-file-input
+
+$file-height:  $input-height !default;
+$file-cursor:  default !default;
+
+
+// Selects
+// select, .select
+
+$select-padding-right:      $input-padding-x * .8 !default;
+$select-bg-size:            0.9em 0.7em !default;
+$select-cursor:             default !default;
+$select-indicator:          str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='#{$input-color}' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e"), "#", "%23") !default;
+$select-indicator-inverse:  str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Cpath fill='#{$color-white}' d='M2 0L0 2h4zm0 5L0 3h4z'/%3E%3C/svg%3E"), "#", "%23") !default;
+
+
+// Textarea
+// textarea
+
+$textarea-height:         auto !default;
+$textarea-min-height:     null !default;
+$textarea-border-radius:  $input-border-radius !default;
+
+
+// Spinner
+// .ui-spinner
+
+$spinner-btn-width:      2.2em !default;
+$spinner-btn-width-sm:   2em !default;
+$spinner-btn-cursor:     pointer !default;
+$spinner-padding-x:      $spinner-btn-width / 3 !default;
+$spinner-padding-x-sm:   $spinner-btn-width-sm / 6 !default;
+
+
+// Checkboxes and radios
+// .custom-control
+
+$checkbox-radio-border-width:               2px !default;
+$checkbox-radio-border-style:               solid !default;
+$checkbox-radio-indicator-size:             16px !default;
+$checkbox-radio-indicator-min-height:       $checkbox-radio-indicator-size * 1.4 !default;
+$checkbox-radio-indicator-gutter:           $checkbox-radio-indicator-size * 1.5 !default;
+$checkbox-radio-indicator-unchecked-color:  .5 !default;
+
+// .custom-control-label
+$checkbox-radio-indicator-border:            rgba(map-get($colors-text, "wh"), .3) !default;
+$checkbox-radio-indicator-border:            rgba(map-get($colors-text, "wh"), .3) !default;
+$checkbox-radio-indicator-border-primary:    rgba(map-get($colors-text, "pr"), .5) !default;
+$checkbox-radio-indicator-border-secondary:  rgba(map-get($colors-text, "se"), .5) !default;
+$checkbox-radio-indicator-bg-inverse:        $color-white !default;
+$checkbox-radio-indicator-bg-size:           50% 50% !default;
+$checkbox-radio-indicator-focus-shadow:      0 0 0 1px $color-default, $input-btn-focus-box-shadow !default;
+$checkbox-radio-indicator-transition:        background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out !default;
+
+// .custom-control-input
+$checkbox-radio-indicator-checked-color:   $active-color !default;
+$checkbox-radio-indicator-checked-bg-primary: $color-fg-primary !default;
+$checkbox-radio-indicator-checked-bg-secondary: $color-fg-secondary !default;
+
+// .custom-control-inline
+$checkbox-radio-inline-space: map-get($spacers, 3) !default;
+
+// .custom-checkbox
+$checkbox-indicator-border-radius:      map-get($radius-sizes, "1") !default;
+$checkbox-indicator-checked:            str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='#{$checkbox-radio-indicator-checked-color}' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3E%3C/svg%3E"), "#", "%23") !default;
+$checkbox-indicator-checked-primary:    str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='#{$checkbox-radio-indicator-checked-bg-primary}' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3E%3C/svg%3E"), "#", "%23") !default;
+$checkbox-indicator-checked-secondary:  str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='#{$checkbox-radio-indicator-checked-bg-secondary}' d='M6.564.75l-3.59 3.612-1.538-1.55L0 4.26 2.974 7.25 8 2.193z'/%3E%3C/svg%3E"), "#", "%23") !default;
+$checkbox-indicator-indeterminate:      str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 4'%3E%3Cpath stroke='#{$checkbox-radio-indicator-checked-color}' d='M0 2h4'/%3E%3C/svg%3E"), "#", "%23") !default;
+
+// .custom-radio
+$radio-indicator-border-radius:           50% !default;
+$radio-indicator-icon-checked:            str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='3' fill='#{$checkbox-radio-indicator-checked-color}'/%3E%3C/svg%3E"), "#", "%23") !default;
+$radio-indicator-icon-checked-primary:    str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='3' fill='#{$checkbox-radio-indicator-checked-bg-primary}'/%3E%3C/svg%3E"), "#", "%23") !default;
+$radio-indicator-icon-checked-secondary:  str-replace(url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3E%3Ccircle r='3' fill='#{$checkbox-radio-indicator-checked-bg-secondary}'/%3E%3C/svg%3E"), "#", "%23") !default;
+
+
+// Form validation
+// .has-xxx .custom-control-input ~ .custom-control-label
+
+$form-feedback-required-color:  $active-color-alternative !default;
+$form-feedback-valid-color:     $color-success !default;
+$form-feedback-invalid-color:   $color-danger !default;
+$form-feedback-weight:          600 !default;
+
+$form-colors-bg: (
+	"pr":  $color-bg-primary-dark,
+	"se":  $color-bg-secondary-dark,
+	"wh":  $color-default
+) !default;
+
+
+
+//
+// MODULES ****************************
+//
+
+
+// List group
+// .list-group
+
+$list-group-color:                 inherit !default;
+$list-group-border-radius:         map-get($radius-sizes, "2") !default;
+$list-group-border-width:          map-get($border-sizes, "1") !default;
+$list-group-border-style:          $border-style !default;
+$list-group-heading-font-weight:   $font-weight-base !default;
+$list-group-heading-line-height:   map-get($line-height-sizes, "sm") !default;
+$list-group-font-size-sm:          map-get($font-sizes, "2") !default;
+$list-group-text-line-height:      $list-group-heading-line-height !default;
+$list-group-align:                 left !default;
+$list-group-horizontal-align:      $center-default !default;
+
+// .lgi
+$list-group-item-padding-y:        map-get($spacers, 2) !default;
+$list-group-item-padding-x:        map-get($spacers, 4) !default;
+$list-group-item-active:           $active-color-alternative !default; //.lgi-a.active
+
+// .lg-body
+$list-group-level-padding-left:    map-get($spacers, 3) !default;
+$list-group-level-padding-bottom:  $list-group-level-padding-left * 0.3 !default;
+$list-group-level-item-padding-y:  map-get($spacers, 1) !default;
+
+$list-group-colors-bg-hover: (
+	"de":  map-get($colors-link-bg-hover, "de"),
+	"pr":  map-get($colors-link-bg-hover, "pr"),
+	"se":  map-get($colors-link-bg-hover, "se"),
+	"wh":  map-get($colors-link-bg-hover, "wh")
+) !default;
+
+
+// Navs
+// .nav
+
+// .nav-tabs
+$nav-tabs-padding-y:            map-get($spacers, 4) !default;
+$nav-tabs-padding-x:            map-get($spacers, 4) !default;
+$nav-tabs-border-width:         map-get($border-sizes, "d") !default;
+$nav-tabs-border-radius:        map-get($radius-sizes, "2") !default;
+$nav-tabs-weight:               $font-weight-base !default;
+$nav-tabs-lg-font-size:         map-get($font-sizes, "4") !default;
+$nav-tabs-margin-bottom-xs:     map-get($spacers, 3) !default;
+$nav-tabs-margin-bottom-md:     0 !default;
+$nav-tabs-sidr-align:           left !default;
+
+// .nav-link
+$nav-link-color:                inherit !default;
+$nav-link-bg-hover:             $link-hover-bg !default;
+$nav-link-primary-bg-hover:     $link-hover-bg-dark !default;
+$nav-link-padding-y:            map-get($spacers, 2) !default;
+$nav-link-padding-x:            map-get($spacers, 2) !default;
+$nav-link-padding-x-lg:         .75vw !default;
+$nav-link-line-height:          map-get($line-height-sizes, "lg") !default;
+$nav-link-active:               $active-color-alternative !default;
+$nav-link-active-min-width-sm:  5rem !default;
+$nav-link-active-padding-x-sm:  1rem !default;
+$nav-link-disabled-cursor:      not-allowed !default;
+$nav-link-disabled-opacity:     $disabled-opacity !default;
+
+
+// Navbar
+// .navbar
+
+$navbar-padding-x:                    $list-group-item-padding-x !default;
+$navbar-padding-y:                    $list-group-item-padding-y !default;
+$navbar-padding-y-xs:                 map-get($spacers, 1) !default;
+$navbar-shadow:                       map-get($shadows, "lg") !default;
+$navbar-bg-hover:                     $link-hover-bg !default;
+
+$navbar-height-sm:                    2.867rem !default;    //.navbar-sm
+$navbar-height:                       3.6rem !default;      //.navbar-md
+$navbar-height-lg:                    5.33334rem !default;  //.navbar-lg
+
+$navbar-menu-lg-elastic-font-size:    true !default;
+
+// .navbar-toggler
+$navbar-toggler-color:                inherit !default;
+$navbar-toggler-padding-y:            map-get($spacers, 2) !default;
+$navbar-toggler-padding-x:            map-get($spacers, 3) !default;
+$navbar-toggler-padding-x-xs:         map-get($spacers, 2) !default;
+
+// .navbar-collapse ($grid-float-down)
+$navbar-sider-width:                  330px !default;
+$navbar-sider-align:                  left !default;
+$navbar-sider-transition:             $transition-base !default;
+$navbar-sider-link-open-weight:       $font-weight-base !default;
+$navbar-sider-link-active-weight:     map-get($font-weights, "b") !default;
+$navbar-sider-link-padding-x:         $navbar-padding-x !default;
+$navbar-sider-link-padding-y:         map-get($spacers, 1) * 1.2 !default;
+$navbar-sider-link-toggle-right:      2.5em !default;
+$navbar-sider-level1-link-padding-y:  map-get($spacers, 1) * 1.4 !default;
+$navbar-sider-level2-padding-left:    $list-group-level-padding-left !default;
+$navbar-sider-level2-padding-bottom:  .7rem !default;
+
+
+// Alerts
+// .alert
+
+$alert-padding-y:           map-get($spacers, 4) !default;
+$alert-padding-x:           $alert-padding-y !default;
+$alert-border-radius:       map-get($radius-sizes, "2") !default;
+$alert-border-width:        0 !default;
+$alert-border-style:        $border-style !default;
+$alert-link-font-weight:    map-get($font-weights, "b") !default;
+$alert-heading-color:       inherit !default;
+$alert-link-color:          inherit !default;
+$alert-paragraph-space:     map-get($spacers, 3) / 2 !default;
+
+$alert-bg-level:            -10 !default;
+$alert-border-level:        -9 !default;
+$alert-color-level:         6 !default;
+$alert-color-darken:        5% !default;
+$alert-text-muted-lighten:  40% !default;
+
+$alert-colors: (
+    "su":  $color-success,
+    "in":  $color-info,
+    "wa":  $color-warning,
+    "da":  $color-danger
+) !default;
+
+
+// Animations on scroll
+// .anim
+
+$animation-distance:  50px !default;
+$animation-easing:    ease-out !default;
+$animation-duration:  $duration-longest !default;
+$animation-zoom:      .8 !default;
+
+
+// Badges
+// .badge
+
+$badge-font-family:              $font-family-base !default;
+$badge-font-size:                map-get($font-sizes, "2") !default;
+$badge-font-weight:              map-get($font-weights, "r") !default;
+$badge-vertical-align:           null !default;
+$badge-line-height:              map-get($line-height-sizes, "xs") !default;
+$badge-padding-y:                map-get($spacers, 1) !default;
+$badge-padding-x:                map-get($spacers, 2) !default;
+$badge-min-width:                2em !default;
+$badge-border-radius:            map-get($radius-sizes, "2") !default;
+$badge-dot-size:                 .6rem !default;
+
+//.badge-sticker
+$badge-sticker-min-width:        1.95em !default;
+$badge-sticker-padding-x:        .5rem !default;
+$badge-sticker-top:              -19% !default; //.navbar &
+$badge-sticker-top-navbar-sm:    0 !default; //.navbar-sm &
+$badge-sticker-right:            -1em !default; //.navbar &
+$badge-sticker-right-xl:         $navbar-toggler-padding-x !default; //.navbar &
+$badge-sticker-layout5-top:      0 !default; //.t-m-s-i-tabs &
+$badge-sticker-layout5-btn-top:  -.45em !default; //.t-m-s-i-tabs ._btn_cart_tabs &
+
+//.badge-dot
+$badge-dot-top:                  .5rem !default;
+$badge-dot-right:                0 !default;
+
+
+// Breadcrumbs
+// .breadcrumb
+
+$breadcrumb-margin-bottom:  map-get($spacers, 4) !default;  //.h-block
+$breadcrumb-item-space:     map-get($spacers, 1) * 1.5 !default;
+$breadcrumb-item-divider:   "\f105" !default;
+
+
+// Cross
+// .cross
+
+$cross-color:           $color-text-primary !default;
+$cross-color-white:     $color-white !default;
+$cross-size:            .61em !default;
+$cross-size-container:  $cross-size * 3 !default;
+$cross-size-ico:        18px !default;
+$cross-border:          1px !default;
+$cross-opacity:         .65 !default;
+
+
+// Close
+// .close
+
+$close-size:  25px !default;
+
+
+// Cards
+// .card
+
+$card-padding-y:                map-get($spacers, 3) !default;
+$card-padding-x:                map-get($spacers, 4) !default;
+$card-border-width:             map-get($border-sizes, "d") !default;
+$card-border-radius:            map-get($radius-sizes, "2") !default;
+$card-column-margin-bottom:     map-get($spacers, 5) !default;
+$card-column-align:             left !default;
+
+// .card-header
+$card-header-font-size:         map-get($font-sizes, "4") !default;
+$card-header-weight:            $font-weight-base !default;
+$card-header-spacer-y:          map-get($spacers, 3) !default;
+$card-header-line-height:       map-get($line-height-sizes, "xs") !default;
+
+$card-header-font-weight-uni:   $headings-font-weight !default;
+$card-header-line-height-uni:   map-get($line-height-sizes, "xs") !default;
+$card-header-padding-top-uni:   0 !default;
+$card-header-padding-y-uni:     $card-padding-y !default;
+$card-header-padding-x-uni:     $card-padding-x !default;
+$card-header-margin-bottom-uni: 0 !default;
+$card-body-padding-bottom-uni:  0 !default;
+
+// .card-group
+$card-deck-margin:              map-get($spacers, 3) / 2 !default;
+$card-columns-gap:              map-get($spacers, 5) !default;
+
+// .card .close
+$card-close-top:                0 !default;
+$card-close-left:               calc(50% - #{$cross-size-container} / 2.15) !default; // to center
+
+// .tile
+$card-tile-cursor:             pointer !default;
+
+
+// Carousel
+// .carousel
+
+$carousel-transition:               .6s ease-in-out left !default;
+$carousel-image-radius:             map-get($radius-sizes, "2") !default;
+$carousel-ico-bottom:               map-get($spacers, 3) !default;
+
+$carousel-opacity:                  .4 !default;
+$carousel-opacity-hover:            .6 !default;
+$carousel-opacity-active:           1 !default;
+
+// .carousel-nav
+$carousel-nav-size:                 map-get($ico-sizes, "sm") !default;
+$carousel-nav-font-size:            1em !default;
+$carousel-nav-margin-x:             map-get($spacers, 4) !default;
+$carousel-nav-overlap-x:            3em !default;
+$carousel-nav-next-ico:             null !default;
+$carousel-nav-prev-ico:             null !default;
+
+// .carousel-dot, .car-i-item
+$carousel-dot-container-size:       1.875em !default;
+$carousel-dot-size:                 .75em !default;
+$carousel-dot-bg:                   $color-white !default;
+$carousel-dot-inverse-bg:           $color-black !default;
+$carousel-dot-border-radius:        50% !default;
+$carousel-dot-cursor:               pointer !default;
+
+
+// Cover
+// .cover
+
+$cover-content-padding-y:             map-get($spacers, 6) !default;
+$cover-content-indicators-padding-y:  $cover-content-padding-y + map-get($spacers, 3) !default;
+$cover-border-radius:                 $carousel-image-radius !default;
+$cover-elastic:                       10vh !default;
+
+// .carousel-video-mute
+$cover-video-mute-top:                null !default;
+$cover-video-mute-icon:               '\f028' !default;
+
+
+// Dropdowns
+// .dropdown-menu
+
+$dropdown-top:                     16px !default;
+$dropdown-width:                   13.5rem !default;
+$dropdown-width-lg:                19rem !default;
+$dropdown-font-size:               $font-size !default;
+$dropdown-bg-darken:               5% !default;
+$dropdown-border-radius:           map-get($radius-sizes, "2") !default;
+$dropdown-align:                   left !default;
+$dropdown-line-height:             map-get($line-height-sizes, "sm") !default;
+$dropdown-box-shadow:              map-get($shadows, "lg") !default;
+$dropdown-animation:               anim-dropdown $duration ease-out !default;
+
+$dropdown-text-opacity:            .5 !default; //.dropdown-text
+$dropdown-toggle-split-padding-y:  map-get($spacers, 3) !default; //.dropdown-toggle-split
+
+// .dropdown-arrow
+$dropdown-arrow-size:              $dropdown-top / 2 !default;
+$dropdown-arrow-right:             1em !default;
+
+// .dd-i
+$dropdown-link-padding-x:          map-get($spacers, 3) !default;
+$dropdown-link-padding-y:          0.46667em !default;
+$dropdown-link-padding-y-outer:    $dropdown-link-padding-y * 2 !default;
+$dropdown-link-hover-color:        map-get($colors-link-text-hover, "wh") !default;
+$dropdown-link-hover-bg:           $link-hover-bg !default;
+$dropdown-link-active-color:       $active-color !default;
+$dropdown-link-active-bg:          $active-bg !default;
+$dropdown-link-img-shadow:         none !default;
+
+// .dropdown-header
+$dropdown-header-font-weight:      $font-weight !default;
+
+// .divider
+$dropdown-divider-border-size:     map-get($border-sizes, "1") !default;
+$dropdown-divider-border-style:    $border-style !default;
+$dropdown-divider-border-color:    map-get($colors-border, "wh") !default;
+
+// Dropdown colors
+$colors-dropdown-bg: (
+	"de":  darken(map-get($colors-bg, "de"), $bg-lightness-level),
+	"pr":  darken(map-get($colors-fg, "pr"), $bg-lightness-level),
+	"wh":  map-get($colors-bg, "wh")
+) !default;
+
+$colors-dropdown-bg-hover: (
+	"de":  $color-default,
+	"pr":  $color-fg-primary
+) !default;
+
+$colors-dropdown-bg-active: (
+	"de":  $dropdown-link-active-bg,
+	"pr":  $dropdown-link-active-bg
+) !default;
+
+$colors-dropdown-text: (
+	"de":  map-get($colors-fg-text, "de"),
+	"pr":  map-get($colors-fg-text, "pr"),
+	"wh":  map-get($colors-fg-text, "wh")
+) !default;
+
+$dropdown-border-colors: (
+	"de":  map-get($colors-border, "de"),
+	"pr":  map-get($colors-border, "pr"),
+	"wh":  map-get($colors-border, "wh")
+) !default;
+
+@keyframes anim-dropdown {
+	from  {opacity: 0; visibility: hidden;}
+	to    {opacity: 1; visibility: visible;}
+}
+
+
+// Image
+// img
+
+$img-nopicture-width:          11em !default;
+$img-sm-size:                  60px !default;
+
+
+// Image orientation
+// .or-item
+
+$img-orientation-width:        50% !default;
+$img-orientation-spacer:       map-get($spacers, 5) !default;
+
+
+// Image thumbnails
+// .img-thumbnail
+
+$thumbnail-bg:                 $body-bg !default;
+$thumbnail-border-radius:      map-get($radius-sizes, "2") !default;
+$thumbnail-box-shadow:         map-get($shadows, "sm") !default;
+$thumbnail-active-shadow:      0 0 0 $input-btn-focus-width $active-bg !default;
+$thumbnail-bg-default:         $color-white !default; //.b.bg-de &
+
+// .figure-caption
+$thumbnail-caption-font-size:  map-get($font-sizes, "2") !default;
+$thumbnail-caption-padding-y:  map-get($spacers, 2) !default;
+$thumbnail-caption-padding-x:  map-get($spacers, 3) !default;
+
+
+// Video
+// video
+
+$video-bg: rgba($color-black, .35) !default;
+
+
+// Lightbox
+
+$lightbox-bg:                               #171717 !default;  //.lb-bg-color
+$lightbox-bg-opacity:                       .96 !default;  //.lb-bg
+$lightbox-display-xs:                       block !default;  //.lightbox-overlay
+$lightbox-prev-next-space-x:                2rem !default;  //.lb-prev, .lb-next
+
+//.lb-main-content
+$lightbox-content-space-t:                  3.4rem !default;
+$lightbox-content-space-x:                  map-get($spacers, 5) !default;
+$lightbox-content-space-b:                  2rem !default;
+$lightbox-content-title-space-b:            3rem !default;
+$lightbox-content-title-space-b-landscape:  5.3rem !default;
+
+// .lb-other
+$lightbox-thumb-landscape-width:            20% !default;
+$lightbox-thumb-portrait-height:            10.25em !default;
+$lightbox-thumb-img-bg:                     $thumbnail-bg !default;
+$lightbox-thumb-img-height:                 8vw !default;
+$lightbox-thumb-img-height-sm:              5em !default;
+$lightbox-thumb-img-space:                  map-get($spacers, 4) !default;
+
+
+// Media
+// .media
+
+$media-indent-size:           map-get($spacers, 3) !default;
+$media-indent-border-width:   map-get($border-sizes, "d") + 1 !default;
+$media-indent-border-style:   $border-style !default;
+$media-indent-border-radius:  map-get($radius-sizes, "2") !default;
+$media-indent-margin-x:       map-get($spacers, 3) !default;
+$media-indent-align:          left !default;
+
+
+// Modals
+//
+
+$modal-transition:          transform .3s ease-out !default;
+
+// .modal-backdrop
+$modal-backdrop-bg:         $color-black !default;
+$modal-backdrop-opacity:    .3 !default;
+
+// .modal-dialog
+$modal-dialog-lg:           900px !default;  //.modal-lg
+$modal-dialog-md:           600px !default;  //
+$modal-dialog-sm:           400px !default;  //.modal-sm
+$modal-dialog-font-size:    false !default;
+$modal-dialog-margin:       map-get($spacers, 3) !default;
+$modal-dialog-margin-y:     map-get($spacers, 3) * 2 !default;
+$modal-dialog-margin-y-sm:  map-get($spacers, 5) !default;
+
+// .modal-body
+$modal-font-size:           $rem !default;
+$modal-padding-y:           map-get($spacers, 4) !default;
+$modal-padding-x:           map-get($spacers, 4) !default;
+
+$modal-border-radius:       map-get($radius-sizes, "2") !default;
+$modal-box-shadow:          map-get($shadows, "xl") !default;
+
+// .modal-header
+$modal-header-padding-y:    map-get($spacers, 2) !default;
+$modal-title-line-height:   $line-height !default;
+
+
+// Pagination
+// .pagination, .page-link
+
+$pagination-padding-y:              map-get($spacers, 2) !default;
+$pagination-padding-x:              map-get($spacers, 2) * 1.35 !default;
+$pagination-border-radius:          map-get($radius-sizes, "2") !default;
+$pagination-hover-bg:               rgba($color-black, ($bg-lightness-level / 100%)) !default;
+$pagination-link-color:             inherit !default;
+$pagination-link-width:             2.8em !default;
+$pagination-link-align:             center !default;
+$pagination-link-active-padding-x:  map-get($spacers, 4) !default;
+$pagination-fa-margin:              -.25em 0 0 !default;
+
+
+// Popovers
+// .popover
+
+$popover-font-size:      map-get($font-rem-sizes, "2") !default;
+$popover-color:          $body-color !default;
+$popover-bg:             $body-bg !default;
+$popover-top:            -0.75em !default;
+$popover-max-width:      20em !default;
+$popover-border-radius:  map-get($radius-sizes, "2") !default;
+$popover-box-shadow:     map-get($shadows, "lg") !default;
+$popover-padding-y:      .7em !default;
+$popover-padding-x:      .8rem !default;
+
+// .popover .arrow
+$popover-arrow-width:    1em !default;
+$popover-arrow-height:   .5em !default;
+$popover-arrow-color:    $popover-bg !default;
+
+
+// Progress bars
+// .progress
+
+$progress-height:         0.4rem !default;
+$progress-border-radius:  map-get($radius-sizes, "2") !default;
+
+
+// Scroll
+// .scroll-bar
+
+$scroll-bar-length:       .3em !default;
+$scroll-bar-hover-width:  $scroll-bar-length * 2 !default;
+$scroll-bar-opacity:      .2 !default;
+$scroll-bar-bg:           $color-white !default;
+$scroll-bar-bg-dark:      $color-black !default;
+$scroll-bar-min-height:   15vh !default;
+$scroll-bar-cursor:       default !default;
+
+
+// Slider
+// .ui-slider
+
+$slider-handle-size:        map-get($spacers, 3) * 1.25 !default; //.ui-slider-handle
+$slider-handle-radius:      map-get($radius-sizes, "2") !default; //.ui-slider-handle
+$slider-handle-transition:  background $duration !default; //.ui-slider-handle
+$slider-value-font-size:    map-get($font-sizes, "2") !default; //.ui-slider-value
+$slider-value-margin-top:   map-get($spacers, 1) !default; //.ui-slider-value
+$slider-input-width:        5.2rem !default; //.ui-slider-input
+
+
+// Tables
+// .table
+
+$table-border-width:                  map-get($border-sizes, "1") !default;
+$table-border-style:                  $border-style !default;
+$table-border-top:                    0 !default;
+$table-margin-bottom:                 map-get($spacers, 3) !default;
+$table-th-border-width:               $table-border-width + 1 !default;
+$table-img-max-width:                 $img-sm-size !default; //.table-items .img-thumbnail
+
+$table-cell-padding-y:                map-get($spacers, 2) !default;
+$table-cell-padding-x:                map-get($spacers, 4) !default;
+$table-cell-vertical-align:           middle !default;
+$table-sm-cell-padding-y:             map-get($spacers, 1) !default;  //.table-sm
+$table-sm-cell-padding-x:             .4rem !default;  //.table-sm
+$table-condensed-cell-padding-left:   0 !default;  //.table-condensed
+$table-condensed-cell-padding-x:      $table-sm-cell-padding-x * 2 !default;  //.table-condensed th, td
+$table-th-fix-width:                  35% !default;  //.table-th-fix th
+$table-th-fix-min-width:              180px !default;  //.table-th-fix th
+$table-th-max-min-width:              105px !default; //.table-th-max th span
+$table-in-space:                      0 !default; //.table-in th, td
+
+// .table-elastic
+$table-elastic-padding-top:           0.25em !default;
+$table-elastic-padding-top-xs:        2.5em !default;
+$table-elastic-padding-top-form:      0.3em !default;
+$table-elastic-label-width-md:        35% !default;
+$table-elastic-label-main-weight-md:  map-get($font-weights, "b") !default; //.td-data-title-main:before
+$table-elastic-label-weight-md:       normal !default; //td:not(.td-data-title-main):before
+$table-elastic-label-font-size-md:    smaller !default; //td:not(.td-data-title-main):before
+$table-elastic-label-style-xs:        italic !default; //td:before
+$table-elastic-label-right-xs:        map-get($spacers, 1) !default; //.th-inline
+$table-elastic-label-right-md:        map-get($spacers, 4) !default; //tbody > tr > td:before
+$table-elastic-td-bottom-xs:          map-get($spacers, 1) !default; //tbody > tr > td:last-child
+
+$colors-table-hover: (
+	"de":  rgba($color-white, .4),
+	"pr":  rgba($color-white, .05),
+	"se":  rgba($color-white, .05),
+	"wh":  rgba(map-get($colors-bg, "de"), .5),
+) !default;
+
+
+// Tooltips
+// .tooltip
+
+$tooltip-font-size:      map-get($font-sizes, "2") !default;
+$tooltip-max-width:      18em !default;
+$tooltip-color:          $color-white !default;
+$tooltip-bg:             $color-text-primary !default;
+$tooltip-border-radius:  map-get($radius-sizes, "2") !default;
+$tooltip-opacity:        1 !default;
+$tooltip-margin:         .5em !default;
+$tooltip-padding:        map-get($spacers, 3) !default;
+$tooltip-align:          center !default;
+$tooltip-box-shadow:     map-get($shadows, "lg") !default;
+$tooltip-sm-font-size:   map-get($font-rem-sizes, "2") * .75 !default;
+$tooltip-sm-padding:     .5em 1rem !default;
+
+// .tooltip .arrow
+$tooltip-arrow-width:    map-get($spacers, 3) !default;
+$tooltip-arrow-height:   map-get($spacers, 3) / 2 !default;
+$tooltip-arrow-color:    $tooltip-bg !default;
+
+
+// Typehead (Used default style of dropdown)
+// .tt-menu
+
+$typehead-bg:                   false !default;
+$typehead-color:                false !default;
+$typehead-padding-y:            $dropdown-link-padding-y-outer !default;
+$typehead-max-height:           72vh !default;
+$typehead-max-height-sm:        60vh !default;
+$typehead-box-shadow:           $dropdown-box-shadow, $overlay-bg-full !default;
+$typehead-level2-padding-left:  map-get($spacers, 5) !default; //.dd-i:not(.dropdown-header) not layout-5
+
+// .tt-header
+$typehead-header-color:          null !default;
+$typehead-header-style:          null !default;
+$typehead-header-border-bottom:  null !default;
+
+
+
+//
+// UTILITIES ****************************
+//
+
+
+$embed-height-down: 60vh !default;  //.embed-responsive
+
+
+
+//
+// TEMPLATES ****************************
+//
+
+// Layout
+$layout-surround-container-space:  1.3 !default;  //.layout-surround .wrap
+$layout-page-padding-top:          map-get($spacers, 5) !default;  //.page
+$layout-page-padding-top-lg:       map-get($spacers, 6) !default;  //.page
+
+// Banner
+$banner-content-img-width:       50% !default;  //.th-img
+$banner-content-img-max-width:   200% !default; //.th-img img
+$banner-content-text-spaces-x:   map-get($spacers, 5) !default; //.th-text
+$banner-content-text-top:        map-get($spacers, 6) !default; //.th-text
+$banner-content-text-bottom:     $banner-content-text-top !default; //.th-text
+$banner-content-text-bottom-xs:  map-get($spacers, 5) !default; //.th-text
+$banner-content-text-min-width:  34rem !default; //.th-text
+$banner-content-text-max-width:  100% - $banner-content-img-width !default; //.th-text
+$banner-content-text-p-width:    550px !default;  //.th-text-p
+
+// .nav-banner
+$banner-nav-order:            null !default; // -1
+$banner-right-nav-width:      20% !default;
+$banner-right-nav-max-width:  250px !default;
+$banner-bottom-nav-height:    5em !default;
+
+// Cookies Agreement
+$cookies-color:                null !default;  //.CA
+$cookies-bg:                   rgba($body-bg, 0.95) !default;  //.CA
+$cookies-icon-color:           $body-color !default;  //.CA svg
+$cookies-small-padding-right:  1.5rem !default;  //.ca-small
+$cookies-close-ico-space:      .5rem !default;  //.ca-close
+
+// Footer
+$footer-link-color:              inherit !default; //.footer a
+$footer-ico-layout-uni-bottom:   map-get($spacers, 1) !default;  //.lct-ico
+$footer-pay-spacing-x:           $grid-gutter-space !default;  //.ftr_pay > *
+
+// Gallery
+$gallery1-img-width:          calc((#{$container-xl} - 2 * #{$grid-gutter-width} - 2 * #{$card-columns-gap}) / 3) !default;  //.gallery-count...
+$gallery2-img-height:         27rem !default;  //.gal-item
+$gallery2-img-hover-scale:    1.02 !default;  //.gal-item:hover .object-fit-cover
+$gallery2-img-hover-filter:   grayscale(1) !default;  //.gal-item:hover .object-fit-cover
+
+// Downloads
+$downloads-btn-margin-bottom: map-get($spacers, 2) !default;  //.dwnld .btn
+
+// Header
+// .header
+$header-font-size:                       $rem !default;
+$header-navbar-dropdown-1-top:           85% !default;  //.navbar-dropdown-1
+$header-column-uni-space-bottom:         map-get($spacers, 4) !default;  //.col-uni-c
+$header-column-search-uni-space-bottom:  4.83rem !default;  //.col-uni-c
+$header-fixed-column-uni-space-bottom:   map-get($spacers, 4) !default;  //.fixed-navbar .col-uni-c
+$header-search-toggle-active-ico:        '\f00d' !default;  //.search-toggle:not(.collapsed) .fa:before
+$header-logo-max-width:                  400px !default;  //.img-logo
+$header3-logo-min-width:                 $column-max-width !default;  //.hl-in-cols-n
+$header3-navbar-margin-left-xl:          $header3-logo-min-width - 37px !default;  //.navbar-menu-lg
+$header3-nd-mega-padding-top:            1.75rem !default;  //.nd-mega
+$header5-search-input-width:             18em !default;  //.search-input
+$header6-ico-cart-size:                  2.86667rem !default;  //._btn_cart
+$header6-badge-sticker-top:              -.6em !default;  //.badge-sticker
+$header6-btn-cart-badge-top:             -.4em !default;  //._btn_cart .badge
+$header6-btn-cart-badge-right:           -1em !default;  //._btn_cart .badge
+
+// .text-logo
+$header-logo-font-size-sm:       calc(#{$navbar-height-sm} - #{map-get($spacers, 2)}) !default;
+$header-logo-font-size-sm-long:  calc(#{$navbar-height-sm} - #{map-get($spacers, 4)}) !default; // .text-logo-long
+$header-logo-font-size:          3.1em !default;
+$header-logo-font-size-lg:       4.2em !default;
+$header-logo-letter-spacing:     null !default;
+$header-logo-line-height:        1.14 !default;
+$header-logo-top:                .1em !default;
+
+// .badge-cart
+$header-badge-cart-top:      -.55em !default;
+$header-badge-cart-bottom:   -.55em !default;
+$header-badge-cart-uni-top:  -1em !default;
+
+// .navbar-brand
+$header-logo-shrink-xs:  .9 !default;
+$header-logo-shrink-lg:  .85 !default;
+$header3-logo-overlap:   map-get($spacers, 3) !default;
+
+// ._hdr_lngl
+$header-langs-dropdown-left-md: -($dropdown-width / 2 - 2.6rem) !default;
+
+// .user-cart
+$header-user-cart-img-size:    $img-sm-size !default;
+$header-user-cart-right-down:  -3rem !default;
+
+// Headlines
+// .headlines
+$headlines-col-fluid-width:           23rem !default;  //[class*="col-"]
+$headlines1-text-color-xs:            inherit !default;  //.hl1 .c-mu
+$headlines1-2-min-height:             16rem !default;  //.hl-cover
+$headlines2-icon-space:               map-get($spacers, 3) !default;  //.cvr-pos-top .hl_ico
+$headlines2-img-height-md:            200px !default;  //.hl-cover:before
+$headlines3-small-font-size:          .9em !default;  //.hl-item
+$headlines3-small-heading-font-size:  1.4rem !default;
+$headlines3-small-heading-margin:     .7em 0 .45em !default;
+
+// .hl_ico
+$headlines3-small-icon-size:          2.4em !default;
+$headlines3-small-icon-font-size:     1.6em !default;
+$headlines3-small-icon-left-margin:   0 map-get($spacers, 3) map-get($spacers, 3) 0 !default;
+$headlines3-small-icon-right-margin:  0 0 map-get($spacers, 3) map-get($spacers, 3) !default;
+
+// Left menu
+//.l-m-menu
+$left-menu1-icon-right:            map-get($spacers, 2) !default;  // .cl-ico
+$left-menu2-level2-width:          550px !default;
+$left-menu2-level2-max-height:     calc(100vh - 2.5 * #{$navbar-height}) !default;
+$left-menu2-level2-width-elastic:  25vw !default;
+$left-menu2-level2-top:            map-get($spacers, 5) * (-1) !default;
+$left-menu2-level3-width:          20% !default;  //.lgi-2
+
+// Newsletter
+$newsletter-icon-line-height:      .9 !default;  //.n_l_head .fa
+
+// Order
+// .tabs-order
+$tabs-order-nav-item-size-down:  33% !default;  //.nav-item
+$tabs-order-font-size-up:        map-get($font-sizes, "4") !default;  //.tabs-order
+$cart-addon-td-padding-y:        .2em;  //.cart-addon td
+$shipment-first-td-width:        50px;  //.shi-1
+$shipment-last-td-width:         130px;  //.shi-4, .shi-5
+
+// Product detail
+$product-main-photo-min-height:  300px !default;  //.pd-pics-in
+$product-main-photo-max-height:  55vh !default;  //.pp-main
+$product-quantity-top:           .176em !default;  //.pd-quantity
+$product-variant-tooltip-top:    -2.2rem !default;  //.pd-tocart .tooltip-static
+
+// Products filters
+$products-filters-attr-label:     15em !default;  //.pfh .col-form-label
+$products-filters2-select-width:  17.33334em !default;  //.pfh select
+
+// Products item
+$products-item-labels-width:   90% !default;  //.p-i-labels
+$products-item2-font-size:     $rem !default;  //.p-i
+$products-item3-ico-opacity:   1 !default;  //.p-i-qi-btn
+$products-item-table-heading:  17em !default;  //.pit-head
+
+// Products list
+$products-list-xs-c-padding-x:     map-get($spacers, 3) !default;  //.p-i
+$products-list-img-height:         243px !default;  //.p-i-img
+$products-list-img-height-cols:    241px !default;  //.layout-cols-two .p-i-img
+$products-list2-img-height:        233px !default;  //.p-i-img
+$products-list2-img-height-cols:   229px !default;  //.layout-cols-two .p-i-img
+$products-list-table-padding-top:  1rem !default;  //.p-l-table
+
+// Products xs
+$products-item-line-height-xs:       map-get($line-height-sizes, "sm") !default;  //.p-i
+$products-item-xs3-img-width:        130px !default;  //.p-i
+$products-item-xs3-cart-margin-top:  map-get($spacers, 3) / 2 !default;  //.p-i-cart
+$products-item-xs3-content-width:    calc(100% - #{$products-item-xs3-img-width} - #{map-get($spacers, 3)} * 1.5) !default;  //.p-i > *:not(.p-i-img)
+
+// Prices
+$price-common-standard-decoration: line-through !default; //.standard_price, .common_price
+
+// Product labels
+// .p-i-labels
+$p-labels-space-top:         map-get($spacers, 3) !default;
+$p-labels-space-horizontal:  map-get($spacers, 3) !default;
+$p-labels3-4-spaces:         null !default;
+
+// Scroll to top
+// .scroll-to-top
+$scroll-to-top-right:   map-get($spacers, 4) !default;
+$scroll-to-top-bottom:  map-get($spacers, 6) !default;
+
+// Share
+// .share
+$share-container-reset-left: map-get($spacers, 1) * (-1) !default;  //.container
+
+// Subcategories
+$subcategories1-img-min-width:   50px !default;  //.subct img
+$subcategories2-img-min-height:  160px !default;  //.br-img
+
+// Top menu
+// .nd-mega
+$top-submenu2_3-max-height:           calc(100vh - #{$navbar-height-sm} - #{$navbar-height-lg} - #{$navbar-height}) !default;
+$top-submenu2_3-padding-y:            map-get($spacers, 2) !default;
+$top-submenu2_3-shadow:               map-get($shadows, "lg") !default;
+$top-submenu2_3-overlay:              $overlay-bg-full !default;
+$top-submenu2_3-item-width-xl:        20% !default;  //.tm-sub
+$top-submenu2_3-item-width-xxl:       16.666% !default;  //.tm-sub
+$top-submenu2_3-head-font-weight:     600 !default;  //.tm-sub-h
+$top-submenu2_3-item-head-padding-y:  .15em !default;  //.tm-sub .dd-i
+$top-submenu2_3-text-font-size:       map-get($font-sizes, "2") !default;  //.tm-text .dd-i
+$top-submenu2_3-text-padding-y:       .1rem !default;  //.tm-text .dd-i
+$top-submenu2_3-text-padding-x:       map-get($spacers, 3) * 0.5 !default;  //.tm-text .dd-i
+
+// Top menu sidebar ($grid-float-down)
+$sidebar-level1-border-width:         map-get($border-sizes, "1") !default;  //._top_menu > .nav-item
+$sidebar-level1-border-style:         $border-style !default;  //._top-menu > .nav-item
+$sidebar-level1-font-weight:          map-get($font-weights, "b") !default;  //._top_menu > .nav-item .nav-link
+$sidebar-level1-padding-y:            $list-group-item-padding-y !default;  //._top_menu > .nav-item .nav-link
+$sidebar-level1-min-height:           2.925em !default;  //._top_menu > .nav-item .nav-link
+// .t-m-s-i-tabs
+$sidebar-toggle-min-height:           4rem !default;  //.navbar-toggler
+$sidebar-toggle-min-width:            2.2rem !default;  //.navbar-toggler
+$sidebar-toggle-badge-sticker-top:    0 !default;  //.badge-sticker
+$sidebar-toggle-badge-sticker-right:  -1.2rem !default;  //.badge-sticker
+
+
+
+//
+// THEME ****************************
+//
+
+
+$theme:                           "9" !default; // set by Designer
+$theme-banner-main-texture:       "9" !default; // set by Designer
+$theme-texture:                   "/images/textures/#{$theme}.svg" !default;  //.bi
+$theme-texture-cover:             "/images/textures/#{$theme-banner-main-texture}.svg" !default;  //.th-cover .bte-th
+$theme-texture-opacity-white:     .08 !default;
+$theme-texture-opacity-default:   .6 !default;
+$theme-texture-opacity-primary:   .08 !default;
+$theme-texture-opacity-secondary: .14 !default
+
+
+
+//
+// MULTI VARIABLE STYLES ****************************
+//
+
+@layer utilities {
+
+	%gradient-linear {
+		background-image: linear-gradient(#{"var(--gradient-direction)"}, rgba(#{"var(--overlay-color)"}, #{"var(--overlay-opacity-1)"}), rgba(#{"var(--overlay-color)"}, #{"var(--overlay-opacity-2)"}) #{"var(--gradient-size)"});
+	}
+	%gradient-radial {
+		background-image: radial-gradient(#{"var(--gradient-direction)"}, rgba(#{"var(--overlay-color)"}, #{"var(--overlay-opacity-1)"}), rgba(#{"var(--overlay-color)"}, #{"var(--overlay-opacity-2)"}) #{"var(--gradient-size)"});
+	}
+	%filter {
+		filter: #{"hue-rotate(var(--hue-rotate)) saturate(var(--saturate)) brightness(var(--brightness)) contrast(var(--contrast)) invert(var(--invert)) sepia(var(--sepia)) opacity(var(--opacity)) blur(var(--blur))"};
+	}
+	%transform {
+		transform: #{"rotateX(var(--rotate-x)) rotateY(var(--rotate-y)) rotateZ(var(--rotate-z)) scaleX(var(--scale-x)) scaleY(var(--scale-y)) skewX(var(--skew-x)) skewY(var(--skew-y)) translateX(var(--translate-x)) translateY(var(--translate-y))"};
+	}
+	%origin {
+		transform-origin: #{"originX(var(--origin-x)) originY(var(--origin-y))"};
+	}
+}

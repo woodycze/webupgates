@@ -1,0 +1,94 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $body_show => false}
+{default $layout_body => $body_class.' layout-body-'.$templateOptions['body'].' layout-'.$templateOptions['layout'].' layout-maximum-'.$templateOptions['maximum']}
+{if $templateOptions['header']}
+	{var $layout_body => $layout_body.' layout-header'}
+{/if}
+{if $templateOptions['page_top']}
+	{var $layout_body => $layout_body.' layout-page-top'}
+{/if}
+{if $templateOptions['page_top_hp']}
+	{var $layout_body => $layout_body.' layout-page-top-hp'}
+{/if}
+{if $templateOptions['cols']}
+	{var $layout_body => $layout_body.' layout-cols-two'}
+	{if $templateOptions['cols_right']}
+		{var $layout_body => $layout_body.' layout-cols-right'}
+	{else}
+		{var $layout_body => $layout_body.' layout-cols-left'}
+	{/if}
+{else}
+	{var $layout_body => $layout_body.' layout-cols-one'}
+{/if}
+{if $templateOptions['cols_one_top']}
+	{var $layout_body => $layout_body.' layout-cols-one-top'}
+{/if}
+{if $templateOptions['cols_fixed']}
+	{var $layout_body => $layout_body.' layout-cols-fixed'}
+{/if}
+{if $templateOptions['cols_uni']}
+	{var $layout_body => $layout_body.' layout-cols-uni'}
+	{if !$templateOptions['cols_fixed']}
+		{var $layout_body => $layout_body.' the-h-1'}
+	{/if}
+{/if}
+{block #body_class}
+	{if $body_show}
+		body d-flex flex-column min-h-10 lang-{$language_id} device-{if $_mobile || $_tablet}{if $_mobile}mobile{else}tablet{/if}{else}desktop{/if}{if $homepage} page-hp{if $widgets['banner']->exists('banner1')} is-bnr-main{/if}{/if}{if $type == 'category'} page-site {$category_tree}{/if}{if $type == 'advisor'} advisor{/if}{if $type == 'page-advice'} page-advice page-advice_id-{$advice->advice_id}{/if}{if $type == 'articles'} articles{/if}{if $type == 'article'} page-article page-article_id-{$article->article_id} {$category_tree}{/if}{if $type == 'news'} page-news{/if}{if $type == 'new'} page-new page-news_id-{$new->news_id}{/if}{if $type == 'page'} page-page page-page_id-{$page->page_id}{/if}{if $type == 'manufacturer'} page-manufacturer{/if}{if $type == 'product'} page-product page-product_id-{$product->product_id} {$category_tree}{/if}{if $type == 'compare'} page-compare{/if}{if $type == 'search'} page-search search-form-open{/if}{if $type == 'order-cart'} page-order page-cart{/if}{if $type == 'order-checkout'} page-order page-checkout{/if}{if $type == 'order-shipment'} page-order page-shipment{/if}{if $type == 'order-summary'} page-order page-summary{/if}{if $type == 'order-recieved'} page-order page-recieved{/if}{if $type == 'customer-profile'} page-customer page-profile{/if}{if $type == 'customer-favourites'} page-customer page-favourites{/if}{if $type == 'customer-watched'} page-customer page-watched{/if}{if $type == 'customer-communication'} page-customer page-communication{/if}{if $type == 'customer-view'} page-customer page-view{/if}{if $type == 'customer-history'} page-customer page-history{/if}{if $type == 'customer-registration'} page-customer page-registration{/if}{if $type == 'customer-rating'} page-customer page-rating{/if}{if $type == 'customer-rating-detail'} page-customer page-rating page-rating-detail{/if}{if $type == 'customer-login'} page-customer page-login{/if}{if $type == 'customer-password'} page-customer page-password{/if}{if $type == 'sitemap'} page-sitemap{/if}{if $table_variants} vt{else} vs{/if}{if isset($category_menu)} from-{$category_menu}{/if}{if isset($category_level)} {$category_level}{/if}{if isset($isProductList) && $isProductList} is-product-list{/if}{if isset($isProductFilters)} is-product-filters{/if}{if $isTopMenu} is-top-menu{/if}{if $isLeftMenu} is-left-menu{else} not-left-menu{/if}{if $isBottomMenu} is-bottom-menu{/if}{if !TextFieldsService::_empty('alert-header', $language_id) && !($type == 'order-shipment' || $type == 'order-checkout')} is-top-alert{/if}{if !$cart_enable} not-cart_enable{/if}{if !$show_prices} not-prices{/if}{if $body_class} {$body_class}{/if} Lazy
+	{/if}
+{/block}
+{block #body_other}
+	{if $body_show}
+		itemscope itemtype="http://schema.org/WebPage"{if !empty($showModal)} data-show-modal="{$showModal}"{/if}{if isset($showPasswordChange)} data-show-password-change="{$showPasswordChange}"{/if}
+	{/if}
+{/block}
+<head itemscope itemtype="http://schema.org/WebSite">
+	<meta http-equiv="Content-Type" content="text/html; charset=utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta name="robots" content="{$robots}"> <title>{$seo->title}</title> <meta n:if="$seo->description" name="description" content='{$seo->description|trim:310|replace:"\n":" "}'> <meta name="author" content="{$owner->company}"> <meta name="web_author" content="UPgates"> <meta itemprop="url" content="{link //Category:homepage}"> <meta itemprop="name" content="{$store_name}"> <script>document.documentElement.className = document.documentElement.className.replace("js-n","js-y");</script>	<link rel="stylesheet" type="text/css" media="screen" href="{srcSass 'critical.scss'}">
+	{if $cookies->wfont}
+		{*startFontByConfigurator*}<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto%3A300%2C400%2C700%2C900&display=swap&subset=latin%2Clatin-ext">{*endFontByConfigurator*}
+	{else}
+		<script>
+			WebFontConfig = {
+				google: {
+					families: [
+						{*startWFFontByConfigurator*}'Roboto:300,400,700,900:latin,latin-ext'{*endWFFontByConfigurator*}
+					]
+				},
+				active: function () {
+					var expires = (new Date(new Date().getTime() + 2678400)).toGMTString();
+					document.cookie = 'wfont=1; expires=' + expires + '; path=/';
+				}
+			};
+			(function(d) {
+			if (WebFontConfig.google.families.length > 0) {
+				var wf = d.createElement('script'), s = d.scripts[0];
+				wf.src = 'https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js';
+				wf.async = true;
+				s.parentNode.insertBefore(wf, s);
+			} else {
+				document.addEventListener("DOMContentLoaded", function(event) {
+					document.documentElement.className = document.documentElement.className + " wf-active";
+				});
+			}
+			})(document);
+		</script>
+		{*startPrefetchFontByConfigurator*}<link rel="prefetch" href="https://fonts.googleapis.com/css?family=Roboto%3A300%2C400%2C700%2C900&display=swap&subset=latin%2Clatin-ext">{*endPrefetchFontByConfigurator*}
+	{/if}
+	{if $languages[$language_id]['type'] != 'currency'}
+		<link n:foreach="$languages as $lang => $language" n:if="$language_actual == $lang && $language['type'] != 'currency'" rel="alternate" hreflang="{$language['hreflang']}" href="{link //this}"><link n:foreach="$languages as $lang => $language" n:if="$language_actual != $lang && $language['validHref'] && $language['type'] != 'currency'" rel="alternate" hreflang="{$language['hreflang']}" href="{link this language_id => $lang}">
+	{/if}
+	<meta property="og:title" content="{$seo->title}"> <meta property="og:site_name" content="{$domain}"> <meta property="og:type" content="{if $homepage}web{else}article{/if}"> <meta property="og:url" content="{link //this}"> <meta n:if="$ogDescription != false" property="og:description" content='{$ogDescription|trim:310|replace:"\n":" "}'> <meta n:if="$mainImage" property="og:image" content="{$mainImage}"><meta property="og:image:width" content="{$mainImageWidth}"><meta property="og:image:height" content="{$mainImageHeight}"> <link n:if="$link_canonical" rel="canonical" href="{$link_canonical}"> <link n:if="$link_prev" rel="prev" href="{$link_prev}"> <link n:if="$link_next" rel="next" href="{$link_next}"> <link n:if="$favicon" href="/favicon.ico" rel="shortcut icon" type="image/x-icon"> <link href="{link Feed:rss}" rel="alternate" type="application/rss+xml" title="{_'RSS'}"> <noscript><style> .ImgLazy { display: none; }</style></noscript>
+	{conversionCodesHeader}
+</head>
+{if $templateOptions['cols_uni']}
+	<body class="bg-page lrs bic-b {$layout_body} {include #body_class body_show => true}" {include #body_other body_show => true}>
+{elseif $templateOptions['body'] == 'advanced'}
+	<body class="bg-page lrs bic-b {$layout_body} {include #body_class body_show => true}" {include #body_other body_show => true}> {* for layouts 3,6 *}
+{else}
+	<body class="bg-page lrs bic-b {$layout_body} {include #body_class body_show => true}" {include #body_other body_show => true}>
+{/if}
+	<div class="conversion-codes">{conversionCodesBodyTop}</div>

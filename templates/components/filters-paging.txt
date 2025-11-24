@@ -1,0 +1,25 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $paginator->pageCount > 1}
+	<ul class="x b bg-de mt-5 rem-3 anim-i anim-fade pagination FiltersPaging">
+		<li n:if="!$paginator->isFirst()" class="page-item page-btn d-sm-none first"><a {if $paginator->isFirst()}href="#"{else}href="{link this, 'page' => null}"{/if} class="page-link px-1" title="{_'First page'}" aria-label="{_'First page'}"{if $paginator->isFirst()} tabindex="-1"{/if}><i class="fa fa-chevron-left" aria-hidden="true"></i><i class="fa fa-chevron-left" aria-hidden="true"></i><span class="sr-only">{_'First page'}</span></a></li>
+		<li n:if="!$paginator->isFirst()" class="page-item page-btn previous"><a {if $paginator->isFirst()}href="#"{else}href="{link this, 'page' => $paginator->page - 1}" rel="prev" data-page="{$paginator->page - 1}"{/if} class="page-link" title="{_'Previous page'}" aria-label="{_'Pagination'} - {_'Previous page'}"{if $paginator->isFirst()} tabindex="-1"{/if}><i class="fa fa-chevron-left" aria-hidden="true"></i><span class="sr-only">{_'Previous page'}</span></a></li>
+		{var $last_step null}
+		{foreach $steps as $step}
+			<li n:if="!is_null($last_step) && ($step - $last_step) > 1" class="page-item page-dots"><span class="page-link px-0">...</span></li>
+			{var $last_step $step}
+			<li class="page-item{if $step == $paginator->page} active{/if}"><a href="{link this, 'page' => $step}" class="page-link {if $step == $paginator->page}btn fg bg-inv bov-wh-o-20 bgr-l1 sh-sm {/if}"{if ($step + 1) == $paginator->page} rel="prev"{/if}{if ($step - 1) == $paginator->page} rel="next"{/if}{if $step == $paginator->page} role="button"{/if} data-page="{$step}">{$step}<span class="none page-count"> / {$paginator->pageCount}</span><span n:if="$step == $paginator->page" class="sr-only">({_'current'})</span></a></li>
+		{/foreach}
+		<li n:if="!$paginator->isLast()" class="page-item page-btn next"><a {if $paginator->isLast()}href="#"{else}href="{link this, 'page' => $paginator->page + 1}" rel="next" data-page="{$paginator->page + 1}"{/if} class="page-link" title="{_'Next page'}" aria-label="{_'Pagination'} - {_'Next page'}"{if $paginator->isLast()} tabindex="-1"{/if}><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="sr-only">{_'Next page'}</span></a></li>
+		<li n:if="!$paginator->isLast()" class="page-item page-btn d-sm-none last"><a {if $paginator->isLast()}href="#"{else}href="{link this, 'page' => $paginator->pageCount}" rel="next" data-page="{$paginator->pageCount}"{/if} class="page-link px-1" title="{_'Last page'}" aria-label="{_'Last page'}"{if $paginator->isLast()} tabindex="-1"{/if}><i class="fa fa-chevron-right" aria-hidden="true"></i><i class="fa fa-chevron-right" aria-hidden="true"></i><span class="sr-only">{_'Last page'}</span></a></li>
+	</ul>
+	{if $paginator->page + 1 == $paginator->pageCount}
+		{var $nextItems $paginator->itemCount - ($paginator->itemsPerPage * $paginator->pageCount) + $paginator->itemsPerPage}
+	{else}
+		{var $nextItems $paginator->itemsPerPage}
+	{/if}
+	<a n:if="!$paginator->isLast()" href="#" class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm mt-4 anim-i anim-fade anim-delay-200 rotate-n FiltersSni" title="{_'Next'} {$nextItems}" role="button"><span class="ml-i">{_'Next'} ({$nextItems})</span> <i class="fa fa fa-angle-down ml-2"></i></a>
+{/if}

@@ -1,0 +1,53 @@
+{*
+* @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+* @doc        https://www.upgates.cz/a/dokumentace-latte
+* @version    4.1
+*}
+@{default $space_bottom => false}
+@{var $template_left_menu null}
+{if $templateOptions['content'] == 'sidebar'}
+	<div class="column col-uni d-xl-none mt-5">
+{/if}
+	@{if $templateOptions['col_left_menu_fixed'] || (!$templateOptions['col_left_menu_fixed'] && $templateOptions['col_left_menu'] && (!$templateOptions['cols_right'] || $templateOptions['cols_uni']))}
+		@{control leftMenu templateOptions => extend($templateOptions, ['number' => $template_left_menu])}
+	@{/if}
+	{if $templateOptions['col_filters_vertical']}
+		{control filters templateFile => '../components/products-filters-vertical', templateOptions => $templateOptions}
+	{/if}
+	{if $templateOptions['col_top_sales']}
+		{if $homepage}
+			{control topSalesColumn limit => 9, templateFile => '../components/products-top-box.phtml', templateOptions => $templateOptions}
+		{elseif isset($category) && $category->bestsellers_yn && isset($isProductList) && $isProductList}
+			{control productsTop limit => 9, templateFile => '../components/products-top-box.phtml', templateOptions => $templateOptions}
+		{/if}
+	{/if}
+	{if $templateOptions['col_articles']}
+		{include '../components/articles-box.phtml', articles => $articles_in_category, active_article => $article->article_id, meta => $article->meta, templateOptions => $templateOptions}
+	{/if}
+	{if $templateOptions['col_advisor']}
+		{control advice activeId => $advice->advice_id, templateFile => '../components/advice-box.phtml', templateOptions => extend($templateOptions, ['number' => $advice->meta->advice_box_template, 'item_number' => $advice->meta->advice_box_item_template])}
+	{/if}
+	{if $templateOptions['col_news']}
+		{control newsBox templateFile => 'news-box2', 'activeId' => $new->news_id, templateOptions => extend($templateOptions, ['number' => $new->meta->template_news_box, 'item_number' => $new->meta->template_news_box_item])}
+	{/if}
+	@{if $templateOptions['col_total']}
+		{snippet totalPriceAjax}
+			{include '../components/summary-total.phtml', products_details_yn => true, class => 'd-none d-lg-block', templateOptions => $templateOptions}
+		{/snippet}
+	@{/if}
+	{if $templateOptions['col_account']}
+		{control accountInfo templateOptions => $templateOptions}
+	{/if}
+	{if $templateOptions['col_banner']}
+		{include '../components/banners-system.phtml', templateOptions => extend($templateOptions, ['col_content' => 'column'])}
+	{/if}
+	{if $templateOptions['col_help'] || (isset($isProductList) && $isProductList)}
+		{include '../components/help.phtml', meta => isset($category)?$category->meta->support:null, templateOptions => extend($templateOptions, ['col_content' => 'column'])}
+	{/if}
+	{if $templateOptions['col_articles-list']}
+		{control articlesList templateOptions => $templateOptions}
+	{/if}
+	<div n:if="$space_bottom" class="clearfix pb-6"></div>
+{if $templateOptions['content'] == 'sidebar'}
+	</div>
+{/if}

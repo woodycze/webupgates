@@ -1,0 +1,22 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $breadcrumbsClass => false}
+{if !isset($templateOptions['microdata'])}
+	{var $templateOptions['microdata'] true}
+{/if}
+{if count($crumbs)}
+	<nav class="breadcrumb fs-1 underline italic c-mu {$breadcrumbsClass} _breadcrumbs{if $templateOptions['section'] === false} hidden{/if}" aria-label="breadcrumb"{if $templateOptions['section'] === false}{/if}>
+		<ol{if $templateOptions['microdata']} itemscope itemtype="http://schema.org/BreadcrumbList"{/if}>
+			{foreach $crumbs as $crumb}
+				{if $iterator->isFirst()}<li{if $templateOptions['microdata']} itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem"{/if}><a href="{$crumb->link}" class="c-mu" title="{$crumb->name}"{if $templateOptions['microdata']} itemprop="item"{/if}{if $templateOptions['section'] === false}{/if}><i class="fa fa-home fa-lg" aria-hidden="true"></i><meta n:if="$templateOptions['microdata']" itemprop="name" content="{$crumb->name}"></a><meta n:if="$templateOptions['microdata']" itemprop="position" content="{$iterator->counter-1}"></li>
+				{elseif !$iterator->isLast()}<li{if $templateOptions['microdata']} itemprop="itemListElement" itemscope itemtype="http://schema.org/ListItem"{/if}><a href="{$crumb->link}" class="c-mu"{if $templateOptions['microdata']} itemprop="item"{/if}{if $templateOptions['section'] === false}{/if}><span n:tag-if="$templateOptions['microdata']" itemprop="name">{$crumb->name}</span></a><meta n:if="$templateOptions['microdata']" itemprop="position" content="{$iterator->counter}"></li>
+				{else}
+					<li aria-current="page">{$crumb->name}</li>
+				{/if}
+			{/foreach}
+		</ol>
+	</nav>
+{/if}

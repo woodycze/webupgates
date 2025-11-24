@@ -1,0 +1,23 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $imgLazy => true}
+{default $short_desc_trim => 80}
+{if (isset($imgPosition) && $imgPosition == 'left') || $templateOptions['cols_uni']}
+	{var $imgPosition 'float-l mr-2'}
+{else}
+	{var $imgPosition 'float-r ml-2'}
+{/if}
+{if $article->hasDetail}
+	<a href="{$article->link}" class="lgi lgi-1 lgi-a{if $iterator->isFirst()} pt-3{/if}{if $iterator->isLast()} pb-3{/if}{if $active_item_id == $item_id} active{/if} abi-{$iterator->counter}{if $iterator->counter > $sni} hidden{/if} SNIitem">
+{else}
+	<a class="lgi lgi-1{if $iterator->isFirst()} pt-3{/if}{if $iterator->isLast()} pb-3{/if}{if $active_item_id == $item_id} active{/if} adv-{$iterator->counter}{if $iterator->counter > $sni} hidden{/if} SNIitem">
+{/if}
+	{if $article->image_id}
+		{img $article->image_id, lazy => $imgLazy, max_width => 80, class => 'my-1 article-img-fluid-xs img-thumbnail '.$imgPosition, image_title => $article->image_title, title => $article->title}
+	{/if}
+	<span class="lgi-heading{if $article->short_description} mb-1{/if} d-block fw">{$article->title}</span>
+	<span class="lgi-text{if $active_item_id != $item_id} c-mu{/if} d-block">{!$article->short_description|striptags|trim:$short_desc_trim}</span>
+</a>

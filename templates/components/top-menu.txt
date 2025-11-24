@@ -1,0 +1,60 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $last_top_category => false}
+{default $top_category_number => 0}
+{default $top_categories_count => 0}
+{default $isFirst => false}
+{foreach $tree as $category}
+	{if $category->parent_id == 1}
+		{var $top_categories_count $top_categories_count+1}
+	{/if}
+{/foreach}
+{block #desktopMenu}
+	{var $max_level 3}
+	{if count($tree)}
+		{if $level == 1}
+			<ul class="navbar-nav navbar-menu active-line ac-r max-w-xxl _top_menu Menu ReOpenMenu DelayedView SubmenuFromTop">
+		{else}
+			{if $level != 2}
+				<ul class="dropdown-menu{if $level >= 2} td-n _top_menu_ln{/if}{if $level == 3} dropdown-menu-static navbar-dropdown-2 tm-text{/if}" aria-labelledby="ct_{$category->category_id}">
+			{else}
+				<ul class="dropdown-menu dropdown-wh jc-c sh-lg navbar-dropdown-1 rem-3 pl-xl-5 pr-xl-5 nd-mega _top_menu_l2 c-pr" aria-labelledby="ct_{$category->category_id}">
+			{/if}
+		{/if}
+			{foreach $tree as $category}
+				{var $menuClass ''}
+				{if $level == 1}
+					{if $category->parent_id == 1 && !$top_into_left_yn}
+						{if $top_menu_disabled_mobile}
+							{var $menuClass 'd-none d-xl-list-item '.$menuClass}
+						{/if}
+						{var $top_category_number $top_category_number+1}
+						{if $top_categories_count == $top_category_number}
+							{var $last_top_category true}
+						{/if}
+					{/if}
+					{if $category->parent_id == 2 && !$left_into_top_yn}
+						{var $menuClass 'd-xl-none'}
+						{if $left_menu_disabled_mobile}
+							{var $menuClass 'd-none '.$menuClass}
+						{/if}
+						{var $last_top_category false}
+					{/if}
+					{if $category->parent_id == 2 && $left_into_top_yn && $iterator->isLast()}
+						{var $last_top_category true}
+					{/if}
+					{if $iterator->isFirst()}
+						{var $firstCatMenu $category->parent_id}
+					{elseif $category->parent_id != $firstCatMenu && !($top_menu_disabled_mobile || $left_menu_disabled_mobile)}
+						<li class="nav-item-divider mb-3 d-xl-none"></li>
+						{var $firstCatMenu $category->parent_id}
+					{/if}
+				{/if}
+				<li class="{if $level == 1} nav-item{elseif $level == 2} divider d-xl-flex flex-column p-xl-3 tm-sub{/if}{if $level >= 2 && count($category->childs)} dropdown ResetShow{/if} ct-{$category->target_category_id} {$menuClass}" data-target-category="{$category->category_id}"{if ($level == 1) && count($category->childs) && !$isFirst}{var $isFirst true}{/if}><span n:if="($level == 2)" class="cursor-pointer pb-2 tm-img" data-href="{$category->url}"{if $category->blank_yn} data-target="_blank"{/if}>{if $category->image_id}{img $category->image_id, lazy => true, max_width => 140, max_height => 140, class => 'img-thumbnail', lazy_class => 'CatImgLazy', image_title => $category->name}{/if}</span><a href="{$category->url}" id="ct_{$category->category_id}" class="{if $level == 1}nav-link fw {elseif $level == 2} tm-sub-h {/if}{if $category->open}fw open {/if}{if $category->active || ($level == 1 && $category->open)}active {/if}{if count($category->childs)}dropdown-toggle {/if}{if $level >= 2}dd-i d-block {/if}TM"{if $category->blank_yn} target="_blank" rel="noopener"{/if} aria-haspopup="true" aria-expanded="false">{$category->name}<span n:if="$category->active" class="sr-only">({_'current'})</span><i n:if="count($category->childs) && $level == 1" class="caret"></i></a><a n:if="count($category->childs) && $level < $max_level" href="#" class="{if $level == 1}nav-link {/if}dd-i nav-arrow rotate-n ScLink"><i class="fa fa-angle-down" aria-hidden="true"></i></a>{if $level < $max_level}{include #desktopMenu tree => $category->childs, level => $level + 1}{/if}</li>
+			{/foreach}
+		</ul>
+	{/if}
+{/block}

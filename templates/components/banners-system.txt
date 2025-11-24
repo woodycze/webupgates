@@ -1,0 +1,91 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $first => false}
+{if (($first && $homepage && !$templateOptions['page_top_hp']) || ($first && !$homepage && !$templateOptions['page_top'])) || !$first}
+	{default $file => 'banners.phtml'}
+	{default $id => false}
+	{default $idCont => 'cont'}
+	{default $idCol => 'col'}
+	{if $type == 'category'}
+		{var $idCont 'cont_'.$category->meta->cont}
+		{var $idCol 'col_'.$category->meta->col}
+	{elseif $type == 'product'}
+		{var $idCont 'cont_'.$product->meta->cont}
+		{var $idCol 'col_'.$product->meta->col}
+	{elseif $type == 'article'}
+		{var $idCont 'cont_'.$article->meta->cont}
+		{var $idCol 'col_'.$article->meta->col}
+	{elseif $type == 'new' && $new->meta->cont}
+		{var $idCont 'cont_'.$new->meta->cont}
+		{var $idCol 'col_'.$new->meta->col}
+	{elseif $type == 'page-advice' && $advice->meta->cont}
+		{var $idCont 'cont_'.$advice->meta->cont}
+		{var $idCol 'col_'.$advice->meta->col}
+	{elseif $type == 'order-cart'}
+		{var $idCont 'cont_cart'}
+		{var $idsHeight => 'min-h-9 min-h-sm-4'}
+	{elseif $type == 'order-shipment'}
+		{var $idCont 'cont_shipment'}
+		{var $idCol 'col_shipment'}
+	{elseif $type == 'order-checkout'}
+		{var $idCont 'cont_checkout'}
+		{var $idCol 'col_checkout'}
+	{elseif $type == 'customer-view' || $type == 'customer-history' || $type == 'customer-rating' || $type == 'customer-rating-detail' || $type == 'customer-communication' || $type == 'customer-favourites' || $type == 'customer-hitory-detail' || $type == 'customer-profile'}
+		{var $idCont 'cont_account'}
+		{var $idCol 'col_account'}
+	{/if}
+	{if $templateOptions['col_content'] == 'column'}
+		{if $widgets['banner']->exists($idCol)}
+			{control banner id => $idCol, templateFile => $file, templateOptions => extend($templateOptions, ['content' => 'column'])}
+		{elseif $widgets['banner']->exists('col')}
+			{control banner id => 'col', templateFile => $file, templateOptions => extend($templateOptions, ['content' => 'column'])}
+		{/if}
+	{else}
+		{var $endDiv false}
+		{if $id == 'cover_1' && $widgets['banner']->exists('cover_1')}
+			{if $templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'}
+				<div class="section x bg-de lrs bic-bnr">
+					<div class="container container-xs-0 max-w-fluid">
+			{elseif $templateOptions['section'] == 'advanced'}
+				<div class="section bg bg-wh lrs bic-bnr pt-0 pb-0">
+					<div class="container container-xs-0 pr-0 pl-0 max-w-fluid">
+			{/if}
+			{var $endDiv true}
+		{elseif $id == 'cover_2' && $widgets['banner']->exists('cover_2')}
+			{if $templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'}
+				<div class="section x bg-de lrs bic-bnr">
+					<div class="container container-xs-0 max-w-fluid">
+			{elseif $templateOptions['section'] == 'advanced'}
+				<div class="section bg bg-wh lrs bic-bnr in-dib pt-0 pb-0 ra-tl-s-0 ra-tr-s-0 ra-br-s-0 ra-bl-s-0">
+					<div class="container container-xs-0 pl-0 pr-0 max-w-fluid">
+			{/if}
+			{var $endDiv true}
+		{elseif $widgets['banner']->exists($id) || $widgets['banner']->exists($idCont) || $widgets['banner']->exists('cont')}
+			{if $templateOptions['body'] == 'clear' && $templateOptions['page_top_hp']}
+				<div class="section x bg-de lrs bic-bnr pt-5 pb-0 bnr-cont">
+			{elseif $templateOptions['body'] == 'clear'}
+				<div class="section x bg-de lrs bic-bnr pb-5 bnr-cont">
+			{elseif $templateOptions['section'] == 'clear'}
+				<div class="section x bg-de lrs bic-bnr mt-n5 mt-sm-0 pb-5 bnr-cont-clear">
+			{elseif $templateOptions['section'] == 'advanced'}
+				<div class="section bg bg-wh lrs bic-bnr pt-5 pb-0 pt-xs-only-0 bnr-cont">
+			{/if}
+				<div class="container container-xs-0">
+			{var $endDiv true}
+		{/if}
+		{if $id}
+			{control banner id => $id, templateFile => $file, templateOptions => $templateOptions}
+		{elseif $widgets['banner']->exists($idCont)}
+			{control banner id => $idCont, templateFile => $file, templateOptions => extend($templateOptions, ['content' => 'cont'])}
+		{elseif $widgets['banner']->exists('cont')}
+			{control banner id => 'cont', templateFile => $file, templateOptions => extend($templateOptions, ['content' => 'cont'])}
+		{/if}
+		{if $endDiv}
+				</div>
+			</div>
+		{/if}
+	{/if}
+{/if}

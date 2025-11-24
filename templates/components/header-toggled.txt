@@ -1,0 +1,74 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $logo => true}
+{default $hdr_logo_toggle => true}
+{default $logo_class => false}
+{default $logo_margin => true}
+{default $phone => true}
+{default $email => true}
+@{default $icons => true}
+@{default $icons_tag => 'nav'}
+@{default $icons_fixed => false}
+{default $search_class => false}
+{default $search_form => true}
+@{default $search_icon => true}
+{default $search_clear => false}
+{default $search_fixed => false}
+{default $search_tablet_only => false}
+@{default $top_menu_toggle => true}
+@{default $user_cart_toggled => true}
+@{default $lg => false}
+@{if $icons_fixed}
+	@{var $snippetNameBasket 'basketFixedAjax'}
+	@{var $snippetNameCompare 'compareListCountAjax3'}
+@{else}
+	@{var $snippetNameBasket 'basketNavbarAjax'}
+	@{var $snippetNameCompare 'compareListCountAjax1'}
+@{/if}
+{if $logo}
+	{include './logo.phtml', logo_class => $logo_class, hdr_logo_toggle => $hdr_logo_toggle, logo_margin => $logo_margin}
+{/if}
+@{if $icons}
+	<{$icons_tag} class="{if $lg}d-none d-xl-flex{else}d-flex{if $icons_fixed} ft-only{else} d-xl-none{/if}{/if} ai-c ml-auto nt-icons">
+		<a n:if="$search_icon && !$locked_for_unregistered_yn" href="{if $templateOptions['cols_fixed']}#menuCollapse{else}#searchCollapse{/if}" class="navbar-toggler search-toggle NoScroll{ifCurrent :Search:default} active{else} collapsed{/if} _hdr_srch HdrSrch" data-toggle="collapse" aria-controls="menuCollapse" aria-expanded="{if $type == 'search'}true{else}false{/if}" aria-label="{_'Search'}" rel="nofollow"><i class="fa fa-search fa-lg" aria-hidden="true"></i><span class="sr-only">{_'Search'}</span></a>
+		{include './languages.phtml', typeTemplate => 'tablet', icons_fixed => $icons_fixed}
+		<a n:if="$phone && $owner->phone" href="tel:{$owner->phone|replace:' ':''}" class="navbar-toggler d-none d-md-flex nt-phone NoScroll" title="{_'Phone'}"><i class="fa fa-phone fs-4"{if $owner->phone} data-toggle="tooltip" title="{$owner->phone}"{/if} aria-hidden="true"></i></a>
+		<a n:if="$email && $owner->email" href="mailto:{$owner->email}" class="navbar-toggler d-none d-md-flex nt-email NoScroll" title="{_'Email'}"><i class="fa fa-envelope-o fs-4"{if $owner->email} data-toggle="tooltip" title="{$owner->email}"{/if} aria-hidden="true"></i></a>
+		{snippet $snippetNameCompare span}<a n:if="$allow_yn->shop && $comparelist_count > 0" href="{link $compare_link}" class="navbar-toggler mr-2 d-none d-md-flex nt-compare NoScroll {ifCurrent :Compare:view} active{/if}" title="{_'Go to compare list'}" rel="nofollow"><i class="fa fa-balance-scale fs-4" aria-hidden="true"></i><span class="sr-only">{_'Go to compare list'}</span>{if $comparelist_count}<span class="badge badge-sticker fg bg-so sh-sm">{$comparelist_count}</span>{/if}{ifCurrent :Compare:view}<span class="sr-only">({_'current'})</span>{/if}</a>{/snippet}
+		@{if $allow_yn->shop && $cart_enable && !$locked_for_unregistered_yn}
+			<div class="dropdown mr-2 mr-sm-3">
+				{snippet $snippetNameBasket}
+					<a href="{link :Order:cart}" class="navbar-toggler nt-cart-ico{if $user_cart_toggled} dropdown-toggle{/if}" title="{_'Go to Cart'}"{if $user_cart_toggled} data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"{/if} rel="nofollow"><i class="fa fa-shopping-cart fa-lg" aria-hidden="true"></i><span class="sr-only">{_'Go to Cart'}</span><span class="badge badge-sticker badge-toggle fg bg-so sh-sm BasketTotalQuantity" title="{$basketTotalQuantity} {_'items', $basketTotalQuantity}">{$basketTotalQuantity}</span></a>
+					{if $user_cart_toggled}
+						{include './user-cart.phtml', orientationLeft => true, isIcon => true}
+					{/if}
+				{/snippet}
+			</div>
+		@{/if}
+		<a n:if="$top_menu_toggle && !$locked_for_unregistered_yn" href="#menuCollapse" class="d-xl-none navbar-toggler nt-menu NoScroll" data-toggle="collapse" aria-controls="menuCollapse" aria-expanded="false" aria-label="{_'Open menu'}" rel="nofollow"><i class="fa fa-bars fa-lg" aria-hidden="true"></i><span class="sr-only">{_'Open menu'}</span></a>
+	</{$icons_tag}>
+@{/if}
+{if !$locked_for_unregistered_yn}
+	<div n:tag-if="$search_form && !$search_clear" id="searchCollapse" class="w-100 max-w-md collapse{if $type == 'search'} show{/if} SearchShow" role="search" aria-expanded="{if $type == 'search'}true{else}false{/if}">
+		<div n:if="$search_form" class="{if $search_clear}w-100 max-w-xs d-none d-xl-block search-input{else}py-2 pt-xl-0 pb-xl-4{/if}{if $search_class} {$search_class}{/if}">
+			<div class="input-group frmsearchForm-wrap sh-xl ca-l bo-t-s-2 bo-l-s-2 bo-b-s-2 bo-r-s-2" role="search"{if !($search_form && !$search_clear)}{/if}>
+				<span class="input-group-append input-group-append-ico">
+					{if $search_clear}
+						<button class="btn btn-clear btn-sm frmsearchForm-search" type="submit" name="search" title="{_'Search'}" data-url="{link Search:Default phrase => 'placeholder'}"><i class="fa fa-search" aria-hidden="true"></i></button>
+					{else}
+						{if $search_tablet_only}
+							<button class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm frmsearchForm-search" type="submit" name="search" title="{_'Search'}" data-url="{link Search:Default phrase => 'placeholder'}">
+						{else}
+							<button class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm frmsearchForm-search" type="submit" name="search" title="{_'Search'}" data-url="{link Search:Default phrase => 'placeholder'}">
+						{/if}
+								<i class="fa fa-search d-sm-none" aria-hidden="true"></i><span class="d-none d-sm-inline">{_'Search'}</span></button>
+					{/if}
+				</span>
+				<input{if isset($phrase) && $phrase} value="{$phrase}"{/if} class="form-control pr-5 frmsearchForm-phrase" type="search" name="phrase" placeholder="{if !TextFieldsService::_empty('search-input-text', $language_id)}{_'search-input-text'}{else}{_'Search'}{/if}" aria-label="{_'Search'}" data-products-header="{_'Products'}" data-categories-header="{_'Categories'}" data-articles-header="{_'Articles'}" data-products-url="{link Search:suggest}?type=products&amp;phrase=%QUERY" data-categories-url="{link Search:suggest}?type=categories&amp;phrase=%QUERY" data-articles-url="{link Search:suggest}?type=articles&amp;phrase=%QUERY" data-no_item="{_'No item'}" data-loading="{_'Loading'}" data-show_all="{_'Show all results'}">
+			</div>
+		</div>
+	</div>
+{/if}

@@ -1,0 +1,39 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $container => true}
+{default $structure => 'hdr_logo_toggle'}
+{default $navbar_brand_class => ''}
+{default $logo_class => ''}
+{default $textheader => true}
+{default $logo_margin => true}
+{default $max_width => 400}
+{default $max_height => 64}
+{default $bigger_height => false}
+{if $bigger_height}
+	{var $max_height 109}
+{/if}
+{if $container}
+	<div class="navbar-brand d-flex ai-c {$navbar_brand_class}">
+{/if}
+	{if $structure == 'hdr_logo_toggle'}
+		<a href="{href homepage}" class="td-n {$logo_class} sht-0 sh-0 ra-tl-s-3 ra-bl-s-3 ra-tr-s-3 ra-br-s-3" title="{_'Home'}">
+	{elseif $structure == 'hdr_3'}
+		<a href="{href homepage}" class="navbar-brand td-n b bg-wh ta-c pt-2 pr-4 pb-2 pl-4 ra-br-s-2 ra-bl-s-2 w-100 d-inline-flex sh-md jc-c ai-c" title="{_'Home'}">
+		{var $max_width 225}
+	{else}
+		<a href="{href homepage}" class="td-n {$logo_class}" title="{_'Home'}">
+	{/if}
+		{if is_null($logoFileId)}
+			<span class="text-logo{if strlen($logoText) > 13} text-logo-long{/if}{if !$bigger_height} tl-md{/if} h-1 mb-0 c-inv pos-r ws-n">{$logoText}</span>
+		{else}
+			{img $logoFileId, max_width => $max_width, max_height => $max_height, class => 'img-fluid-2 img-logo', image_title => $seo->title}
+		{/if}
+	</a><div n:if="$textheader && !TextFieldsService::_empty('textheader-logo', $language_id)" class="mb-all-0 ta-l ml-3 lh-sm c-mu textheader-logo-h-t _hdr_loar">{!_'textheader-logo'}</div>
+		<h1 n:if="$homepage && isset($category) && isset($category->h1_under_logo_yn) && $category->h1_under_logo_yn" class="fs-0 pos-a">{$category->title}</h1>
+		<div n:if="$logo_margin" class="pr-2 pr-sm-4 navbar-lg-cont"></div>
+{if $container}
+	</div>
+{/if}

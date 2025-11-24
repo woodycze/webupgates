@@ -1,0 +1,256 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+ *}
+@{var $templateOptions['col_left_menu'] false}
+@{var $templateOptions['cols_right'] true}
+{var $templateOptions['col_account'] true}
+{var $templateOptions['col_help'] true}
+{var $templateOptions['col_articles-list'] false}
+@{block #columnRightMain}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Customer account', translator => true, templateOptions => $templateOptions}
+	{include '../components/tabs-account.phtml', activeTab => 'profile'}
+	{include '../components/page-translation.phtml', page => 'profile'}
+	<div class="section x b bg-de">
+		<div class="container max-w-xl">
+			{form customerEditForm class => "container ta-l max-w-lg form-horizontal dynamic-form"}
+				<div class="form-row form-group has-required cap-1">
+					<label for="frmcustomerEditForm-firstname" class="col-md-8 col-form-label">{_'First name'}</label>
+					<div class="col-md-16">{input firstname class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group has-required cap-2">
+					<label for="frmcustomerEditForm-surname" class="col-md-8 col-form-label">{_'Surname'}</label>
+					<div class="col-md-16">{input surname class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group has-required cap-3">
+					<label for="frmcustomerEditForm-invoice_street" class="col-md-8 col-form-label">{_'Street and number'}</label>
+					<div class="col-md-16">{input invoice_street class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group has-required cap-4">
+					<label for="frmcustomerEditForm-invoice_city" class="col-md-8 col-form-label">{_'City'}</label>
+					<div class="col-md-16">{input invoice_city class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group has-required cap-5">
+					<label for="frmcustomerEditForm-invoice_zip" class="col-md-8 col-form-label">{_'ZIP'}</label>
+					<div class="col-sm-8 col-md-6">{input invoice_zip class => "form-control"}</div>
+				</div>
+				<div n:if="!in_array($language_actual, $disabled_states)" class="form-row form-group cap-6">
+					<label for="frmcustomerEditForm-invoice_state" class="col-md-8 col-form-label">{_'State/Prov.'}</label>
+					<div class="col-md-16">{input invoice_state class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group has-required cap-7">
+					<label for="frmcustomerEditForm-invoice_country_id" class="col-md-8 col-form-label">{_'Country'}</label>
+					<div class="col-md-16">{input invoice_country_id class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group has-required cap-8">
+					<label for="frmcustomerEditForm-email" class="col-md-8 col-form-label">{_'Email'}</label>
+					<div class="col-md-16">
+						<div class="input-group"><div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-envelope" aria-hidden="true"></i></span></div>{input email class => "form-control", placeholder => "@"}</div>
+					</div>
+				</div>
+				<div class="form-row form-group has-required cap-9">
+					<label for="frmcustomerEditForm-phone" class="col-md-8 col-form-label">{_'Phone'}</label>
+					<div class="col-md-16">
+						<div class="input-group"><div class="input-group-prepend"><span class="input-group-text"><i class="fa fa-phone" aria-hidden="true"></i></span></div>{input phone class => "form-control"}</div>
+					</div>
+				</div>
+				<div class="form-row form-group cap-10">
+					<label for="frmcustomerEditForm-messangers" class="col-md-8 col-form-label">{_'IM'}</label>
+					<div class="col-md-16">{input messangers class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group cap-11">
+					<label for="frmcustomerEditForm-nick" class="col-md-8 col-form-label">{_'Nick'}</label>
+					<div class="col-md-16">{input nick class => "form-control"}</div>
+				</div>
+				<hr class="my-4">
+				<div class="form-row form-group cap-12">
+					<div class="col-md-8 checkbox-offset"></div>
+					<div class="col-md-16">
+						<div class="custom-control custom-checkbox">
+							{input company_yn_checkbox, class => 'custom-control-input'}
+							<label class="custom-control-label{if !$allow_only_companies_registration} collapsed{/if}"{if !$allow_only_companies_registration} data-toggle="collapse" data-target="#CompanyDataChange" aria-controls="CompanyDataChange"{/if} for="frmcustomerEditForm-company_yn_checkbox">{_'Company data'}</label>
+						</div>
+					</div>
+				</div>
+				<div id="CompanyDataChange" class="collapse{if $company_yn} show{/if} cap-13">
+					<div class="form-row form-group has-required cap-13-2">
+						<label for="frmcustomerEditForm-ico" class="col-md-8 col-form-label">{_'Company ID'}</label>
+						<div class="col-md-16">
+							{if $language_actual == 'cz'}
+								<div class="input-group">
+							{/if}
+							{input ico class => "form-control SearchCompanyIco"}
+							{if $language_actual == 'cz'}
+									<span class="input-group-append"><a href="#" class="btn btn-sm fg bg-de SearchCompany NoScroll" role="button" data-notfound-message="{_'Your company ID was not found.'}" data-deseigner="__button-de"><i class="fa fa-search mr-i" aria-hidden="true"></i>{_'Search in Ares'}</a></span>
+								</div>
+							{/if}
+						</div>
+					</div>
+					<div class="form-row form-group cap-13-3">
+						<label for="frmcustomerEditForm-dic" class="col-md-8 col-form-label">{_'VAT number'}</label>
+						<div class="col-md-16">{input dic class => "form-control"}</div>
+					</div>
+					<div class="form-row form-group has-required cap-13-1">
+						<label for="frmcustomerEditForm-company" class="col-md-8 col-form-label">{_'Company'}</label>
+						<div class="col-md-16">{input company class => "form-control"}</div>
+					</div>
+					<div n:if="$vat_payer_yn || $allow_purchase_without_vat_yn" class="form-row form-group cap-13-4">
+						<div class="col-md-8 checkbox-offset"></div>
+						<div class="col-md-16">
+							<div class="custom-control custom-checkbox">
+								{input vat_payer_yn, class => 'custom-control-input VerifyVatPayer'}
+								<label class="custom-control-label" for="frmcustomerEditForm-vat_payer_yn">{_'VAT payer'}</label>
+							</div>
+						</div>
+					</div>
+				</div>
+				<hr class="my-4">
+				<h3 class="cap-15-head">{_'Delivery addresses'}</h3>
+				<div class="mt-4 cap-15">
+					{input add_new_address}
+					{if isset($delivery_addresses)}
+						{foreach $delivery_addresses as $address_id => $address}
+							<hr n:if="!$iterator->isFirst()" class="my-4">
+							{var $container 'delivery_address_'.$address_id.'-'}
+							<div class="form-row form-group has-required cap-15-{$iterator->counter}-1">
+								<label for="frmcustomerEditForm-{$container}firstname" class="col-md-8 col-form-label">{_'First name'}</label>
+								<div class="col-md-16">{input $container.'firstname' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-{$iterator->counter}-2">
+								<label for="frmcustomerEditForm-{$container}surname" class="col-md-8 col-form-label">{_'Surname'}</label>
+								<div class="col-md-16">{input $container.'surname' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-{$iterator->counter}-3">
+								<label for="frmcustomerEditForm-{$container}street" class="col-md-8 col-form-label">{_'Street and number'}</label>
+								<div class="col-md-16">{input $container.'street' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-{$iterator->counter}-4">
+								<label for="frmcustomerEditForm-{$container}city" class="col-md-8 col-form-label">{_'City'}</label>
+								<div class="col-md-16">{input $container.'city' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-{$iterator->counter}-5">
+								<label for="frmcustomerEditForm-{$container}zip" class="col-md-8 col-form-label">{_'ZIP'}</label>
+								<div class="col-sm-6">{input $container.'zip' class => "form-control"}</div>
+							</div>
+							<div n:if="!in_array($language_actual, $disabled_states)" class="form-row form-group cap-15-{$iterator->counter}-6">
+								<label for="frmcustomerEditForm-{$container}state" class="col-md-8 col-form-label">{_'State/Prov.'}</label>
+								<div class="col-md-16">{input $container.'state' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-{$iterator->counter}-7">
+								<label for="frmcustomerEditForm-{$container}country_id" class="col-md-8 col-form-label">{_'Country'}</label>
+								<div class="col-md-16">{input $container.'country_id' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group cap-15-{$iterator->counter}-8">
+								<label for="frmcustomerEditForm-{$container}company" class="col-md-8 col-form-label">{_'Company'}</label>
+								<div class="col-md-16">{input $container.'company' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group cap-15-{$iterator->counter}-9">
+								<div class="col-md-8 col-form-label"></div>
+								<div class="col-md-16 col-md-offset-8">
+									<a href="{link deleteDeliveryAddress! address_id => $address_id}" role="button" class="btn btn-sm fg bg-wh bov-bl-o-5 bgr-l5 sh-sm"><i class="fa fa-times mr-i" aria-hidden="true"></i>{_'Delete delivery address'}</a>
+								</div>
+							</div>
+						{/foreach}
+						<hr n:if="$delivery_addresses" class="my-4">
+						<div class="form-row form-group cap-15-n">
+							<div class="col-md-8 col-form-label"></div>
+							<div class="col-md-16 col-md-offset-8">
+								<a href="#DeliveryAddressForm" data-toggle="collapse" role="button" class="btn btn-sm fg bg-wh collapsed AddDeliveryAddressButton NoScroll bov-bl-o-5 bgr-l5 sh-sm"><i class="fa fa-plus mr-i" aria-hidden="true"></i>{_'Add new delivery address'}</a>
+							</div>
+						</div>
+						<div id="DeliveryAddressForm" class="collapse">
+							{var $container 'delivery_address_new-'}
+							<div class="form-row form-group has-required cap-15-n-1">
+								<label for="frmcustomerEditForm-{$container}firstname" class="col-md-8 col-form-label">{_'First name'}</label>
+								<div class="col-md-16">{input $container.'firstname' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-n-2">
+								<label for="frmcustomerEditForm-{$container}surname" class="col-md-8 col-form-label">{_'Surname'}</label>
+								<div class="col-md-16">{input $container.'surname' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-n-3">
+								<label for="frmcustomerEditForm-{$container}street" class="col-md-8 col-form-label">{_'Street and number'}</label>
+								<div class="col-md-16">{input $container.'street' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-n-4">
+								<label for="frmcustomerEditForm-{$container}city" class="col-md-8 col-form-label">{_'City'}</label>
+								<div class="col-md-16">{input $container.'city' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-n-5">
+								<label for="frmcustomerEditForm-{$container}zip" class="col-md-8 col-form-label">{_'ZIP'}</label>
+								<div class="col-sm-6">{input $container.'zip' class => "form-control"}</div>
+							</div>
+							<div n:if="!in_array($language_actual, $disabled_states)" class="form-row form-group cap-15-n-6">
+								<label for="frmcustomerEditForm-{$container}state" class="col-md-8 col-form-label">{_'State/Prov.'}</label>
+								<div class="col-md-16">{input $container.'state' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group has-required cap-15-n-7">
+								<label for="frmcustomerEditForm-{$container}country_id" class="col-md-8 col-form-label">{_'Country'}</label>
+								<div class="col-md-16">{input $container.'country_id' class => "form-control"}</div>
+							</div>
+							<div class="form-row form-group cap-15-n-8">
+								<label for="frmcustomerEditForm-{$container}company" class="col-md-8 col-form-label">{_'Company'}</label>
+								<div class="col-md-16">{input $container.'company' class => "form-control"}</div>
+							</div>
+							<div class="clearfix"></div>
+						</div>
+					{/if}
+				</div>
+				<hr class="my-4">
+				<h3 class="cap-16-head">{_'Change password'}</h3>
+				<div class="form-row form-group mt-4 cap-16">
+					<label for="frmcustomerEditForm-old_password" class="col-md-8 col-form-label">{_'Old password'}</label>
+					<div class="col-md-16">{input old_password class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group mt-4 cap-17">
+					<label for="frmcustomerEditForm-new_password" class="col-md-8 col-form-label">{_'New password'}</label>
+					<div class="col-md-16">{input new_password class => "form-control"}</div>
+				</div>
+				<div class="form-row form-group cap-18">
+					<label for="frmcustomerEditForm-new_password_confirmation" class="col-md-8 col-form-label">{_'Confirm new password'}</label>
+					<div class="col-md-16">{input new_password_confirmation class => "form-control"}</div>
+				</div>
+				<hr class="my-4">
+				<h3 class="cap-19-head">{_'Agreements'}</h3>
+				<div class="form-row form-group mt-4 mb-2 cap-19">
+					<div class="col-md-8 checkbox-offset"></div>
+					<div class="col-md-16">
+						<div class="custom-control custom-checkbox">
+							{input newsletter_yn value => "0", class => 'custom-control-input'}
+							<label class="custom-control-label" for="frmcustomerEditForm-newsletter_yn">{_'Send newsletters'}</label>
+						</div>
+					</div>
+				</div>
+				{foreach $presenter['customerEditForm']['agreements']->components as $agreement}
+					<div class="form-row form-group mb-2 cap-{$iterator->counter + 19}">
+						<div class="col-md-8 checkbox-offset"></div>
+						<div class="col-md-16">
+							{if $agreement->getOption('type') == 'checkbox'}
+								<div class="custom-control custom-checkbox">
+									{input 'agreements.agreement_'.$agreement->getOption('agreement_id'), class => 'custom-control-input'}
+									{label 'agreements.agreement_'.$agreement->getOption('agreement_id'), class => 'custom-control-label'}
+								</div>
+							{elseif $agreement->getOption('type') == 'html'}
+								{!$agreement->control->getValue()}
+							{/if}
+						</div>
+					</div>
+				{/foreach}
+				<hr class="my-5">
+				<div class="form-row form-group cap-sv">
+					<div class="col-md-8"></div>
+					<div class="col-md-16">
+						<button type="button" name="formSendButton" class="btn fg bg-pr bov-wh-o-20 bgr-l1 btn-xl sh-sm">{_'Save'}</button> {input save class => "hidden"}
+					</div>
+				</div>
+				<p class="mt-5"><i class="fa fa-info-circle fa-lg mr-i" aria-hidden="true"></i>{_'Highlighted fields are required.'}</p>
+			{/form}
+		</div>
+	</div>
+@{/block}

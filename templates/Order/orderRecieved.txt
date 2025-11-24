@@ -1,0 +1,50 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{if $lastOrder}
+		{include '../components/page-translation.phtml', page => 'order-recieved'}
+		<div class="section x bg-de">
+			<div class="container">
+				<section class="alert {if in_array($lastOrder->order_status_type, array('PaymentFailed','PaymentCanceled','PaymentInProcess'))}alert-wa{else}alert-su{/if} mb-5 py-5">
+					<div class="max-w-lg ca-c-v">
+						{if in_array($lastOrder->order_status_type, array('PaymentFailed','PaymentCanceled','PaymentInProcess'))}
+							<div class="pb-5">
+								<h2 n:if="$lastOrder->order_status_type != 'PaymentInProcess'" class="h-1 mt-1 mb-0" aria-hidden="true"><i class="fa fa-frown-o fs-6"></i></h2>
+								<h1 class="mb-2">{$lastOrder->status}!</h1>
+							</div>
+						{else}
+							<h2 class="h-1 mt-1 mb-0" aria-hidden="true"><i class="fa fa-smile-o fs-6"></i></h2>
+							<h1 class="mb-2">{_'Order received'}</h1>
+						{/if}
+						<p>{_'Your order has been successfully received. Order Receipt Acknowledgement will hase been sent to your email'} <a href="mailto:{$lastOrder->email}">{$lastOrder->email}</a>.</p>
+						{if $lastOrder->payment_type == 'command' && $lastOrder->show_command_information_yn}
+							<h4 class="mt-4">{_'Data for the payment of transfer'}</h4>
+							<p class="orr-amount"><label>{_'Amount'}:</label> <strong>{$lastOrder->order_total_currency}</strong></p>
+							<p n:if="$bankAccount->bank_account" class="orr-acc-num"><label>{_'Bank account number'}:</label> <strong>{$bankAccount->bank_account}{if $bankAccount->bank_symbol} / {$bankAccount->bank_symbol}{/if}</strong></p>
+							<p class="orr-vs"><label>{_'Variable symbol'}:</label> <strong>{$lastOrder->variable_symbol}</strong></p>
+							<p n:if="$bankAccount->bank_specific_symbol" class="orr-ss"><label>{_'Specific symbol'}:</label> <strong>{$bankAccount->bank_specific_symbol}</strong></p>
+							<p n:if="$bankAccount->iban" class="orr-iban"><label>{_'IBAN'}:</label> <strong>{$bankAccount->iban}</strong></p>
+							<p n:if="$bankAccount->swift" class="orr-swift"><label>{_'SWIFT'}:</label> <strong>{$bankAccount->swift}</strong></p>
+							<p n:if="$qrPayment"><span class="d-block ta-c">{!$qrPayment}<br> {_'QR payment'}</span></p>
+						{/if}
+						<div class="pt-5 pb-2 orr-acc-btn">
+							{if in_array($lastOrder->order_status_type, array('PaymentFailed','PaymentCanceled')) && $isPaymentGateway}
+								<a href="{link orderPayment! token => $lastOrder->token}" class="btn btn-lg fg bg-se bov-wh-o-20 bgr-l1 sh-sm d-block d-sm-inline-flex mr-sm-4 mb-4 mb-sm-0" role="button">{_'Pay order'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a>
+							{/if}
+							{if $customer->loggedIn}
+								<a href="/{$language_id}/customer" class="btn btn-lg fg bg-de d-block d-sm-inline-flex" role="button">{_'Your account'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a>
+							{else}
+								<a href="/{$language_id}/customer/history-detail/{$lastOrder->uuid}" class="btn btn-lg fg bg-de d-block d-sm-inline-flex" role="button">{_'Order detail'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a>
+							{/if}
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	{/if}
+@{/block}
+{block #conversionCodes}{conversionCodesOrder}{/block}

@@ -1,0 +1,60 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $headerTemplate => false}
+{default $classMaxWidth => false}
+{default $hidden => false}
+{default $breadcrumbs_yn => true}
+{default $breadcrumbs_template => null}
+{default $section => true}
+{if $hidden}
+	{var $section false}
+{/if}
+{default $breadcrumbs_only => false}
+{default $headerDesc => ''}
+{default $translator => false}
+{default $escape => false}
+{var $ShowContent false}
+{if !$breadcrumbs_only}
+	{if $hidden}
+		<header class="hidden">
+	{elseif $headerTemplate == 'pg-hdr-1-md'}
+		<header class="section x b bg-de lrs d-lg-none lct-block _pg_hdr">
+	{else}
+		<header class="section x b bg-de lrs _pg_hdr">
+	{/if}
+		{if $classMaxWidth}
+			<div class="container {$classMaxWidth}">
+		{else}
+			<div class="container max-w-xl">
+		{/if}
+	{var $ShowContent true}
+{/if}
+{if $ShowContent || $breadcrumbs_only}
+				{control breadcrumbs templateOptions => extend($templateOptions, ['number' => $breadcrumbs_template, 'section' => $section])}
+	{if !$breadcrumbs_only}
+				{var $ShowContent1 false}
+				{if $type == 'category' && isset($isProductList) && $isProductList}
+					<h1 class="_h_main bo-b-s-0 is-un" itemprop="name">
+					{var $ShowContent1 true}
+				{elseif $type == 'product'}
+					<h1 class="_h_main bo-b-s-0 is-un" itemprop="name">
+					{var $ShowContent1 true}
+				{elseif $type == 'article'}
+					<h1 class="_h_main bo-b-s-0 is-un" itemprop="name">
+					{var $ShowContent1 true}
+				{else}
+					<h1 class="_h_main bo-b-s-0 is-un" itemprop="name">
+					{var $ShowContent1 true}
+				{/if}
+				{if $ShowContent1}
+						<span n:tag-if="$type == 'product'" class="h1AddVariant">{if $translator}{if $escape}{_$headerText}{else}{!_$headerText}{/if}{else}{if $escape}{$headerText}{else}{!$headerText}{/if}{/if}{!$headerDesc}</span>
+						{if $type == 'category' && isset($isProductList) && $isProductList}<span class="un und-6 mt-2"></span>						{elseif $type == 'product'}<span class="un und-6 mt-2"></span>						{elseif $type == 'article'}<span class="un und-6 mt-2"></span>						{else}<span class="un und-6 mt-2"></span>						{/if}
+					</h1>
+				{/if}
+			</div>
+		</header>
+	{/if}
+{/if}

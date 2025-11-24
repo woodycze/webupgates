@@ -1,0 +1,19 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($whyUs)}
+	{if $templateOptions['section'] == 'advanced'}
+		<div id="whs" class="accordion b bg-de mb-5 ta-l p-mb-last-0 anim-i anim-fade-down _whs bo-t-s-d bo-r-s-d bo-b-s-d bo-l-s-d">
+	{else}
+		<div id="whs" class="accordion b bg-wh mb-5 ta-l p-mb-last-0 anim-i anim-fade-down why-us-box sh-md">
+	{/if}
+		{foreach $whyUs as $whyUsItem}
+			<aside class="card panel anim-i anim-fade-down anim-delay-{=($iterator->counter-1)*200} wu-h-{$iterator->counter}">
+				<header id="wu-h-{$iterator->counter}" class="card-header fs-v">{if $whyUsItem->description}<a href="#wu-{$iterator->counter}" data-toggle="collapse" class="d-flex c-inh jc-b ai-c collapsed NoScroll" aria-expanded="false" aria-controls="wu-{$iterator->counter}" rel="nofollow">{$whyUsItem->title} <span class="float-r{if $whyUsItem->description} ml-i{/if}"><i class="fa fa-angle-down" aria-hidden="true"></i></span></a>{else}{$whyUsItem->title}{/if}</header>
+				<div n:if="$whyUsItem->description" id="wu-{$iterator->counter}" class="panel-collapse collapse" aria-labelledby="wu-h-{$iterator->counter}" data-parent="#whs"><div class="card-body">{!$whyUsItem->description}</div></div>
+			</aside>
+		{/foreach}
+	</div>
+{/if}

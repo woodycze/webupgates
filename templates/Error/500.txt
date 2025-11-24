@@ -1,0 +1,15 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #default}
+	{include '../components/page-header.phtml', headerText => 'Internal server error', translator => true, breadcrumbs_yn => false, templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => '500'}
+	<article class="section x b bg-de">
+		<div class="container ta-c">
+			<div class="h-2 no-item py-0 mb-1"><i class="fa fa-frown-o fs-8" aria-hidden="true"></i></div>
+			{!_'error-500'}
+		</div>
+	</article>
+{/block}

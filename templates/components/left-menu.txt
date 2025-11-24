@@ -1,0 +1,50 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{var $show_menu false}
+{block #leftMenu}
+	{if $show_menu && $menu_yn}
+		{if $templateOptions['content'] == 'sidebar'}
+			<nav class="card-uni lftm">
+		{elseif $templateOptions['cols_uni']}
+			<nav class="card-uni x b bg-pr lftm bo-t-s-1 bo-b-s-1 d-xxl-block pos-s">
+		{else}
+			<nav class="card d-none d-xl-flex lftm bov-wh-o-100 bo-t-s-0 bo-l-s-0 bo-b-s-0 bo-r-s-0 sht-0 pos-r tra-scx-100 tra-trx-11 tra-try-11 fw-r fs-3 sh-md">
+		{/if}
+		{if !$templateOptions['cols_uni']}
+			<header class="card-header b bg-pr bov-wh-o-5">{if isset($dynamic_left_menu) && $dynamic_left_menu}{$title}{else}{_'Choose category'}{/if}</header>
+		{/if}
+		{block #menu}
+			{if count($tree)}
+				{if $level == 1}
+					{if $templateOptions['cols_uni']}
+						<div class="list-group list-group-links active-line ac-r ra-0 left-menu col-left-show">
+					{else}
+						<div class="list-group list-group-links x b bg-wh active-line ac-r left-menu">
+					{/if}
+				{else}
+					<div class="lg-body">
+				{/if}
+				{foreach $tree as $category}
+					<a href="{$category['url']}" class="lgi lgi-a{if $level == 1} lgi-1{/if}{if $level == 1 || $category['active']} fw{/if} lgi-{$level} cl_{$category['category_id']}{if $category->open} fw open{/if}{if $category['active']} fw active{/if}" {if $category["blank_yn"]}target="_blank" rel="noopener"{/if}>{$category['name']}</a>
+					{include #menu tree => $category['childs'], level => $level + 1}
+				{/foreach}
+				{if $level == 1}
+					</div>
+				{else}
+					</div>
+				{/if}
+			{/if}
+		{/block}
+		</nav>
+	{/if}
+{/block}
+{if $templateOptions['cols_uni']}
+	{include #leftMenu show_menu => true}
+{else}
+	{if $depend_yn}
+		{include #leftMenu show_menu => true}
+	{/if}
+{/if}

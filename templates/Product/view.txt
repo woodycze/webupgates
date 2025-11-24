@@ -1,0 +1,27 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $product->meta->body_class}
+@{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => $product->info->title, breadcrumbs_only => true, hidden => true, meta => $product->meta, templateOptions => $templateOptions}
+	<{if $templateOptions['cols_uni']}div{else}article{/if} itemscope itemtype="http://schema.org/Product"><meta itemprop="url" content="{link //this}"><meta n:if="$product->info->ean" itemprop="gtin" content="{$product->info->ean}"><meta n:if="$product->info->code_supplier" itemprop="mpn" content="{$product->info->code_supplier}"><meta n:if="$product->info->unit_name" itemprop="sku" content="{$product->info->unit_name}"><meta n:if="$product->info->code" itemprop="productID" content="{$product->info->code}"><span n:if="$product->info->manufacturer" itemprop="brand" itemscope itemtype="https://schema.org/Brand"><meta itemprop="name" content="{$product->info->manufacturer}"><meta n:if="$product->info->manufacturer_file_id" itemprop="logo" content="{image $product->info->manufacturer_file_id watermark => false}"></span>
+		<div class="page-start"></div>
+		@{include '../components/product-top.phtml', meta => $product->meta, functions => false, templateOptions => $templateOptions}
+		@{include '../components/product-variant-table.phtml', templateOptions => $templateOptions}
+		{include '../components/product-modules.phtml', part => 'set', templateOptions => $templateOptions}
+		<div n:if="!(isset($product->info->archived_yn) && $product->info->archived_yn)" class="section x b bg-de lrs anim product-functions-container">
+			<div class="container max-w-xxl mb-n4">
+				<div class="mb-4 mx-n1 product-functions anim-i anim-fade-up">{include '../components/product-modules.phtml', part => 'functions', templateOptions => $templateOptions, is_in_product_detail => true, favourites_yn => $favourites_yn, classLink => 'px-1'}</div>
+				<div class="mb-4 mx-n1 anim-i anim-fade-up anim-delay-200 share" role="group" aria-label="{_'Share'}">
+					{include '../components/share.phtml', templateOptions => extend($templateOptions, ['section' => false])}
+				</div>
+			</div>
+		</div>
+		@{include '../components/product-bottom.phtml', productTemplate => 1, meta => $product->meta, templateOptions => $templateOptions}
+		{include '../components/product-modules.phtml', part => 'alternative', templateOptions => $templateOptions}
+	</{if $templateOptions['cols_uni']}div{else}article{/if}>
+@{/block}
+{block #conversionCodes}{!$product->meta->conversion_code}{/block}

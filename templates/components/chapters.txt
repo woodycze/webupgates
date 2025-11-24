@@ -1,0 +1,20 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $main_img => false}
+{if count($articles) > 1 && $category->description}
+	{if $main_img}
+		<aside class="d-none d-lg-block mb-5 _chapters">
+	{else}
+		<aside class="d-none d-lg-block mb-5 w-50 float-r ml-5 _chapters">
+	{/if}
+		<h2 class="mt-0 mb-3">{_'Articles'}</h2>
+		<p class="list-group mb-n1">
+			{foreach $articles as $article}
+				<a href="#" data-scroll-id="art-{$iterator->counter}" class="mb-1 i-{$iterator->counter}"><i class="fa fa-bookmark mr-i" aria-hidden="true"></i>{$article->title}</a>
+			{/foreach}
+		</p>
+	</aside>
+{/if}

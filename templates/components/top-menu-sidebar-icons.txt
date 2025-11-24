@@ -1,0 +1,87 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $class_navbar => 'px-2 d-xl-none'}
+{default $class_navbar_item => false}
+{default $class_content => false}
+@{default $class_link => false}
+{default $hide_in_tablet => true}
+{default $close => true}
+{default $phone => true}
+{default $email => true}
+{default $contact_menu => true}
+@{if $templateOptions['cols_fixed']}
+	{default $up_hide => ''}
+	{default $rounded_navbar_item => false}
+	{default $navbar_item_y => 'pt-4 pb-5'}
+	@{default $btn_to_cart => true}
+@{else}
+	{default $up_hide => 'd-xl-none'}
+	{default $rounded_navbar_item => 'ra-0'}
+	{default $navbar_item_y => 'py-4'}
+	@{default $btn_to_cart => false}
+@{/if}
+<div class="navbar flex-nowrap w-100 jc-c ai-c bo-b-s-1 py-0 ovx-h ovy-h active-line ac-b t-m-s-i-tabs {$up_hide}{if $class_navbar} {$class_navbar}{/if}">
+	{include 'languages-sidebar.phtml', typeTemplate => 'sider-top', hide_in_tablet => $hide_in_tablet, templateOptions => $templateOptions}<a n:if="$phone" href="#" title="{_'Phone'}" class="navbar-toggler ac-collapse collapsed {$navbar_item_y}{if $hide_in_tablet} d-md-none {/if}{if $rounded_navbar_item} {$rounded_navbar_item}{/if}{if $class_navbar_item} {$class_navbar_item}{/if}" data-toggle="collapse" data-target="#ts-phone-menu" aria-expanded="false" aria-controls="ts-phone-menu" rel="nofollow"><i class="fa fa-phone fa-lg" aria-hidden="true"></i><span class="sr-only">{_'Phone'}</span></a><a n:if="$email" href="mailto:{$owner->email}" title="{_'Email'}" class="navbar-toggler {$navbar_item_y} navbar-email{if $hide_in_tablet} d-md-none {/if}{if $rounded_navbar_item} {$rounded_navbar_item}{/if}{if $rounded_navbar_item} {$rounded_navbar_item}{/if}{if $class_navbar_item} {$class_navbar_item}{/if}" rel="nofollow"><i class="fa fa-envelope-o fa-lg" aria-hidden="true"></i><span class="sr-only">{_'Email'}</span></a>
+	@{if $allow_yn->customer && !$locked_for_unregistered_yn}
+		<a href="#" title="{_'Your account'}" class="navbar-toggler dropdown-toggle ac-collapse collapsed {$navbar_item_y}{if $rounded_navbar_item} {$rounded_navbar_item}{/if}{if $class_navbar_item} {$class_navbar_item}{/if}{ifCurrent :Customer:*} active{/if}" data-toggle="collapse" data-target="#ts-account-menu" aria-expanded="false" aria-controls="ts-account-menu" rel="nofollow"><i class="fa fa-user fa-lg" aria-hidden="true"></i><span class="sr-only">{_'More'}</span>{ifCurrent :Customer:*}<span class="sr-only">({_'current'})</span>{/if}{if $comparelist_count || $account_info->productsNotRatedCount || $favourites_count || $watched_count}<span class="badge badge-sticker fg bg-so sh sh-sm accountCount">{$comparelist_count + $account_info->productsNotRatedCount + $favourites_count + $watched_count}</span>{/if}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+	@{/if}<a n:if="$contact_menu && $isContactMenu" href="#" title="{_'More'}" class="navbar-toggler ac-collapse collapsed {$navbar_item_y}{if $rounded_navbar_item} {$rounded_navbar_item}{/if}{if $class_navbar_item} {$class_navbar_item}{/if}" data-toggle="collapse" data-target="#ts-contact-menu" aria-expanded="false" aria-controls="ts-contact-menu" rel="nofollow"><i class="fa fa-ellipsis-v fa-lg" aria-hidden="true"></i><span class="sr-only">{_'More'}</span></a>
+	@{if $btn_to_cart && !$locked_for_unregistered_yn}
+		<a href="#" class="btn fg bg-se bov-wh-o-20 bgr-l1 dropdown-toggle collapsed mx-1 mb-3 sh-sm _btn_cart_tabs" title="{_'Cart'} {$basketTotalPriceAfterProducts|formatOrderPrice}" data-toggle="collapse" data-target="#ts-cart-menu" role="button" aria-expanded="false" rel="nofollow"><i class="fa fa-shopping-cart fa-lg" aria-hidden="true"></i><span class="sr-only">{_'Cart'}</span><span class="fg bg-wh badge badge-sticker sh-sm BasketTotalQuantity" title="{$basketTotalQuantity} {_'items', $basketTotalQuantity}">{snippet basketTotalAjax span}{$basketTotalQuantity}{/snippet}</span></a>
+	@{/if}
+	<a n:if="$close" href="#menuCollapse" class="navbar-toggler min-h-0 collapsed ml-auto cross close NoScroll" title="{_'Close menu'}" role="button" data-toggle="collapse" aria-controls="menuCollapse" aria-expanded="false" aria-label="{_'Close menu'}"><span class="sr-only">{_'Close'}</span></a>
+</div>
+{include 'languages-sidebar.phtml', typeTemplate => 'sider-bottom', up_hide => $up_hide, templateOptions => $templateOptions}
+<div n:if="$phone" class="collapse ta-l {$up_hide}" id="ts-phone-menu">
+	<div class="py-2 bo-b-s-1 navbar-nav navbar-menu">{if $owner->phone}<a href="tel:{$owner->phone|replace:' ':''}" class="nav-item nav-link" rel="nofollow">{$owner->phone}</a>{else}<span class="nav-item nav-link">--</span>{/if}</div>
+</div>
+@{if $allow_yn->customer && !$locked_for_unregistered_yn}
+	<div class="collapse ta-l {$up_hide} ActiveMoreSidebar" id="ts-account-menu">
+		<div class="py-2 bo-b-s-1 ta-l active-line ac-r nav navbar-nav navbar-menu sidebar-menu min-fa">
+			{snippet compareListCountAjax2 span}<a n:if="$allow_yn->shop && $comparelist_count > 0" href="{link $compare_link}" class="nav-item nav-link fw d-none d-md-block {if $class_link} {$class_link}{/if}{ifCurrent :Compare:view} active{/if}{if $class_link} {$class_link}{/if}" rel="nofollow"><i class="fa fa-balance-scale mr-i" aria-hidden="true"></i>{_'Compare products'}{ifCurrent :Compare:view} <span class="sr-only">({_'current'})</span>{/if}<span n:if="$comparelist_count" class="badge fg bg-so sh-sm ml-2 ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$comparelist_count}</span></a>
+			{/snippet}
+			@{if $customer->loggedIn}
+				<a href="{link Customer:view}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:view} active{/if}{ifCurrent :Customer:historyDetail} active{/if}" rel="nofollow"><i class="fa fa-list-alt mr-i" aria-hidden="true"></i>{_'Orders'}{ifCurrent :Customer:view} <span class="sr-only">({_'current'})</span>{/if}{ifCurrent :Customer:historyDetail} <span class="sr-only">({_'current'})</span>{/if}</a><a n:if="$customer->customer_discount && !($customer->customer_pricelist_id == 1 && $customer->customer_discount->percent == 0)" href="{link Customer:view}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}" rel="nofollow"><i class="fa fa-certificate mr-i" aria-hidden="true"></i>{_'Your discount'} {if !$customer->customer_discount->default_yn && $customer->customer_discount->percent == 0}{_$customer->customer_discount->name}{else}{if $customer->customer_discount->percent >0}-{/if}{$customer->customer_discount->percent}%{/if}</a>
+				<a n:if="$rating_and_reviews_yn" href="{link Customer:rating}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:rating} active{/if}{ifCurrent :Customer:productReview} active{/if}" rel="nofollow"><i class="fa fa-star mr-i" aria-hidden="true"></i>{_'Rating'}{ifCurrent :Customer:rating} <span class="sr-only">({_'current'})</span>{/if}{ifCurrent :Customer:productReview} <span class="sr-only">({_'current'})</span>{/if}{if $account_info->productsNotRatedCount}<span class="badge fg bg-so sh-sm ml-2 ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$account_info->productsNotRatedCount}</span>{/if}</a>
+				{snippet favouriteListCountAjax2 span}<a n:if="$allow_yn->shop && $favourites_count > 0" href="{link $favourites_link}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:favourites} active{/if}" rel="nofollow"><i class="fa fa-heart mr-i" aria-hidden="true"></i>{_'Favourites'}{ifCurrent :Customer:favourites} <span class="sr-only">({_'current'})</span>{/if}<span n:if="$favourites_count" class="badge fg bg-so sh-sm ml-2 ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$favourites_count}</span></a>
+				{/snippet}
+				<a n:if="$watchdog" href="{link Customer:watched}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:watched} active{/if}" rel="nofollow"><i class="fa fa-bullhorn mr-i" aria-hidden="true"></i>{_'Watched'}{ifCurrent :Customer:watched} <span class="sr-only">({_'current'})</span>{/if}{if $watched_count} <span class="badge fg bg-so sh-sm ml-2 watchedCount ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$watched_count}</span>{/if}</a>
+				<a n:if="$discussion_active_yn" href="{link Customer:communication}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:communication} active{/if}" rel="nofollow"><i class="fa fa-comments-o mr-i" aria-hidden="true"></i>{_'Discussion'}{ifCurrent :Customer:communication} <span class="sr-only">({_'current'})</span>{/if}</a>
+				<a href="{link Customer:profile}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:profile} active{/if}" rel="nofollow"><i class="fa fa-user mr-i" aria-hidden="true"></i>{_'Profile'}{ifCurrent :Customer:profile} <span class="sr-only">({_'current'})</span>{/if}</a>
+				<a href="{link logout!}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}" rel="nofollow"><i class="fa fa-sign-out mr-i" aria-hidden="true"></i>{_'Log Out'}</a>
+			@{else}
+				<a href="#" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:login} active{/if}" data-toggle="modal" data-target=".loginDialog" rel="nofollow"><i class="fa fa-sign-in mr-i" aria-hidden="true"></i>{_'Log In'}</a>
+				<a href="{link :Customer:registration}" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}{ifCurrent :Customer:registration} active{/if}" rel="nofollow"><i class="fa fa-list-alt mr-i" aria-hidden="true"></i>{_'Create an Account'}</a>
+				{ifCurrent :Customer:sendNewPassword}
+				{else}
+					<a href="#" class="nav-item nav-link fw{if $class_link} {$class_link}{/if}" data-toggle="modal" data-target=".forgottenPassword" rel="nofollow"><i class="fa fa-key mr-i" aria-hidden="true"></i>{_'Forgotten password'}</a>
+				{/if}
+			@{/if}
+		</div>
+	</div>
+@{/if}
+<div n:if="$contact_menu && $isContactMenu" class="collapse ta-l {$up_hide} ActiveMoreSidebar" id="ts-contact-menu">
+	<div class="pt-2 pb-0 ovx-h ovy-h ta-l active-line ac-r nav navbar-nav navbar-menu sidebar-menu min-fa">
+		<ul class="p-0 m-0">{control contactMenu maxLevelsCount => 2, templateOptions => extend($templateOptions,['number' => 2])}</ul>
+	</div>
+	<hr class="bo-b-s-1 mt-2 mb-0 pb-0">
+</div>
+@{if $templateOptions['cols_fixed']}
+	{snippet basketFixedAjax}
+		<div n:if="!$locked_for_unregistered_yn" id="ts-cart-menu" class="collapse {$up_hide}">
+			<div class="list-group ta-l bo-b-s-1">
+				{if $cartProducts}
+					{foreach $cartProducts as $key_name => $cartProduct}
+						<a href="{$cartProduct->info->link}" class="lgi lgi-1 lgi-a d-flex ai-s c-inh">{img $cartProduct->info->image, max_width => 60, max_height => 100, class => 'my-1 mr-3 img-thumbnail', image_title => $cartProduct->info->title}<span class="lgi-text"><span class="d-block fw">{$cartProduct->quantity}x {$cartProduct->info->title|trim:150}</span><span n:if="$cartProduct->info->options" class="c-mu d-block">{foreach $cartProduct->info->options as $option_name => $option_value}<span>{$option_name}:</span> {$option_value}{if !$iterator->isLast()}, {/if}{/foreach}</span></span></a>
+					{/foreach}
+					<a class="lgi lgi-1 d-flex jc-b c-inh">{_'Total'}: <span class="fw">{$basketTotalPriceAfterProducts|formatOrderPrice}</span></a>
+					<div class="pt-2 px-4 pb-5 uc-goto"><strong data-href="{link :Order:cart}" class="btn fg bg-se bov-wh-o-20 bgr-l1 sh-sm fix-color btn-block uc-btn" role="button"><i class="fa fa-shopping-cart fa-lg mr-i" aria-hidden="true"></i>{_'Go to Cart'}</strong></div>
+				{else}
+					<div class="lgi lgi-1 bo-b-s-1 c-mu ta-c py-5 underline"><a href="{link :Order:cart}">{_'Cart'}</a> {_'is empty'}</div>
+				{/if}
+			</div>
+		</div>
+	{/snippet}
+@{/if}

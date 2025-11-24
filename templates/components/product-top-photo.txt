@@ -1,0 +1,160 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{if !isset($module)}
+	@{var $module $product}
+@{/if}
+@{if !isset($module_info)}
+	@{var $module_info $product->info}
+@{/if}
+@{if !isset($module_main)}
+	@{var $module_main $product->info}
+@{/if}
+@{if !isset($module_other)}
+	@{var $module_other $product->otherImages}
+@{/if}
+@{if !isset($prefix)}
+	@{var $prefix ''}
+@{/if}
+@{if !isset($imgWidth)}
+	@{if $templateOptions['col_left_menu_fixed']}
+		@{var $imgWidth 648}
+	@{else}
+		@{var $imgWidth 823}
+	@{/if}
+@{/if}
+@{if !isset($imgHeight)}
+	@{var $imgHeight $imgWidth}
+@{/if}
+@{if !isset($imgMainLazy)}
+	@{var $imgMainLazy false}
+@{/if}
+@{if !isset($snippet)}
+	@{var $snippet true}
+@{/if}
+@{if $module_other}
+	@{var $count $module_other ? count($module_other) : 0}
+@{/if}
+@{var $imgClass 'img-thumbnail img-fluid sh-0'}
+@{if $show_product_detail_zoom_yn}
+	@{var $imgClass $imgClass . ' ProductImageMain'}
+@{/if}
+@{if $snippet}
+	{snippet imagesAjax}
+@{/if}
+{default $itemIdPostfix => ''}
+	{if ($module_other && $count)}
+		{default $fetchpriority => 'high'}
+		<div id="slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" class="carousel slide mb-5 product-top-photo Slider DetailImage"{if $show_product_detail_zoom_yn} data-touch="false"{/if}>
+			<div class="flex-nowrap carousel-inner car-i-one">
+				{var $iteratorWith3d 0}
+				{foreach $module_other as $key => $img}
+					{var $iteratorWith3d $iteratorWith3d + 1}
+					{if !$iterator->isFirst()}
+						{var $imgMainLazy true}
+						{var $fetchpriority null}
+					{/if}
+					<{if $img->video_url}div{else}figure{/if} class="carousel-item flex-column {if $iterator->isFirst()} active{/if}" data-thumbnail-target="thumb-{$module_info->product_id}{$itemIdPostfix}-{$iteratorWith3d}">
+						<div class="{if $img->video_url} w-100 {/if} d-flex jc-c ai-c ca-c-v w-100 pp-main Lightbox sh-md" data-lb-url="{image $img->image_id}" data-lb-group="product-top-photos-{$module_info->product_id}{$itemIdPostfix}">
+							{if $img->video_url}
+								<div class="embed-responsive embed-responsive-16by9 mb-0"><iframe src="{$img->video_url}" allowfullscreen="allowfullscreen" title="{if isset($img->image_title)}{$img->image_title|striptags}{else}{$module_info->title|striptags}{/if}" {if !isset($img->image_title)}data-lb-title=""{/if}></iframe></div>
+							{elseif $img->type == 'video'}
+								{video $img->image_id, fetchpriority => $fetchpriority, max_width => $imgWidth, max_height => $imgHeight, class => ($imgClass . ' IgnoreZoom'), title => isset($img->image_title) ? $img->image_title : $module_info->title, title_lightbox => isset($img->image_title) ? null : ''}
+							{else}
+								{img $img->image_id, video_url => $img->video_url, lazy => $imgMainLazy, fetchpriority => $fetchpriority, max_width => $imgWidth, max_height => $imgHeight, class => $imgClass, watermark => true, image_title => isset($img->image_title) ? $img->image_title : $module_info->title, image_title_lightbox => isset($img->image_title) ? null : '', itemprop => $iterator->isFirst() ? 'image' : false}
+							{/if}
+						</div>
+						{if $img->image_title}
+							<{if $img->video_url}div{else}figcaption{/if} class="c-mu small ca-c-v mt-2">{$img->image_title}</{if $img->video_url}div{else}figcaption{/if}>
+						{/if}
+					</{if $img->video_url}div{else}figure{/if}>
+					{if $iterator->isFirst() && isset($module->meta->gallery3d) && $module->meta->gallery3d}
+						{var $iteratorWith3d $iteratorWith3d + 1}
+						<div class="carousel-item flex-column" data-thumbnail-target="thumb-{$module_info->product_id}{$itemIdPostfix}-{$iteratorWith3d}">
+							<div class="w-100 d-flex jc-c ai-c ca-c-v pp-main Lightbox" data-lb-url="../images/gallery3d.svg" data-lb-group="product-top-photos-{$module_info->product_id}{$itemIdPostfix}">
+								<div class="3DIframe">
+									{!$module->meta->gallery3d}
+								</div>
+							</div>
+						</div>
+					{/if}
+				{/foreach}
+			</div>
+			<div class="carousel-def abs carousel-navs c-loading-hide"><a href="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" class="carousel-nav carousel-prev fg bg-wh ico-md sh-md hidden NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="prev" rel="nofollow"><i class="fa fa-angle-left" aria-hidden="true"></i><span class="sr-only">{_'Previous'}</span></a><a href="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" class="carousel-nav carousel-next fg bg-wh ico-md sh-md NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="next" rel="nofollow"><i class="fa fa-angle-right" aria-hidden="true"></i><span class="sr-only">{_'Next'}</span></a></div>
+		</div>
+	{else}
+		{if !isset($module_main->image_id)}
+			{var $module_main->image_id false}
+		{/if}
+		{if isset($module->meta->gallery3d) && $module->meta->gallery3d && $module_main->image_id}
+			<div id="slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" class="carousel slide mb-5 product-top-photo Slider DetailImage"{if $show_product_detail_zoom_yn} data-touch="false"{/if}>
+				<div class="flex-nowrap carousel-inner car-i-one">
+					<figure class="carousel-item flex-column active" data-thumbnail-target="thumb-{$module_info->product_id}{$itemIdPostfix}-0">
+					<div class="d-flex jc-c ai-c ca-c-v w-100 pp-main Lightbox sh-md" data-lb-url="{image $module_main->image_id}" data-lb-group="product-top-photos-{$module_info->product_id}{$itemIdPostfix}">
+						{img $module_main->image_id, lazy => $imgMainLazy, max_width => $imgWidth, max_height => $imgHeight, class => $imgClass, watermark => true, image_title => isset($module_main->image_title) ? $module_main->image_title : $module_info->title, image_title_lightbox => isset($module_main->image_title) ? null : '', itemprop => 'image'}
+					</div>
+					{if $module_main->image_title}
+						<figcaption class="c-mu small ca-c-v mt-2">{$module_main->image_title}</figcaption>
+					{/if}
+					</figure>
+					<div class="carousel-item flex-column" data-thumbnail-target="thumb-{$module_info->product_id}{$itemIdPostfix}-1">
+						<div class="w-100 d-flex jc-c ai-c ca-c-v pp-main Lightbox" data-lb-url="../images/gallery3d.svg" data-lb-group="product-top-photos-{$module_info->product_id}{$itemIdPostfix}" data-thumbnail-target="thumb-{$module_info->product_id}{$itemIdPostfix}-1">
+							<div class="3DIframe">
+								{!$product->meta->gallery3d}
+							</div>
+						</div>
+					</div>
+				</div><div class="carousel-def abs carousel-navs c-loading-hide"><a href="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" class="carousel-nav carousel-prev fg bg-wh ico-md sh-md hidden NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="prev" rel="nofollow"><i class="fa fa-angle-left" aria-hidden="true"></i><span class="sr-only">{_'Previous'}</span></a><a href="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" class="carousel-nav carousel-next fg bg-wh ico-md sh-md NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="next" rel="nofollow"><i class="fa fa-angle-right" aria-hidden="true"></i><span class="sr-only">{_'Next'}</span></a></div>
+			</div>
+		{elseif isset($module->meta->gallery3d) && $module->meta->gallery3d}
+			<div class="w-100 d-flex jc-c ai-c mb-5 ca-c-v pp-main Lightbox" data-lb-url="../images/gallery3d.svg" data-lb-group="product-top-photos-{$module_info->product_id}{$itemIdPostfix}">
+				<div class="3DIframe">
+					{!$product->meta->gallery3d}
+				</div>
+			</div>
+		{else}
+			<a href="#" class="d-flex jc-c ai-c ca-c-v mb-5 pp-main Lightbox DetailImage" data-lb-url="{image $module_main->image_id}" data-lb-group="product-top-photos-{$module_info->product_id}{$itemIdPostfix}">
+				{img $module_main->image_id, lazy => $imgMainLazy, max_width => $imgWidth, max_height => $imgHeight, class => $imgClass, watermark => true, image_title => isset($module_main->image_title) ? $module_main->image_title : $module_info->title, title => $module_info->title, itemprop => 'image'}
+			</a>
+			<figcaption n:if="$module_main->image_title" class="c-mu small ca-c-v mt-2">{$module_main->image_title}</figcaption>
+		{/if}
+	{/if}
+@{if $snippet}
+	{/snippet}
+@{/if}
+@{if $module_other && $count > 1 || (isset($module->meta->gallery3d) && $module->meta->gallery3d && $module_main && $module_main->image_id)}
+	@{if $snippet}
+		{snippet otherImagesHorizontalAjax}
+	@{/if}
+		<div class="clp-xs car-n-xs">
+			<a href="#collapsePhotos{$module_info->product_id}{$itemIdPostfix}" class="btn btn-clp fg bg-pr btn-block btn-block-max btn-sm ou mb-4 mb-sm-5 collapsed NoScroll bov-bl-o-5 bgr-l5 sh-sm" role="button" aria-expanded="false" aria-controls="collapsePhotos{$module_info->product_id}{$itemIdPostfix}" data-toggle="collapse" rel="nofollow">{_'More photos'} ({$module_other?$count:2})<i class="fa fa-angle-down transition ml-i" aria-hidden="true"></i></a>
+			<div id="collapsePhotos{$module_info->product_id}{$itemIdPostfix}" class="collapse">
+				{var $img_class 'd-inline-flex jc-c ai-c pos-r pt-4 px-1 op-img NoScroll OtherProductImage'}
+				<div id="slider{$module_info->product_id}{$itemIdPostfix}" class="mb-5 bo-t-s-d carousel slide rem-3 carousel-nav-p carousel-nav-p-2 other-photos Slider {*OpenLightbox*}" data-carousel-type="other-products" data-item-wrapper=".op-img" data-lb-group="product-top-photos-{$module_info->product_id}{$itemIdPostfix}">
+					<div class="carousel-inner ta-c c-loading-hide active-line ac-t">
+						{if $module_other && $count > 1}
+							{var $iteratorWith3d 0}
+							{foreach $module_other as $key => $img}
+								{var $iteratorWith3d $iteratorWith3d + 1}
+								<{if $img->type == 'video'}span{else}a href="#"{/if} class="{$img_class}{if $iterator->isFirst()} active{/if}" data-thumbnail-id="thumb-{$module_info->product_id}{$itemIdPostfix}-{$iteratorWith3d}" data-target="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" data-slide-to="{$iteratorWith3d - 1}">{if $img->type == 'video'}<span class="btn fg bg-de" title="{_'Play'}"><i class="fa fa-play fs-2" aria-hidden="true"></i></span>{else}<span n:tag-if="$img->video_url" class="pos-r">{img $img->image_id, lazy => true, max_width => 64, max_height => 64, class => 'img-thumbnail sh-0 ', image_title => isset($img->image_title) ? $img->image_title : null, title => $module_info->title, itemprop => 'image'}{/if}<span n:if="$img->video_url" class="btn ico-sm fg bg-wh bov-bl-o-5 bgr-l5 sh-md icon-video ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" title="{_'Play'}"><i class="fa fa-play fs-2" aria-hidden="true"></i></span></span></{if $img->type == 'video'}span{else}a{/if}>
+								{if $iterator->isFirst() && isset($module->meta->gallery3d) && $module->meta->gallery3d}
+									{var $iteratorWith3d $iteratorWith3d + 1}
+									<a href="#" class="{$img_class}" data-thumbnail-id="thumb-{$module_info->product_id}{$itemIdPostfix}-{$iteratorWith3d}" data-target="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" data-slide-to="{$iteratorWith3d - 1}"><img src="#" data-src="../images/gallery3d.svg" class="ImgLazy" width="58" height="53" title="{_'3D gallery'}" alt=""></a>
+								{/if}
+							{/foreach}
+						{else}
+							<a href="#" class="{$img_class} active" data-thumbnail-id="thumb-{$module_info->product_id}{$itemIdPostfix}-0" data-target="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" data-slide-to="0">{img $module_main->image_id, lazy => true, max_width => 64, max_height => 64, class => 'img-thumbnail sh-0 ', image_title => isset($module_main->image_title) ? $module_main->image_title : null, title => $module_info->title, itemprop => 'image'}</a>
+							<a href="#" class="{$img_class}" data-thumbnail-id="thumb-{$module_info->product_id}{$itemIdPostfix}-1" data-target="#slider-main-{$prefix}{$module_info->product_id}{$itemIdPostfix}" data-slide-to="1"><img src="#" data-src="../images/gallery3d.svg" class="ImgLazy" width="58" height="53" title="{_'3D gallery'}" alt=""></a>
+						{/if}
+					</div><div class="carousel-def mt-4 abs carousel-navs c-loading-hide"><a href="#slider{$module_info->product_id}{$itemIdPostfix}" class="carousel-nav carousel-prev fg bg-wh ico-sm sh-md hidden NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="prev" rel="nofollow"><i class="fa fa-angle-left" aria-hidden="true"></i><span class="sr-only">{_'Previous'}</span></a><a href="#slider{$module_info->product_id}{$itemIdPostfix}" class="carousel-nav carousel-next fg bg-wh ico-sm sh-md NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="next" rel="nofollow"><i class="fa fa-angle-right" aria-hidden="true"></i><span class="sr-only">{_'Next'}</span></a></div>
+					<div class="c-mu py-4 mt-2 carousel-spinner"><i class="fa fa-spinner fa-spin fs-6" aria-hidden="true"></i></div>
+				</div>
+				<div class="clearfix"></div>
+			</div>
+		</div>
+	@{if $snippet}
+		{/snippet}
+	@{/if}
+@{/if}

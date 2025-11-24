@@ -1,0 +1,35 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<article class="container p-0 products-item-quickinfo" data-product-id="{$productInfoBox->product_id}">
+	@{include 'product-top-photo.phtml', module => $productInfoBox, module_other => $productInfoBox->images->other_images, module_info => $productInfoBox, module_main => $productInfoBox->images->main_image, imgWidth => 540, prefix => 'qi-'}
+	{include 'labels.phtml', module => $productInfoBox, b => true, links => false, quickInfo => false, designer => false}
+	{include 'benefits.phtml', module => $productInfoBox, module_points => $productInfoBox->points_info, module_point_use => $productInfoBox->points_info->point_use, links => false}
+	{include 'product-top-desc.phtml', module => $productInfoBox, module_info => $productInfoBox, module_filter => $productInfoBox->manufacturer_url, manufacturer_link => false, more => false, order => false}
+	<div class="pb-3"></div>
+	{if $productInfoBox->variant_attributes}
+		{var $count count($productInfoBox->variant_attributes)}
+		<h3 class="bo-b-s-d pb-4 ta-l mb-3">{_'Variants'}</h3>
+		<div class="ta-l mb-5">
+			<table class="table table-condensed table-head-n table-th-fix"><tbody>
+				{foreach $productInfoBox->variant_attributes as $attribute}
+					<tr>
+						<th class="pl-0{if $iterator->isFirst()} pt-0{/if}{if $iterator->isLast()} pb-0{/if}">{$attribute->attribute_name}</th>
+						<td{if $iterator->isFirst() || $iterator->isLast()} class="{if $iterator->isFirst()} pt-0{/if}{if $iterator->isLast()} pb-0{/if}"{/if}>{foreach $attribute->attribute_values as $value}{if $value->file_id != NULL}<span class="d-inline-block mr-2" data-toggle="tooltip" title='{if $value->name}<p>{$value->name}</p>{/if}{img $value->file_id, max_width => 160, max_height => 320}' rel="nofollow">{img $value->file_id, max_width => 100, max_height => 30, class => 'img-thumbnail img-thumbnail-small', image_title => $value->name, title_show => false}</span>{else}{if !$iterator->isFirst()}, {/if}{$value->name}{/if}{/foreach}</td>
+					</tr>
+				{/foreach}
+			</tbody></table>
+		</div>
+	{/if}
+	{if count($productInfoBox->parameters)}
+		<h3 class="bo-b-s-d pb-4 ta-l mb-3">{_'Parameters'}</h3>
+		{include 'product-modules.phtml', part => 'parameters', $moduleForeach => $productInfoBox->parameters, module => $productInfoBox, class => 'ta-l mx-0 mb-5', parameter_link => false}
+	{/if}
+	<div n:if="$showButtons['detail'] || $showButtons['add_to_cart']" class="row ta-c piq-to-cart jc-c-v">
+		<div n:if="$showButtons['detail']" class="col-sm-12 mb-5"><a href="{!$productInfoBox->link}" class="btn fg bg-wh btn-lg btn-block bov-bl-o-5 bgr-l5 sh-sm" role="button"><i class="fa fa-search mr-i" aria-hidden="true"></i>{_'Detail'}</a></div>
+		<div n:if="$showButtons['add_to_cart'] && $cart_enable && ($productInfoBox->can_add_to_basket_yn || !is_null($productInfoBox->form_id))" class="col-sm-12 mb-5 AddProductToCart"{if is_null($productInfoBox->form_id) && !($productInfoBox->can_add_to_basket_yn)} disabled="disabled"{/if}><button type="button" class="btn btn-lg btn-block fg bg-se bov-wh-o-20 bgr-l1 sh-sm NoHref" title="{if !is_null($productInfoBox->form_id) && !$productInfoBox->can_add_to_basket_yn}{_'Demand'}{elseif $productInfoBox->can_add_to_basket_yn}{_'Add to Cart'}{/if}">{if !is_null($productInfoBox->form_id) && !$productInfoBox->can_add_to_basket_yn}{_'Demand'}{elseif $productInfoBox->can_add_to_basket_yn}<i class="fa fa-shopping-cart mr-i" aria-hidden="true"></i>{_'Add to Cart'}{/if}</button></div>
+	</div>
+	<div class="underline mx-n1">{include '../components/product-modules.phtml', part => 'functions', classLink => 'px-1'}</div>
+</article>

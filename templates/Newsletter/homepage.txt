@@ -1,0 +1,13 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'News by email', translator => true, templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'newsletter-homepage'}
+	{if $widgets['newsletterForm']->isActive()}
+		{control newsletterForm templateOptions => $templateOptions}
+	{/if}
+{/block}

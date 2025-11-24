@@ -1,0 +1,52 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{*var $templateOptions['col_filters_vertical'] true*}
+@{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => $phrase, escape => true, templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'search'}
+	{include '../components/subcategories.phtml', subcategories => $categories, headerText => 'Categories', templateOptions => $templateOptions}
+	@{control searchedProducts templateOptions => $templateOptions}
+	{if count($news) || count($articles) || count($advices) || count($pages)}
+		{var $sni 10}
+		<section class="section x b bg-de lrs bic-artcl anim articles SNIcontainer" data-next-items="{$sni}">
+			<div class="container container-pb-0 max-w-xl mb-n5">
+				<h2 class="_h_block bo-b-s-0 mb-6 anim-i anim-fade is-un pb-0">{!_'Articles'}</h2>
+				{var $first true}
+				{foreach $news as $new}
+					{include '../components/article-item.phtml', article => $new, iterator => $iterator, prefix => 'new', first => $first}
+					{if $iterator->isFirst()}
+						{var $first false}
+					{/if}
+				{/foreach}
+				{foreach $articles as $article}
+					{include '../components/article-item.phtml', article => $article, iterator => $iterator, prefix => 'art', first => $first}
+					{if $iterator->isFirst()}
+						{var $first false}
+					{/if}
+				{/foreach}
+				{foreach $advices as $advice}
+					{include '../components/article-item.phtml', article => $advice, iterator => $iterator, prefix => 'adv', first => $first}
+					{if $iterator->isFirst()}
+						{var $first false}
+					{/if}
+				{/foreach}
+				{foreach $pages as $page}
+					<article class="text ta-l a-i{if $iterator->counter > $sni} hidden{/if} SNIitem" id="a-i-{$iterator->counter}">
+						<hr n:if="!$first" class="mt-0 mb-3">
+						<h2 class="mt-0 mb-5"><a href="{$page->link}">{$page->title}</a></h2>
+					</article>
+				{/foreach}
+				<a href="#" class="a btn-link btn-lg btn-block bo-t-s-d p-0 pt-3 mb-5 ta-c rotate-n{if count($pages) <= $sni} hidden{/if} NoScroll SNInextButton">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+			</div>
+		</section>
+	{/if}
+	{if count($categories) || $widgets['searchedProducts']->count || count($news) || count($articles) || count($advices) || count($pages)}
+		{include '../components/share.phtml', templateOptions => $templateOptions}
+	{else}
+		<div class="no-item">{_'No item'}</div>
+	{/if}
+@{/block}

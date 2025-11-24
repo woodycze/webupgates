@@ -1,0 +1,21 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<div class="ta-l survey{if $voted} answered{/if}"{if $voted} onclick="javascript:alert({_'You have already voted in this survey.'});"{/if}{if $voted} data-toggle="tooltip" title="{_'You have already voted in this survey.'}"{/if}>
+	<p>{$question}</p>
+	{var $i 600}
+	{foreach $answers as $answer}
+		{if $answer->link}
+			<a href="#" onclick="window.location.href='{!$answer->link}';" class="NoScroll" rel="nofollow">
+		{/if}
+		<div class="mb-1 clearfix">{$answer->text} <span class="float-r c-mu">{$answer->percentage}%</span></div>
+		<div n:if="$answer->percentage" class="mb-3 bg-so progress"><span class="fg bg-inv bov-wh-o-20 bgr-l1 sh-sm anim-i anim-fade anim-delay anim-delay-{$i} progress-bar" role="progressbar" aria-valuenow="{$answer->percentage}" aria-valuemin="0" aria-valuemax="100" style="width: {$answer->percentage}%;"></span></div>
+		{if $answer->link}
+			</a>
+		{/if}
+		{var $i $i+100}
+	{/foreach}
+	<small class="c-mu">{_'Voted'}: {$total}</small>
+</div>

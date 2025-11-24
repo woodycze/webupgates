@@ -1,0 +1,41 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $productCount > 0}
+	{default $imgLazy => true}
+	{var $sni 3}
+	{if $templateOptions['content'] == 'sidebar'}
+		<aside class="card-uni prdcs-tp">
+	{elseif $templateOptions['cols_uni']}
+		<aside class="card-uni x b bg-pr prdcs-tp">
+	{else}
+		<aside class="card bg-wh prdcs-tp sh-xl">
+	{/if}
+		{if $templateOptions['cols_uni']}
+			<h3 class="card-header-uni h-4 bo-b-s-d">{_'Bestsellers'}</h3>
+			<div class="list-group SNIcontainer" data-next-items="{$sni}">
+		{else}
+			<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'Bestsellers'}</header>
+			<div class="list-group x b bg-wh SNIcontainer" data-next-items="{$sni}">
+		{/if}
+			{foreach $productList AS $product}
+				<a href="{$product->link}" class="lgi lgi-1 lgi-a{if $iterator->isFirst()} pt-3{/if} d-flex ai-c c-inh p-t-{$iterator->counter}{if $iterator->counter > $sni} hidden{/if} SNIitem">
+					{if $product->info->file_id}
+						{img $product->info->file_id, lazy => $imgLazy, max_width => 60, max_height => 60, class => 'mr-2 img-thumbnail', image_title => $product->info->image_title, title => $product->info->title}
+					{/if}
+					<span><span class="a d-block fw lgi-heading">{$product->info->title}</span><span n:if="$show_prices" class="c-mu d-block lgi-text">
+						{if $product->info->option_set_exist_yn && $product->minPrices}{var $product->prices $product->minPrices}{_'from'} {/if}
+						{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+							{$product->prices->price_with_vat|formatPrice}
+						{else}
+							{$product->prices->price_without_vat|formatPrice} <small class="ws-n">{!_'excl. VAT'}</small><small n:if="$customer->show_vat_label_yn && !$customer->vat_removed_yn" class="ws-n d-block">({if $product->info->option_set_exist_yn && $product->minPrices}{var $product->prices $product->minPrices}{_'from'} {/if}{$product->prices->price_with_vat|formatPrice} {!_'incl. VAT'})</small>
+						{/if}
+					</span></span>
+				</a>
+			{/foreach}
+			<a n:if="$productCount > $sni" class="lgi lgi-1 lgi-a ta-c rotate-n SNInextButton" href="#" rel="nofollow">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+		</div>
+	</aside>
+{/if}

@@ -1,0 +1,24 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($advices)}
+	{var $sni 3}
+	{if $templateOptions['section'] == 'advanced'}
+		<section class="section b bg-wh lrs bic-adv pt-0 anim _advsr SNIcontainer OnlyFirstPage" data-next-items={$sni}>
+	{else}
+		<section class="section x b bg-de lrs bic-adv anim _advsr SNIcontainer OnlyFirstPage" data-next-items={$sni}>
+	{/if}
+		<div class="container max-w-xl p-mb-last-0 mb-n5">
+			<h2 class="_h_block bo-b-s-0 anim-i anim-fade pb-0">{!_'Advisor'}</h2>
+			{foreach $advices as $advice}
+				{include '../components/article-item.phtml', article => $advice, iterator => $iterator, smallerHeading => true, prefix => 'adv', sni => $sni, classBottom => 'mb-5', classImg => 'mb-5'}
+			{/foreach}
+			<a n:if="count($advices) > $sni" href="#" class="a btn-link bo-t-s-d btn-lg btn-block p-0 pt-3 mb-5 max-w-xl ta-c anim-i anim-fade-down rotate-n NoScroll SNInextButton" role="button">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+		</div>
+	</section>
+	<div class="divider">
+            <img src="https://hklubicko.s18.cdn-upgates.com/v/v67b2415e189b3-wool-separator.svg" alt="Provázkový oddělovač">
+        </div>
+{/if}

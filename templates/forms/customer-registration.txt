@@ -1,0 +1,183 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $templateOptions['section']}
+	<div class="section x b bg-de">
+		<div class="container max-w-xl">
+{/if}
+{form customerRegistrationForm class => 'ta-l mb-n4 forms-customer-registration'}
+	<div class="row">
+		<div class="col-md-12 _reg_1">
+			<div class="form-group has-required">{input firstname class => "form-control", placeholder => "First name"}</div>
+		</div>
+		<div class="col-md-12 _reg_2">
+			<div class="form-group has-required">{input surname class => "form-control", placeholder => "Surname"}</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-md-12 _reg_3">
+			<div class="form-group has-required">{input invoice_street class => "form-control", placeholder => "Street and number"}</div>
+		</div>
+		<div class="col-md-12 _reg_4">
+			<div class="form-group has-required">{input invoice_city class => "form-control", placeholder => "City"}</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-md-12 _reg_5">
+			<div class="form-group has-required">{input invoice_zip class => "form-control", placeholder => "ZIP"}</div>
+		</div>
+		<div class="col-md-12 _reg_6">
+			{if !in_array($language_actual, $disabled_states)}
+				<div class="form-group">{input invoice_state class => "form-control", placeholder => "State/Prov."}</div>
+			{else}
+				<div class="form-group has-required">{input invoice_country_id class => "form-control"}</div>
+			{/if}
+		</div>
+	</div>
+	<div n:if="!in_array($language_actual, $disabled_states)" class="row">
+		<div class="col-md-12 _reg_7">
+			<div class="form-group has-required">{input invoice_country_id class => "form-control"}</div>
+		</div>
+	</div>
+	<div class="row">
+		<div class="col-md-12 _reg_8">
+			<div class="form-group has-required">
+				<div class="input-group">
+					<div class="input-group-prepend" aria-hidden="true">
+						<span class="input-group-text"><i class="fa fa-envelope"></i></span>
+					</div>
+					{input email class => "form-control", placeholder => "Your email"}
+				</div>
+				<div class="CheckoutEmailAlert CheckoutEmailAlert-email collapse{if $registrationEmailAlert == 'CheckoutEmailAlert-email'} show{/if}"><p class="alert alert-da mt-3"><i class="fa fa-exclamation fa-lg" aria-hidden="true"></i> {_'%label is not correct email address.'}</p></div>
+				<div class="CheckoutEmailAlert CheckoutEmailAlert-domain collapse{if $registrationEmailAlert == 'CheckoutEmailAlert-domain'} show{/if}"><p class="alert alert-wa mt-3">{_'Do you have an email correctly? You have listed a non-existent domain.'}</p></div>
+				<div class="CheckoutEmailAlert CheckoutEmailAlert-login collapse{if $registrationEmailAlert == 'CheckoutEmailAlert-login'} show{/if}"><p class="alert alert-wa mt-3">{!_'Your email is already registred.'}</p></div>
+				<div class="CheckoutEmailAlert CheckoutEmailAlert-blocked collapse{if $registrationEmailAlert == 'CheckoutEmailAlert-blocked'} show{/if}"><p class="alert alert-da mt-3"><i class="fa fa-exclamation fa-lg" aria-hidden="true"></i> {_'This email has been blocked.'}</p></div>
+			</div>
+		</div>
+		<div class="col-md-12 _reg_9">
+			<div class="form-group has-required">
+				<div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-phone"></i></span></div>{input phone class => "form-control", placeholder => "Phone"}</div>
+			</div>
+		</div>
+	</div>
+	<hr class="my-3">
+	<div class="form-group mb-3 _reg_10">
+		<div class="custom-control custom-checkbox">
+			{input company_yn_checkbox, class => 'custom-control-input', "aria-describedby" => 'Company data'}
+			<label class="custom-control-label{if !$allow_only_companies_registration} collapsed{/if}" {if !$allow_only_companies_registration}data-toggle="collapse" data-target="#CompanyDataChange" aria-controls="CompanyDataChange"{/if} for="frmcustomerRegistrationForm-company_yn_checkbox">{_'Company data'}</label>
+		</div>
+	</div>
+	<div id="CompanyDataChange" class="collapse _reg_11{if $company_yn} show{/if}">
+		<div class="form-group has-required">{input company class => "form-control", placeholder => "Company"}</div>
+		<div class="row">
+			<div class="col-md-12 _reg_11-1">
+				<div class="form-group has-required">
+					{if $language_actual == 'cz'}
+						<div class="input-group">
+					{/if}
+					{input ico class => "form-control SearchCompanyIco", placeholder => "Company ID"}
+					{if $language_actual == 'cz'}
+							<span class="input-group-append">
+								<a href="#" class="btn btn-sm fg bg-de SearchCompany" role="button" data-notfound-message="{_'Your company ID was not found.'}" data-deseigner="__button-de"><i class="fa fa-search mr-i" aria-hidden="true"></i>{_'Search in Ares'}</a>
+							</span>
+						</div>
+					{/if}
+				</div>
+			</div>
+			<div class="col-md-12 _reg_11-2">
+				<div class="form-group">{input dic class => "form-control", placeholder => "VAT number"}</div>
+			</div>
+			<div n:if="$allow_purchase_without_vat_yn" class="col-md-12 _reg_11-2">
+				<div class="custom-control custom-checkbox">
+					{input vat_payer_yn, class => 'custom-control-input VerifyVatPayer', "aria-describedby" => 'VAT payer'}
+					<label class="custom-control-label" for="frmcustomerRegistrationForm-vat_payer_yn">{_'VAT payer'}</label>
+				</div>
+			</div>
+		</div>
+	</div>
+	<hr n:if="$allow_purchase_without_vat_yn" class="my-3">
+	<div class="form-group mb-3 _reg_12">
+		<div class="custom-control custom-checkbox">
+			{input postal_yn, class => 'custom-control-input', "aria-describedby" => 'Different delivery address'}
+			<label class="custom-control-label collapsed" data-toggle="collapse" data-target="#PostalAddressField" aria-controls="PostalAddressField" for="frmcustomerRegistrationForm-postal_yn">{_'Different delivery address'}</label>
+		</div>
+	</div>
+	<div id="PostalAddressField" class="collapse _reg_13{if $postal_yn} show{/if}">
+		<div class="row">
+			<div class="col-md-12 _reg_13-1">
+				<div class="form-group has-required">{input firstname_postal class => "form-control", placeholder => "First name"}</div>
+			</div>
+			<div class="col-md-12 _reg_13-2">
+				<div class="form-group has-required">{input surname_postal class => "form-control", placeholder => "Surname"}</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-md-12 _reg_13-3">
+				<div class="form-group has-required">{input street class => "form-control", placeholder => "Street and number"}</div>
+			</div>
+			<div class="col-md-12 _reg_13-4">
+				<div class="form-group has-required">{input city class => "form-control", placeholder => "City"}</div>
+			</div>
+		</div>
+		<div class="row">
+			<div class="col-md-12 _reg_13-5">
+				<div class="form-group has-required">{input zip class => "form-control", placeholder => "ZIP"}</div>
+			</div>
+			<div class="col-md-12 _reg_13-6">
+				{if !in_array($language_actual, $disabled_states)}
+					<div class="form-group">{input state class => "form-control"}</div>
+				{else}
+					<div class="form-group has-required">{input country_id class => "form-control"}</div>
+				{/if}
+			</div>
+		</div>
+		<div n:if="!in_array($language_actual, $disabled_states)" class="row">
+			<div class="col-md-12 _reg_13-7">
+				<div class="form-group has-required">{input country_id class => "form-control"}</div>
+			</div>
+		</div>
+		<div class="form-group _reg_13-8">{input company_postal class => "form-control", placeholder => "Company"}</div>
+		<div class="clearfix"></div>
+	</div>
+	<div class="form-group mb-3 _reg_14">
+		<div class="custom-control custom-checkbox">
+			{input note_yn, class => 'custom-control-input', "aria-describedby" => 'Notice'}
+			<label class="custom-control-label collapsed" data-toggle="collapse" data-target="#NoteField" aria-controls="NoteField" for="frmcustomerRegistrationForm-note_yn">{_'Notice'}</label>
+		</div>
+	</div>
+	<div id="NoteField" class="collapse{if $note_yn} show{/if}">
+		<div class="form-group has-required _reg_15">{input note class => "form-control", placeholder => "Note"}</div>
+		<div class="clearfix"></div>
+	</div>
+	<hr class="my-3">
+	<div n:if="$newsletter_active_yn" class="form-group mb-3 _reg_15">
+		<div class="custom-control custom-checkbox">
+			{input newsletter_yn, class => 'custom-control-input'}
+			<label class="custom-control-label" for="frmcustomerRegistrationForm-newsletter_yn">{_'Send newsletters'}</label>
+		</div>
+	</div>
+	{var $count 16}
+	{foreach $presenter['customerRegistrationForm']['agreements']->components as $agreement}
+		<div class="form-group mb-3 _reg_{=$count++}">
+			{if $agreement->getOption('type') == 'checkbox'}
+				<div class="custom-control custom-checkbox">
+					{input 'agreements.agreement_'.$agreement->getOption('agreement_id'), class => 'custom-control-input'}
+					{label 'agreements.agreement_'.$agreement->getOption('agreement_id'), class => 'custom-control-label'}
+				</div>
+			{elseif $agreement->getOption('type') == 'html'}
+				{!$agreement->control->getValue()}
+			{/if}
+		</div>
+	{/foreach}
+	{input nospam}{input register class => "hidden"}
+	<div class="form-group mt-5 _reg_sv">
+		<button type="button" name="formSendButton" class="btn fg bg-pr bov-wh-o-20 bgr-l1 btn-xl sh-sm">{_'Save'}</button>
+	</div>
+	<p class="c-mu mt-5"><i class="fa fa-info-circle fa-lg mr-i" aria-hidden="true"></i>{_'Highlighted fields are required.'}</p>
+{/form}
+{if $templateOptions['section']}
+		</div>
+	</div>
+{/if}

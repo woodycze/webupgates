@@ -1,0 +1,23 @@
+/**************** variables-custom ****************/
+
+//
+// Pozor!
+// Po přechodu na novější verzi grafiky modulu Designer se tento kód smaže. Pokud ho chcete zachovat i pro příští verze, zálohujte si jej např. v souboru notes.txt, který je součástí Editoru kódu (Poznámky).
+
+// Příklad použití:
+// Chcete přepsat hodnotu proměnné $navbar-height. Najdete ji v přehledu _variables.scss.
+// $navbar-height: 4rem;
+// Nepřidávejte !default za hodnotu.
+// Musíte dodržet stejné jednotky. V tomto případě rem.
+
+
+//
+// Attention!
+// After switching to a newer version of the Designer module, this code will be deleted. If you want to keep it for future versions, back it up, for example, in the notes.txt file, which is part of the Code Editor.
+
+// Example of use:
+// You want to rewrite value of variable $navbar-height. You can find it in the _variables.scss overview.
+// $navbar-height: 4rem;
+// Do not add !default after value.
+// You must keep the same units. In this case rem.
+

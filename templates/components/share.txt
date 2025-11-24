@@ -1,0 +1,17 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $class => false}
+{default $ShowContent => true}
+{if $templateOptions['section'] == 'clear'}
+	{default $max => false}
+	{var $ShowContent false}
+{/if}
+{if $ShowContent}<a href="javascript:upC.openNewWindow('https://www.facebook.com/sharer/sharer.php?u=' + document.location,'',661,338)" class="btn fg bg-wh btn-sm mx-1 anim-i anim-zoom _btn_facebook bov-bl-o-5 bgr-l5 sh-md" title="{_'Share on Facebook'}" role="button"><i class="fa fa-facebook fa-lg mr-sm-2" aria-hidden="true"></i><span class="d-none d-sm-inline">{_'Share'}</span></a><a href="javascript:upC.openNewWindow('https://twitter.com/intent/tweet?original_referer=' + document.location + '&amp;tw_p=tweetbutton&amp;url='+ document.location,'',695,300)" class="btn fg bg-wh btn-sm mx-1 anim-i anim-zoom anim-delay-200 _btn_twitter bov-bl-o-5 bgr-l5 sh-md" title="{_'Tweet on Twitter'}" role="button"><i class="fa fa-twitter fa-lg mr-sm-2" aria-hidden="true"></i><span class="d-none d-sm-inline">{_'Tweet'}</span></a>
+	{if $templateOptions['section'] == 'clear'}
+			</div>
+		</div>
+	{/if}
+{/if}

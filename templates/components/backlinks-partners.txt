@@ -1,0 +1,30 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{var $backlinksCount 0}
+{foreach $backlinks as $backlink}
+	{if $backlink->image_id}
+		{var $backlinksCount $backlinksCount+1}
+	{/if}
+{/foreach}
+{if $backlinksCount}
+	{if $templateOptions['section'] == 'advanced'}
+		<section class="section b bg-wh lrs bic-prtnr car-n-xs anim _prtnr pt-0">
+	{else}
+		<section class="section x b bg-de lrs bic-prtnr car-n-xs anim _prtnr">
+	{/if}
+		<div class="container max-w-xxl mb-n4">
+			<h2 class="_h_block bo-b-s-0 anim-i anim-fade pb-0">{!_'Our partners'}</h2>
+			<div id="slider-partners" class="carousel slide carousel-nav-p carousel-nav-p-2 partners Slider" data-item-wrapper=".backlink-wrapper" data-carousel-type="gallery">
+				<div class="carousel-inner c-loading-hide">
+					{var $i 0}
+					{foreach $backlinks as $backlink}<a n:if="$backlink->image_id" href="{$backlink->url}" class="d-inline-flex ai-c px-4 px-sm-0 mb-4 jc-c-v anim-i anim-fade-up{if $i > 0} anim-delay-{$i}{/if} backlink-wrapper" title="{$backlink->anchor_text}">{img $backlink->image_id, lazy => true, max_width => 110, max_height => 85, image_title => $backlink->anchor_text}</a>{var $i $i+100}{/foreach}
+				</div>
+				<div class="x carousel-def abs carousel-navs c-loading-hide mb-4 anim-i anim-fade"><a href="#slider-partners" class="carousel-nav carousel-prev fg bg-wh ico-md sh-md hidden NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="prev" rel="nofollow"><i class="fa fa-angle-left" aria-hidden="true"></i><span class="sr-only">{_'Previous'}</span></a><a href="#slider-partners" class="carousel-nav carousel-next fg bg-wh ico-md sh-md NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="next" rel="nofollow"><i class="fa fa-angle-right" aria-hidden="true"></i><span class="sr-only">{_'Next'}</span></a></div>
+				<div class="c-mu py-5 carousel-spinner"><i class="fa fa-spinner fa-spin fs-6" aria-hidden="true"></i></div>
+			</div>
+		</div>
+	</section>
+{/if}

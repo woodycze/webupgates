@@ -1,0 +1,79 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $templateOptions['content'] == 'sidebar'}
+	<aside class="card-uni account-info">
+{elseif $templateOptions['cols_uni']}
+	<aside class="card-uni x b bg-pr account-info">
+{else}
+	<aside class="card bg-wh account-info sh-md">
+{/if}
+	{if $templateOptions['cols_uni']}
+		<h3 class="card-header-uni h-4 bo-b-s-d">{_'Your account'}</h3>
+		<div class="card-body">
+	{else}
+		<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'Your account'}</header>
+		<div class="card-body x b bg-wh">
+	{/if}
+		<table class="table table-head-n table-condensed table-in mb-0 w-100">
+			<tbody>
+				<tr>
+					<td class="pr-0"><i class="fa fa-area-chart mr-i" aria-hidden="true"></i>{_'Total turnover'}</td>
+					<td class="ta-r ws-n fw"><abbr n:tag-if="!$customer->show_with_vat_yn" data-toggle="tooltip" data-original-title="{_'Amount'} {_'incl. VAT'}">{$ordersTotalCustomer}</abbr></td>
+				</tr>
+				<tr>
+					<td class="pr-0"><i class="fa fa-calculator mr-i" aria-hidden="true"></i>{_'Number of orders'}</td>
+					<td class="ta-r ws-n fw">{$ordersCount}</td>
+				</tr>
+				<tr n:if="$customer_pricelist !== false">
+					<td class="pr-0"><i class="fa fa-percent mr-i" aria-hidden="true"></i>{_'Customer discount'}</td>
+					<td class="ta-r ws-n fw">{if !$customer->customer_discount->default_yn && !$customer->customer_discount->percent}{_$customer->customer_discount->name}{else}{$customer->customer_discount->percent}%{/if}</td>
+				</tr>
+				<tr n:if="$points !== false">
+					<td class="pr-0"><i class="fa fa-thumbs-up mr-i" aria-hidden="true"></i>{_'Loyalty points'}</td>
+					<td class="ta-r ws-n fw">{$points}</td>
+				</tr>
+			</tbody>
+		</table>
+	</div>
+</aside>
+{if $dealer_auto_yn && $customer_pricelist}
+	{if $templateOptions['content'] == 'sidebar'}
+		<aside class="card-uni turnover-info">
+	{elseif $templateOptions['cols_uni']}
+		<aside class="card-uni x b bg-pr turnover-info">
+	{else}
+		<aside class="card bg-wh turnover-info sh-md">
+	{/if}
+		{if $templateOptions['cols_uni']}
+			<h3 class="card-header-uni h-4 bo-b-s-d">{_'Total turnover / discounts'}</h3>
+			<div class="card-body">
+		{else}
+			<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'Total turnover / discounts'}</header>
+			<div class="card-body x b bg-wh">
+		{/if}
+			<table class="table table-head-n table-condensed table-in mb-0 w-100">
+				<tbody>
+					<tr n:foreach="$customer_pricelist as $pricelist">
+						<td class="pr-0">
+							{if $pricelist->customer_pricelist_id == $customerOrder->customer_pricelist_id}
+								<strong class="c-se" data-toggle="tooltip" title="{_'Your current price list'}">{if !is_null($pricelist->min_limit_raw)}{$pricelist->min_limit_raw|formatPrice:false:false} - {/if}{if $pricelist->max_limit_raw > 0}{$pricelist->max_limit_raw|formatPrice}{else}{_'and more'}{/if}<i class="fa fa-check ml-i" aria-hidden="true"></i></strong>
+							{else}
+								{if !is_null($pricelist->min_limit)}{$pricelist->min_limit_raw|formatPrice:false:false} - {/if}{if $pricelist->max_limit_raw > 0}{$pricelist->max_limit_raw|formatPrice}{else}{_'and more'}{/if}
+							{/if}
+						</td>
+						<td class="ta-r ws-n">
+							{if $pricelist->customer_pricelist_id == $customerOrder->customer_pricelist_id}
+								<strong class="c-se" data-toggle="tooltip" title="{_'Your current price list'}">{if !$pricelist->default_yn && !$pricelist->percent}{$pricelist->name}{else}{$pricelist->percent}%{/if}</strong>
+							{else}
+								{if !$pricelist->default_yn && !$pricelist->percent}{$pricelist->name}{else}{$pricelist->percent}%{/if}
+							{/if}
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</aside>
+{/if}

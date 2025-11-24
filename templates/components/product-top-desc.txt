@@ -1,0 +1,163 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $manufacturer_img => true}
+{default $manufacturer_class => false}
+{default $manufacturer_img_class => ''}
+{default $manufacturer_link => true}
+{default $manufacturer_text => false}
+{default $imgLazy => true}
+{default $description => true}
+{default $descriptionText => true}
+{default $descriptionClass => 'd-none d-lg-block'}
+{default $more => true}
+{default $order => true}
+{default $orderClass => false}
+{default $productInfoBox => false}
+{default $product_item_microdata => true}
+{if !isset($module)}
+	{var $module $product}
+{/if}
+{if !isset($module_info)}
+	{var $module_info $module->info}
+{/if}
+{if !isset($module_filter) && isset($module_info->manufacturer_url)}
+	{var $module_filter $module_info->manufacturer_url}
+{/if}
+{if !isset($module_filter) && isset($module_info->manufacturer_filter_url)}
+	{var $module_filter $module_info->manufacturer_filter_url}
+{/if}
+{if !$productInfoBox}
+	{var $manufacturer_img_class 'ml-lg-3 '}
+{/if}
+{if $description}<a n:if="$manufacturer_img && $module_info->manufacturer_file_id" href="{if $manufacturer_link}{$module_filter}{else}#{/if}" class="float-xl-r {if !$productInfoBox}pd-shortdesc-img{/if}{if $descriptionClass} {$descriptionClass}{/if}{if !$manufacturer_link} no-link NoScroll{/if}{if $manufacturer_class} {$manufacturer_class}{/if}">{img $module_info->manufacturer_file_id, lazy => $imgLazy, max_width => 70, max_height => 50, class => $manufacturer_img_class.'mb-2 mt-lg-0', image_title => $module_info->manufacturer}</a>
+	{if $descriptionText && $module_info->short_description}
+		<p itemprop="description" class="{if $module_info->manufacturer || $module_info->code} mb-1{/if}{if $descriptionClass} {$descriptionClass}{/if}">{!$module_info->short_description|nl2br} <a n:if="$more && $module_info->short_description && $module_info->description" href="#" data-scroll-id="description" rel="nofollow">{_'More'} <i class="fa fa-angle-double-right" aria-hidden="true"></i></a></p>
+	{/if}
+	{if isset($module->meta->product_text3) && $module->meta->product_text3}<div class="mt-3 product_text3{if $descriptionClass} {$descriptionClass}{/if}">{!$module->meta->product_text3}</div>{/if}
+	{if ($module_info->manufacturer && !($manufacturer_img && $module_info->manufacturer_file_id)) || $module_info->code || !TextFieldsService::_empty('shipping-link', $language_id) || ($show_weight_yn && $module_info->weight)}
+		{default $position => false}
+		{if $position == 'show_md'}
+			<p class="pd-desc-info{if $descriptionClass} {$descriptionClass}{/if}">
+		{else}
+			<p class="pd-desc-info{if $descriptionClass} {$descriptionClass}{/if}">
+		{/if}
+			{if $show_price_per_measure_unit_yn && $module_info->unit_show_measure_quantity_yn && $module_info->unit_measure_quantity && $module_info->measure_unit_name && (!(isset($noVariant) && $noVariant) || !$options) && !($module->meta->variant_table && $options)}<span class="d-inline-block mr-2 pr-2 bo-r-s-1 desc-info"><span class="fs-2 c-mu pd-mf-name">{_'Package'}:</span> {$module_info->unit_measure_quantity} {$module_info->measure_unit_name}</span>{/if}{if $manufacturer_text || ($module_info->manufacturer && !($manufacturer_img && $module_info->manufacturer_file_id))}<span class="mr-2 pr-2 bo-r-s-1 d-inline-block desc-info pd-mf-name"><span class="fs-2 c-mu">{_'Manufacturer'}:</span> <a href="{if $manufacturer_link}{$module_filter}{else}#{/if}" class="desc-info{if !$manufacturer_link} no-link NoScroll{/if}">{$module_info->manufacturer}</a></span>{/if}{if $module_info->code}<span class="d-inline-block mr-2 pr-2 bo-r-s-1 desc-info pd-code"><span class="fs-2 c-mu">{_'Product code'}:</span> {$module_info->code}</span>{/if} {if $module_info->ean}{/if} {if $show_weight_yn && $module_info->weight && $module_info->weight > 1}<span class="d-inline-block mr-2 pr-2 bo-r-s-1 desc-info pd-weight"><span class="fs-2 c-mu">{_'Weight'}:</span> {!$module_info->weight/1000} kg</span>{/if}<span n:if="!TextFieldsService::_empty('shipping-link', $language_id)" class="mr-2 pr-2 d-inline-block bo-r-s-1 desc-info pd-shipping-link">{!_'shipping-link'}</span></p>
+	{/if}
+{/if}
+{if $order}
+	<div class="{if $orderClass} {$orderClass}{/if}"{if $product_item_microdata} itemprop="offers" itemscope itemtype="http://schema.org/Offer"{/if}>
+		{if !is_null($module_info->form_id) && !$module_info->can_add_to_basket_yn && $module->prices->price_with_vat == 0}
+			{if !TextFieldsService::_empty('demand-price', $language_id)}<div class="p mb-all-0 demand-price">{!_'demand-price'}</div>{/if}
+		{else}
+			{if !(isset($module->info->archived_yn) && $module->info->archived_yn) && $show_prices}
+				<meta n:if="isset($module->labels[2])" itemprop="itemCondition" content="http://schema.org/NewCondition"><meta itemprop="url" content="{link //this}">
+				<div class="p">
+					<div class="pd-prices">
+						{if $module->roundedPrices->price_with_vat != $module->roundedPrices->original_price_with_vat || $module->roundedPrices->price_with_vat != $module->roundedPrices->common_price_with_vat}
+							{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+								{if $module->roundedPrices->common_price_with_vat > $module->roundedPrices->price_with_vat && $module->roundedPrices->common_price_with_vat >= $module->roundedPrices->original_price_with_vat}
+									<span class="fs-2">{_'Standard price'}</span> <strong class="standard_price">{$module->roundedPrices->common_price_with_vat|formatPrice}</strong>{if $module->prices->common_price_save || $module->prices->original_price_save}.{/if}
+								{/if}
+								{if $module->roundedPrices->original_price_with_vat > $module->roundedPrices->price_with_vat && $module->roundedPrices->original_price_with_vat > $module->roundedPrices->common_price_with_vat}
+									<span class="fs-2">{_'Original price'}</span> <strong class="common_price">{$module->roundedPrices->original_price_with_vat|formatPrice}</strong>{if $module->prices->common_price_save || $module->prices->original_price_save}.{/if}
+								{/if}
+							{else}
+								{if $module->roundedPrices->common_price_without_vat > $module->roundedPrices->price_without_vat && $module->roundedPrices->common_price_without_vat >= $module->roundedPrices->original_price_without_vat}
+									<span class="fs-2">{_'Standard price'}</span> <strong class="standard_price">{$module->roundedPrices->common_price_without_vat|formatPrice}</strong><small class="c-mu"> {!_'excl. VAT'}</small>{if $module->prices->common_price_save || $module->prices->original_price_save}.{/if}
+								{/if}
+								{if $module->roundedPrices->original_price_without_vat > $module->roundedPrices->price_without_vat && $module->roundedPrices->original_price_without_vat > $module->roundedPrices->common_price_without_vat}
+									<span class="fs-2">{_'Original price'}</span> <strong class="common_price">{$module->roundedPrices->original_price_without_vat|formatPrice}</strong><small class="c-mu"> {!_'excl. VAT'}</small>{if $module->prices->common_price_save || $module->prices->original_price_save}.{/if}
+								{/if}
+							{/if}
+						{/if}
+						{var $mainPrice null}
+						{var $defaultPrice null}
+						{var $showFromPrice false}
+						{if $module_info->option_set_exist_yn && $module->minPrices && !isset($module->option_set_id)}
+							{var $module->prices $module->minPrices}
+							{var $showFromPrice true}
+						{/if}
+						{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+							{var $mainPrice $module->prices->price_with_vat}
+							{if isset($module->default_prices)}
+								{var $defaultPrice $module->default_prices->price_with_vat}
+							{/if}
+						{else}
+							{var $mainPrice $module->prices->price_without_vat}
+							{if isset($module->default_prices)}
+								{var $defaultPrice $module->default_prices->price_without_vat}
+							{/if}
+						{/if}
+						{var $show_unregistered_price false}
+						{if $show_price_in_default_pricelist_for_logged_in_yn && $defaultPrice && ($defaultPrice != $mainPrice)}
+							{var $show_unregistered_price true}
+						{/if}
+						{if $module->roundedPrices->common_price_save || $module->roundedPrices->original_price_save}
+							<span class="fs-2">{_'Save2'}</span>
+							{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+								{if $module->roundedPrices->common_price_save > $module->roundedPrices->original_price_save}<strong>{$module->prices->common_price_save_percent}%</strong> <small class="c-mu">({$module->roundedPrices->common_price_save|formatPrice}{elseif $module->roundedPrices->common_price_save < $module->roundedPrices->original_price_save}<strong>{$module->prices->original_price_save_percent}%</strong> <small class="c-mu">({$module->roundedPrices->original_price_save|formatPrice}{else}<strong>{$module->prices->original_price_save_percent}%</strong> <small class="c-mu">({$module->roundedPrices->original_price_save|formatPrice}{/if})</small>{if $show_unregistered_price}.{/if}
+							{else}
+								{if $module->roundedPrices->common_price_save_without_vat > $module->roundedPrices->original_price_save_without_vat}
+									<strong>{$module->prices->common_price_save_percent}%</strong> <small class="c-mu">({$module->roundedPrices->common_price_save_without_vat|formatPrice} {!_'excl. VAT'})</small>
+								{elseif $module->roundedPrices->common_price_save_without_vat < $module->roundedPrices->original_price_save_without_vat}
+									<strong>{$module->prices->original_price_save_percent}%</strong> <small class="c-mu">({$module->roundedPrices->original_price_save_without_vat|formatPrice} {!_'excl. VAT'})</small>
+								{else}
+									<strong>{$module->prices->original_price_save_percent}%</strong> <small class="c-mu">({$module->roundedPrices->original_price_save_without_vat|formatPrice} {!_'excl. VAT'})</small>
+								{/if}
+								{if $show_unregistered_price}.{/if}
+							{/if}
+						{/if}
+						<span n:if="$show_unregistered_price" class="d-inline-block pd-prices-default unreg-price">
+							<span class="fs-2">{_'Unregistered customer'}</span> <strong>{$defaultPrice|formatPrice}<small n:if="!$customer->show_with_vat_yn || $customer->vat_removed_yn" class="c-mu"> {!_'excl. VAT'}</small></strong>
+						</span>
+						<span class="clearfix"></span>
+						<span class="d-block pd-prices-main">
+							<span n:if="$showFromPrice">{_'from'}</span>
+							{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+								<strong class="fs-6">{$mainPrice|formatPrice}</strong>
+								<abbr n:if="$customer->show_vat_label_yn" class="small c-mu" data-toggle="tooltip" title="{_'Price'} {!_'excl. VAT'}<br> {$module->prices->price_without_vat|formatPrice}">{!_'incl. VAT'}</abbr>
+							{else}
+								<strong class="fs-6">{$mainPrice|formatPrice}</strong> <small class="c-mu">{!_'excl. VAT'}{if !$customer->vat_removed_yn && $customer->show_vat_label_yn} ({$module->prices->price_with_vat|formatPrice} {!_'incl. VAT'}){/if}</small>
+							{/if}
+							<meta n:if="$product_item_microdata" itemprop="priceCurrency" content="{$currency_id}">
+							<meta n:if="$product_item_microdata" itemprop="price" content="{$mainPrice}">
+							<meta n:if="$product_item_microdata && !($customer->show_with_vat_yn && !$customer->vat_removed_yn)" itemprop="valueAddedTaxIncluded" content="0">
+						</span>
+						<span n:if="$show_price_per_measure_unit_yn && $module->pricesPerUnit && !empty($module->pricesPerUnit->prices) && (!(isset($noVariant) && $noVariant) || !$options)" class="fs-2 d-block c-mu pd-prices-default">
+							{if $customer->show_with_vat_yn}{$module->pricesPerUnit->roundedPrices->price_with_vat|formatPrice}{else}{$module->pricesPerUnit->roundedPrices->price_without_vat|formatPrice}{/if}<small n:if="!$customer->show_with_vat_yn || $customer->vat_removed_yn"> {!_'excl. VAT'}</small>/{if $module->pricesPerUnit->unit_source == 'length'}{$module->info->length_superior_measure_unit_name}{else}{$module->info->superior_measure_unit_name}{/if}
+						</span>
+					</div>
+				</div>
+				<p n:if="isset($module->addonsCount) && $module->addonsCount">
+					{foreach $module->addons as $addon}
+						<span class="d-block">+ <span class="a fs-2 ProductMoreInfo" data-product-id="{$addon->info->product_id}">{$addon->info->title}</span>
+							<span class="small c-mu ws-n">({if $customer->show_with_vat_yn && !$customer->vat_removed_yn}{$addon->prices->price_with_vat|formatPrice}<abbr n:if="$customer->show_vat_label_yn" data-toggle="tooltip" title="{_'Price'} {!_'excl. VAT'}<br> {$addon->prices->price_without_vat|formatPrice}"> {!_'incl. VAT'}</abbr>{else}{$addon->prices->price_without_vat|formatPrice} {!_'excl. VAT'}{/if})</span>
+						</span>
+					{/foreach}
+				</p>
+				{foreach $module->labels as $label}<meta n:if="$label->type == 'action' && isset($label->active_to) && $label->active_to" itemprop="priceValidUntil" content="{$label->active_to}">{/foreach}
+			{/if}
+		{/if}
+		{if $product_item_microdata && !(isset($module->info->archived_yn) && $module->info->archived_yn)}
+			{if $module->info->availability_type == 'InStock'}
+				<link itemprop="availability" href="http://schema.org/InStock">
+			{elseif $module->info->availability_type == 'NotAvailable'}
+				<link itemprop="availability" href="http://schema.org/OutOfStock">
+			{else}
+				<link itemprop="availability" href="http://schema.org/LimitedAvailability">
+			{/if}
+		{/if}
+	</div>
+{/if}
+{if isset($module->info->archived_yn) && $module->info->archived_yn}
+	<p class="pd-availability"{if $product_item_microdata} itemprop="offers" itemscope itemtype="http://schema.org/Offer"{/if}>
+		<strong class="d-block c-da availabity av-{$module->info->availability_id}">
+			{if $module->info->delivery_days}<abbr data-toggle="tooltip" title="{_'Delivery days'} = {$module->info->delivery_days} {_'days', $module->info->delivery_days}">{/if}<i class="fa fa-exclamation-triangle mr-i" aria-hidden="true"></i>{$module->info->availability}{if $module->info->delivery_days}</abbr>{/if}
+		</strong>
+		<small n:if="$module->info->availability_note || $module->info->default_availability_note" class="form-text c-mu">{if $module->info->availability_note}{$module->info->availability_note}{elseif $module->info->default_availability_note}{$module->info->default_availability_note}{/if}</small>
+		<link itemprop="availability" href="https://schema.org/Discontinued">
+	</p>
+{/if}

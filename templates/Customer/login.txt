@@ -1,0 +1,14 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{block #default}
+	{if !$locked_for_unregistered_yn}
+		{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+		{include '../components/page-header.phtml', headerText => 'Customer log in', translator => true, templateOptions => $templateOptions}
+	{/if}
+	{include '../components/tabs-login.phtml'}
+	{include '../components/page-translation.phtml', page => 'login'}
+	{include '../forms/login.phtml', type => 'page', class => 'pb-2 w-100 max-w-sm', templateOptions => $templateOptions}
+@{/block}

@@ -1,0 +1,47 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $endAside => false}
+{if $templateOptions['content'] == 'footer'}
+	{if $templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'}
+		<aside class="section lrs x b bg-de bo-b-s-d bic-fnl anim n_l_ftr">
+	{else}
+		<aside class="section b bg-wh lrs bic-fnl anim n_l_ftr pt-6 bo-b-s-d pb-2 min-h-4 ai-s jc-s tra-scx-100 tra-scy-100 tra-trx-11 tra-try-11 tra-skx-8 ori-x-c">
+	{/if}
+	{var $endAside true}
+{elseif $templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'}
+	<div class="section lrs x b bg-de bic-fnl anim n_l">
+{else}
+	<div class="section lrs b bg-de bic-fnl anim n_l"><span class="ov bte-th bre-xy"></span>
+{/if}
+	<section class="container max-w-lg">
+		<div class="row">
+			<div class="col-md-12 d-md-flex ai-md-c ta-md-l mb-4 mb-md-0 n_l_head"><i class="fa fa-at fs-9 c-so mb-3 mb-md-0 mr-md-3 anim-i anim-zoom anim-delay-700" aria-hidden="true"></i>
+				<div n:if="!TextFieldsService::_empty('newsletter-head', $language_id) || !TextFieldsService::_empty('newsletter-desc', $language_id)" class="mb-all-0 anim-i anim-zoom"><h2 n:if="!TextFieldsService::_empty('newsletter-head', $language_id)" class="h-3">{_'newsletter-head'}</h2><a n:if="!TextFieldsService::_empty('newsletter-desc', $language_id)" href="{href newsletter}" class="c-mu d-block fs-1 mt-2">{_'newsletter-desc'}</a>
+				</div>
+			</div>
+			<div class="col-md-12 flex-column ca-c-v d-md-flex jc-md-c max-w-sm">
+				{form newsletterForm, class => 'input-group anim-i anim-zoom anim-delay-400'}
+					{input email class => "form-control pr-5", placeholder => "Your email", text => "", 'aria-label' => "Newsletter"}
+					<span class="input-group-append">{input send class => "hidden"}
+						{if $homepage}
+							<button class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm" type="button" name="formSendButton" aria-label="{_'Subscribe'}">
+						{else}
+							<button class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm" type="button" name="formSendButton" aria-label="{_'Subscribe'}">
+						{/if}
+							<i class="fa fa-chevron-right d-sm-none" aria-hidden="true"></i><span class="d-none d-sm-block">{_'Subscribe'}</span>
+						</button>
+					</span>
+					<span class="hidden">{input nospam}</span>
+				{/form}
+				<small n:if="!TextFieldsService::_empty('newsletter-agreement', $language_id)" class="fs-1 mt-2 c-mu italic anim-i anim-zoom anim-delay-800">{_'newsletter-agreement'}</small>
+			</div>
+		</div>
+	</section>
+{if $endAside}
+	</aside>
+{else}
+	</div>
+{/if}

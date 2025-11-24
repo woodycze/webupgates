@@ -1,0 +1,18 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $back => false}
+<nav n:if="$customer->loggedIn" class="section x b bg-de lrs active-line ac-b">
+	<div class="container"><a n:if="$back" href="{$back}" rel="nofollow" class="d-none d-md-inline-flex btn btn-sm fg bg-pr bov-wh-o-20 bgr-l1 sh-sm float-r mt-n2" role="button"><i class="fa fa-reply mr-i" aria-hidden="true"></i>{_'Back'}</a>
+		<ul class="nav nav-tabs bo-b-s-d nav-tabs-active NotActivate">
+			<li n:if="$allow_yn->shop" class="nav-item tab-orders"><a href="{link view}" class="nav-link NoScroll{if $activeTab == 'orders'} active{/if}" rel="nofollow">{_'Orders'}</a></li>
+			<li n:if="$allow_yn->shop && $rating_and_reviews_yn" class="nav-item tab-rating"><a href="{link rating}" class="nav-link NoScroll{if $activeTab == 'rating'} active{/if}" rel="nofollow">{_'Rating'}<span n:if="$account_info->productsNotRatedCount" class="ml-i fg bg-so badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$account_info->productsNotRatedCount}</span></a></li>
+			<li n:if="$allow_yn->shop" class="nav-item tab-favourites"><a href="{link favourites}" class="nav-link NoScroll{if $activeTab == 'favourites'} active{/if}" rel="nofollow">{_'Favourites'}</a></li>
+			<li n:if="$allow_yn->shop && $watchdog" class="nav-item tab-watched"><a href="{link watched}" class="nav-link NoScroll{if $activeTab == 'watched'} active{/if}" rel="nofollow">{_'Watched'}<span n:if="$watched_count" class="ml-i fg bg-so badge sh-sm watchedCount ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$watched_count}</span></a></li>
+			<li n:if="$discussion_active_yn" class="nav-item tab-discussion"><a href="{link communication}" class="nav-link NoScroll{if $activeTab == 'communication'} active{/if}" rel="nofollow">{_'Discussion'}<span n:if="$commentsCount" class="ml-i fg bg-so badge sh-sm watchedCount ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$commentsCount}</span></a></li>
+			<li class="nav-item tab-profile"><a href="{link profile}" class="nav-link NoScroll{if $activeTab == 'profile'} active{/if}" rel="nofollow">{_'Profile'}</a></li>
+		</ul>
+	</div>
+</nav>

@@ -1,0 +1,48 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $prefix}
+	{var $idValue $prefix . '-' . $iterator->counter}
+{else}
+	{var $idValue ''}
+{/if}
+{default $class => ''}
+{default $sni => true}
+{if $sni}
+	{var $sniClass ' SNIitem'}
+{else}
+	{var $sniClass ''}
+{/if}
+{default $typeTemplate => 'row'}
+{default $hr => true}
+{default $smallerHeading => false}
+{default $imgWidth => 360}
+{default $imgPosition => 'left'}
+{default $classHr => 'mb-5'}
+{default $classImg => 'mb-5'}
+{default $classText => 'mb-5'}
+{default $first => true}
+{default $orientation => true}
+{default $more => false}
+{default $imgLazy => true}
+{if $typeTemplate == "row"}
+	<article{if $prefix} id="{$idValue}"{/if} class="text a-i ta-md-l anim-i anim-fade-up {$class} {$sniClass}{if $sni && $iterator->counter > $sni} hidden{/if}">
+{else}
+	<article{if $prefix} id="{$idValue}"{/if} class="text a-i anim-i anim-fade-up {$class} {$sniClass}{if $sni && $iterator->counter > $sni} hidden{/if}">
+{/if}
+	<hr n:if="$hr && !($iterator->first && $first != false)" class="mt-0 mb-5">
+	{if $article->image_id}
+		{if $orientation}
+			<figure class="float-md-l mr-md-5 d-inline-block {if $article->hasDetail}cursor-pointer{else}Lightbox{/if} {$classImg}"{if $article->hasDetail} data-href="{$article->link}"{else} data-lb-url="{image $article->image_id}"{/if}>
+		{else}
+			<figure class="{if $article->hasDetail} cursor-pointer{else} Lightbox{/if} {$classImg}"{if $article->hasDetail} data-href="{$article->link}"{else} data-lb-url="{image $article->image_id}"{/if}>
+		{/if}
+		{img $article->image_id, lazy => $imgLazy, max_width => $imgWidth, class => 'img-thumbnail article-img-fluid-xs', image_title => $article->image_title, title => $article->title}</figure>
+	{/if}<{if $smallerHeading}h3{else}h2{/if} class="mt-0 mb-3">{if $article->hasDetail}<a href="{$article->link}">{/if}{$article->title}{if $article->hasDetail}</a>{/if}</{if $smallerHeading}h3{else}h2{/if}><time n:if="$prefix == 'new' && $article->last_update_time" class="d-block small c-mu mt-n1 creation a-i-t" datetime="{$article->last_update_time|date:'%Y-%m-%d %H:%M'}">{$article->last_update_time|date:"%d. %m. %Y"}</time>
+	<span class="text-start"></span><div n:tag-if="$classText" class="{$classText}">{!$article->short_description}</div>
+	{*{include './downloads.phtml', files => $article->files, meta => $article->meta, templateOptions => extend($templateOptions, ['section' => false])}*}
+	{*{include './gallery.phtml', images => $article->images, meta => $article->meta, templateOptions => extend($templateOptions, ['section' => false])}*}<a n:if="$more && $article->hasDetail" href="{$article->link}" class="btn btn-sm fg bg-wh mb-3 rotate-n anim-i anim-fade-down bov-bl-o-5 bgr-l5 sh-sm" role="button">{_'More'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a>
+	<div class="clearfix"></div>
+</article>

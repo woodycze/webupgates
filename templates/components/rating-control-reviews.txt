@@ -1,0 +1,11 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<div class="ws-n rating-control RatingControl" role="group" aria-label="{_'Rate this product by following stars'}">
+	{snippet $snippetId}
+	    {var $ratingValue 0}
+	    {foreach $stars as $rating => $st}{if $ratable}<a href="{link rate $product_id, $rating}" class="a btn-link d-inline-block{if !$iterator->isLast()} mr-1{/if} td-n ajax" rel="nofollow" data-index="{$iterator->getCounter()}" role="button">{/if}<i class="fa fa-lg{if $st} fa-star{else} c-mu fa-star-o{/if} RateStar" aria-hidden="true"></i> <span class="sr-only">{_'star'} {$iterator->counter}</span>{if $ratable}</a>{/if}{if $st}{var $ratingValue $ratingValue + 1}{/if}{/foreach}<span n:if="$ratingValue > 0" itemprop="reviewRating" itemscope itemtype="http://schema.org/Rating"><meta itemprop="ratingValue" content="{$ratingValue}"></span><span class="sr-only">{_'Rating value is'} {$ratingValue} {_'of'} 5</span>
+	{/snippet}
+</div>

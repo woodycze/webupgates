@@ -1,0 +1,11 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+*}
+<input id="{$input->id}" class="{$input->class} custom-control-input" type="{$input->type}" name="{$input->name}"{if $input->value} value="{$input->value}"{/if}{if $input->disabled} disabled{/if}{if $input->checked} checked{/if}{foreach $input->data as $key => $value} data-{$key}="{$value}"{/foreach}>
+<label for="{$label->for}" class="{$label->class} custom-control-label"{foreach $label->data as $key => $value} data-{$key}="{$value}"{/foreach}>{$label->text} <small n:if="!$input->checked" class="FilterCount c-mu">({$label->count})</small></label>

@@ -1,0 +1,56 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $productCount}
+	{default $data_designer => false}
+	{default $header => false}
+	{default $endDiv => false}
+	{default $endAside => false}
+	{default $collapseId => 'collapseLastvisited'}
+	{if $templateOptions['content'] == 'no-tab'}
+		{var $header true}
+		<section class="container mb-6">
+	{elseif $templateOptions['content'] == 'footer'}
+		{var $data_designer 'ftr-last'}
+		{var $header true}
+		{var $endDiv true}
+		{var $endAside true}
+		{if $templateOptions['section'] == 'clear' || $templateOptions['body'] == 'clear'}
+			<aside class="section x bg-de lrs bic-last bo-t-s-d pt-6 clp-xs car-n-xs anim last-visited">
+		{else}
+			<aside class="section bg bg-wh lrs bic-last clp-xs car-n-xs anim last-visited pb-0">
+		{/if}
+			<div class="container">
+	{else}
+		{var $header true}
+		{var $endDiv true}
+		<section class="section x bg-de lrs bic-last clp-xs car-n-xs anim last-visited">
+			<div class="container max-w-xxl">
+	{/if}
+			{if $header}
+				<a n:if="$collapseId" href="#{$collapseId}" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="{$collapseId}" data-toggle="collapse" rel="nofollow">{_'Last visited'} ({$productCount})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+				{if $templateOptions['data_designer'] == 'topoffer-advanced'}
+					<h2 class="hdr-clp x b bg-de anim-i anim-fade _h_box">
+				{elseif $templateOptions['data_designer'] == 'topoffer-clear'}
+					<h2 class="hdr-clp x b bg-de anim-i anim-fade _h_box">
+				{elseif $data_designer == 'ftr-last'}
+					<h2 class="hdr-clp x b bg-wh anim-i anim-fade _h_box">
+				{else}
+					<h2 class="hdr-clp x b bg-de anim-i anim-fade _h_box">
+				{/if}
+					{_'Last visited'}<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$productCount}</span>
+					{if $templateOptions['data_designer'] == 'topoffer-advanced'}					{elseif $templateOptions['data_designer'] == 'topoffer-clear'}					{elseif $data_designer == 'ftr-last'}					{else}					{/if}
+				</h2>
+				{if $collapseId}
+					<div id="collapseLastvisited" class="collapse">
+				{/if}
+			{/if}
+			{include 'products-mobile.phtml', itemIdPostfix => '-lv', productList => $productList, sliderId => 15, carouselType => 'card-group', componentName => 'lastvisited'}
+			{if $header && $collapseId}
+				</div>
+			{/if}
+		{if $endDiv}</div>{/if}
+	{if $endAside}</aside>{else}</section>{/if}
+{/if}

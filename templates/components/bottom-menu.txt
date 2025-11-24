@@ -1,0 +1,25 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($tree)}
+	<nav class="row bottom-menu ta-sm-l">
+		{var $level 1}
+		{block #menu}
+			{if (count($tree) && $level == 1)}
+				{foreach $tree as $category}
+					<div class="col-sm-12 col-md pb-1"><strong class="d-block text-uppercase mb-1 title cb_{$category['category_id']}"><a href="{$category['url']}" {if $category["blank_yn"]}target="_blank" rel="noopener"{/if}>{$category['name']}</a></strong>{include #menu tree => $category['childs'], level => $level + 1}</div>
+				{/foreach}
+			{/if}
+			{if count($tree) && $level != 1}
+				<ul class="list-unstyled pt-1{if $level == 2} mb-4{else} mb-0{/if}">
+					{foreach $tree as $category}
+						<li class="pb-1 cb_{$category['category_id']}">{if $level > 2} - {/if}<a href="{$category['url']}" {if $category["blank_yn"]}target="_blank" rel="noopener"{/if} class="ct_{$category['category_id']}">{$category['name']}</a>{include #menu tree => $category['childs'], level => $level + 1}</li>
+					{/foreach}
+				</ul>
+			{/if}
+		{/block}
+	</nav>
+	<hr class="mt-0 mb-5 d-md-block d-xl-none">
+{/if}

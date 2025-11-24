@@ -1,0 +1,30 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    3.9
+*}
+{if !$templateOptions['header'] && (count($languages) > 1 || $countries_show_selection_yn)}
+	{default $class_link => false}
+	{default $typeTemplate => 'sider-top'}
+	{default $formatTemplate => "flag"}
+	{var $language $languages[$language_id]}
+	{if $typeTemplate == 'sider-top'}
+		{if count($languages) == 1 || (count($languages) > 1 && $formatTemplate == 'flag')}<a href="#" class="navbar-toggler dropdown-toggle ac-collapse pt-4 pb-5 px-2 d-none d-xl-flex collapsed flag-{if count($languages)}{$shipment_country}{else}{$language_id}{/if} LangOpen" data-toggle="collapse" data-target="#tms-lang-menu" aria-expanded="false" aria-controls="tms-lang-menu" rel="nofollow">{if count($languages) == 1}<img src="{$shipment_country_flag_src}" width="22" height="15" alt="{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$shipment_countries_selection[$shipment_country]->name}{/if}" title="{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$shipment_countries_selection[$shipment_country]->name}{/if}">{else}{if !is_null($languages[$language_id]['flag_file_id'])}{img $languages[$language_id]['flag_file_id'], max_width => 22, max_height => 15, class => 'nav-flag-img', image_title => $language['custom_shortcut']?$language['custom_shortcut']:$languages[$language_id]['native']}{elseif $languages[$language_id]['type'] != 'currency'}{if $languages[$language_id]['flag_default_src']}<img src="{$languages[$language_id]['flag_default_src']}" width="22" height="15" alt="{if $languages[$language_id]['custom_shortcut']}{$languages[$language_id]['custom_shortcut']}{else}{_$languages[$language_id]['native']} ({_$languages[$language_id]['currency_id']}){/if}">{else}{$language_id|upper}{/if}{else}{if $languages[$language_id]['custom_shortcut']}{$languages[$language_id]['custom_shortcut']}{else}{_$languages[$language_id]['currency_id']}{/if}{/if}{/if}{else}<a href="#" class="navbar-toggler dropdown-toggle font-weight pt-4 pb-5 px-2 d-none d-xl-flex text-uppercase collapsed lang-{$language_id}" data-toggle="collapse" data-target="#tms-lang-menu" aria-expanded="false" aria-controls="tms-lang-menu" rel="nofollow">{if $languages[$language_id]['custom_shortcut']}{$languages[$language_id]['custom_shortcut']}{else}{if $languages[$language_id]['type'] != 'currency'}{$language_id}{else}{_$languages[$language_id]['currency_id']}{/if}{/if}{/if}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+	{else}
+		<div class="collapse navbar-nav navbar-menu active-line ac-r" id="tms-lang-menu">
+			{if count($languages) > 1}
+				<small n:if="$countries_show_selection_yn" class="nav-link text-c-muted mt-2{if $class_link} {$class_link}{/if}">{_'Choose language'}</small>
+				{foreach $languages as $lang => $language}
+					<a href="{if $language['validHref']}{link this language_id => $lang}{else}#{/if}" class="nav-item nav-link d-flex ai-c flag-{$lang}{if $class_link} {$class_link}{/if}{if $language_id == $lang} active pointer-events-none{/if}{if !$language['validHref']} disabled{/if}" title="{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{$language['native']}{/if}"{if !$language['index_yn'] || $language['type'] == 'currency'} rel="nofollow"{/if}>{var $marginHide true}{if !is_null($languages[$lang]['flag_file_id'])}{img $languages[$lang]['flag_file_id'], lazy => true, max_width => 22, max_height => 15, image_title => $language['custom_shortcut']?$language['custom_shortcut']:$languages[$lang]['native']}{elseif $language['type'] != 'currency'}{if $languages[$lang]['flag_default_src']}<img data-src="{$languages[$lang]['flag_default_src']}" class="ImgLazy" width="22" height="15" alt="{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{$language['native']}{/if}">{else}{$lang|upper}{/if}{else}{var $marginHide false}{/if}<span n:tag-if="$marginHide" class="ml-2">{if $language['type'] == 'currency'}{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$language['currency_id']}{/if}{else}{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$language['native']} ({_$language['currency_id']}){/if}{/if}</span></a>
+				{/foreach}
+			{/if}
+			{if $countries_show_selection_yn}
+				<small class="nav-link text-c-muted {if count($languages) > 1}mt-2{else}mt-1{/if} mb-1{if $class_link} {$class_link}{/if}">{_'Choose country of delivery'}</small>
+				{foreach $shipment_countries_selection as $country_id => $country_info}
+					<a href="{link setShipmentCountryId! country_id => $country_id}" class="nav-item nav-link line-height-0{if count($languages) > 1} small{/if}{if $shipment_country == $country_id} active pointer-events-none{/if}{if $class_link} {$class_link}{/if} flag-{$country_id}" rel="nofollow"><img data-src="{$country_info->flag_src}" class="ImgLazy" width="22" height="15" alt="{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$country_info->name}{/if}" title="{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$country_info->name}{/if}"><span class="ml-2">{_$country_info->name}</span></a>
+				{/foreach}
+			{/if}
+			<hr class="bo-b-s-1 mt-2 mb-0 pb-0">
+		</div>
+	{/if}
+{/if}

@@ -1,0 +1,36 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+ *}
+@{if !$homepage || ($homepage && $productCount > 0)}
+	@{if !$homepage}
+		{include './products-filters-horizontal.phtml'}
+	@{/if}
+	{if $templateOptions['section'] == 'advanced'}
+		<div class="section bg bg-wh lrs bic-prcs pt-0 anim sc-p-l">
+	{else}
+		<div class="section x bg-de lrs bic-prcs anim p-l-tabs p-l-cont min-h-0">
+	{/if}
+		<div class="container">
+			{if $homepage}
+				{if $templateOptions['section'] == 'advanced'}
+					<h2 class="x b bg-wh anim-i anim-fade _h_box">
+				{else}
+					<h2 class="x b bg-de anim-i anim-fade _h_box">
+				{/if}
+					{_'Don\'t miss it!'}
+					{if $templateOptions['section'] == 'advanced'}					{else}					{/if}
+                    </h2>
+			{/if}
+			{snippet productList}{include './products-mobile.phtml'}{/snippet}
+			@{if !$homepage}
+				{snippet paging2}{control paginator}{/snippet}
+			@{/if}
+		</div>
+	</div>
+@{/if}

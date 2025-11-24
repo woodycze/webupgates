@@ -1,0 +1,28 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($module)}
+	{default $nav => true}
+	{default $show_items => false}
+	{default $type => false}
+	{default $imgSize => 140}
+	{if $nav}
+		<nav class="card-group card-group-reset-xs ta-c align p-mb-last-0 p-l-subct brands">
+	{/if}
+		{foreach $module as $subcategory}
+			{var $show_in_menu_yn isset($subcategory->show_in_menu_yn) ? $subcategory->show_in_menu_yn : false}
+			{var $blank_yn isset($subcategory->blank_yn) ? $subcategory->blank_yn : false}
+			{var $image_title isset($subcategory->image_title) ? $subcategory->image_title : false}
+			{var $name_h1 isset($subcategory->name_h1) ? $subcategory->name_h1 : false}
+			{var $subcategory_url isset($subcategory->url) ? $subcategory->url : false}
+			{var $subcategory_link isset($subcategory->link) ? $subcategory->link : $subcategory_url}
+			{if $type == 'search' || $show_in_menu_yn || $show_items}
+				<div class="b bg-wh card card-item tile sh-lg p-i jc-c anim-i anim-fade anim-delay-{$iterator->counter*100} i-{$iterator->counter} bo-t-s-d bo-r-s-d bo-b-s-d bo-l-s-d"{if $blank_yn} data-target="_blank"{/if}><a href="{if $subcategory_link}{$subcategory_link}{else}#{/if}" class="mb-2 d-flex jc-c ai-c td-n brand-img">{if $subcategory->image_id}{img $subcategory->image_id, lazy => true, max_width => $imgSize, max_height => $imgSize, class => 'img-thumbnail img-fluid', image_title => $image_title, title => $subcategory->name}{else}<i class="fa fa-folder-open fs-7 c-so" aria-hidden="true"></i>{/if}</a><a href="{if $subcategory_link}{$subcategory_link}{else}#{/if}" class="d-block fw c-inh lh-sm td-n">{if $name_h1 && $type == "search"}{$name_h1}{else}{$subcategory->name}{/if}</a><div n:if="isset($subcategory->meta) && isset($subcategory->meta->subcategory_text) && $subcategory->meta->subcategory_text" class="small c-mu">{!$subcategory->meta->subcategory_text}</div></div>
+			{/if}
+		{/foreach}
+	{if $nav}
+		</nav>
+	{/if}
+{/if}

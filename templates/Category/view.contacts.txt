@@ -1,0 +1,33 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $category->meta->body_class}
+{block #conversionCodes}{!$category->meta->conversion_code}{/block}
+@{block #defaultCol}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => $category->title, meta => $category->meta, templateOptions => $templateOptions}
+	<div class="section x b bg-de ta-lg-l lrs text cntct">
+		<div class="container max-w-xl mb-n5">
+			<div n:tag-if="$widgets['contentContactForm']->isActive()" class="row">
+				<div class="{if $widgets['contentContactForm']->isActive()}col-md-12 {/if}cntc-1">
+					{include '../components/page-text.phtml', module => $category, photo_lg => true, meta => $category->meta, templateOptions => extend($templateOptions, ['section' => false])}
+				</div>
+				<aside n:if="$widgets['contentContactForm']->isActive()" class="col-md-12 mb-2 cntc-2 anim">
+					<header class="anim-i anim-fade h-2">{_'Contact us!'}</header>
+					{control contentContactForm templateOptions => extend($templateOptions, ['number' => $category->meta->template_contact_form])}
+				</aside>
+			</div>
+		</div>
+	</div>
+	{include '../components/articles.phtml', articles => $articles, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/downloads.phtml', files => $category_files, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/gallery.phtml', images => $category_images, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/dynamic-form-wrap.phtml', module => $category, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/map.phtml', templateOptions => $templateOptions}
+	{include '../components/subcategories.phtml', subcategories => $subcategories, meta => $category->meta, templateOptions => $templateOptions}
+	{control advice, templateOptions => $templateOptions}
+	@{include '../components/marketing.phtml', module => $category, contact_form => false, meta => $category->meta, templateOptions => $templateOptions}
+	{include '../components/share.phtml', templateOptions => $templateOptions}
+@{/block}

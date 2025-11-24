@@ -1,0 +1,353 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #video}
+	{if isset($module) && $module->type == 'video'}
+		{video $module->file_id, lazy => $imgLazy, class => 'w-100 cvr-video', controls => false, autoplay => true, muted => true, loop => true, title => $module->title}
+	{/if}
+{/block}
+{block #slideHeading}
+	{default $underline => ''}
+	{if isset($module)}
+		<a n:tag-if="$module->url" href="{$module->url}">{$module->title}{!$underline}</a>
+	{/if}
+{/block}
+{block #slideText}
+	{if isset($module)}
+		<a n:tag-if="$module->url && !$module->title && !$button" href="{$module->url}">{!$module->text}<p n:if="$module->footer" class="ca-c-v">{!$module->footer}</p></a>
+	{/if}
+{/block}
+{block #buttonPlay}
+	{if isset($module) && $module->video_url}
+		{default $_btnMarginLeft => ""}
+		{if $is_button}
+			{var $_btnMarginLeft "ml-2"}
+		{/if}
+		<a href="#" class="btn ico-md fg bg-de mb-3 {$_btnMarginLeft} ca-c-v anim-i anim-fade-up anim-delay-600 Lightbox NoScroll" role="button" data-video_url="{$module->video_url}"><i class="fa fa-play" title="{_'Play'}"></i></a>
+	{/if}
+{/block}
+{block #buttonSound}
+	{if isset($module) && $module->type == 'video'}
+		<div class="container reset-container-px-0 abs carousel-indicators-style ta-l carousel-video-mute"><div class="car-i-item d-inline-block float-r" role="button" title="{_'Sound'}"><i class="fa fa-volume-off fs-4 VolumeIco" aria-hidden="true"></i></div></div>
+	{/if}
+{/block}
+{block #slideImage}
+	{if isset($module)}
+		{if $module->video_url}
+			<div class="x img-thumbnail embed-responsive embed-responsive-16by9 m-0"><iframe data-src="{$module->video_url}" class="ImgLazy" allowfullscreen="allowfullscreen"></iframe></div>
+		{elseif $module->type == 'video'}
+			{video $module->file_id, lazy => $imgLazy, fetchpriority => $fetchpriority, max_width => $dimension, max_height => $dimension, class => "img-fluid", title => $module->title, muted => true}
+		{else}
+			{img $module->file_id, lazy => $imgLazy, fetchpriority => $fetchpriority, max_width => $dimension, max_height => $dimension, class => "img-fluid", watermark => false, image_title => $module->title}
+		{/if}
+	{/if}
+{/block}
+{if $slider_settings->visible_yn && $slider_settings->active_yn}
+	{if !isset($design)}
+		{var $design $slider_settings->design_type}
+	{/if}
+	{default $fixedImgWidth => true}
+	{default $imgLazy => true}
+	{default $fetchpriority => null}
+	{default $tag => 'div'}
+	{default $media => false}
+	{default $button => (($id == 'banner1' || $id == 'banner1_xs') ? true : false)}
+	{var $pag $slider_settings->pag == 'true'}
+	{var $nav $slider_settings->nav == 'true'}
+	{var $manual $slider_settings->manual == 'true'}
+	{var $pause $slider_settings->pause == 'true'}
+	{var $classCarousel 'carousel slide banner '.$templateOptions['class']}
+	{if $templateOptions['content'] == 'main'}
+		{var $classCarousel $classCarousel.' _bnr_main'}
+		{var $imgLazy false}
+		{if $id == 'banner1_xs'}
+			{var $classCarousel $classCarousel.' d-sm-none'}
+		{elseif $templateOptions['content'] == 'main' && $control->exists('banner1_xs')}
+			{var $classCarousel $classCarousel.' d-none d-sm-flex'}
+		{/if}
+	{/if}
+	{if $pag}
+		{var $classCarousel $classCarousel.' carousel-nav-p'}
+	{/if}
+	{var $settings ''}
+	{var $isSliders count($slider_images) > 1}
+	{if $isSliders}
+		{var $classCarousel $classCarousel.' Slider'}
+		{if $nav && $templateOptions['structure'] != 'nav-bottom'}
+			{var $classCarousel $classCarousel.' is-carousel-indicators'}
+		{/if}
+		{if $templateOptions['class']}
+			{var $classCarousel $classCarousel.' '.$templateOptions['class']}
+		{/if}
+		{if $slider_settings->slidetime && !$manual}
+			{var $settings 'data-interval="'.$slider_settings->slidetime.'" data-ride="carousel"'}
+		{/if}
+		{if !$pause}
+			{var $settings $settings.' data-pause="false"'}
+		{/if}
+	{/if}
+	{if $templateOptions['structure'] == 'nav-right' || $templateOptions['content'] == 'column'}
+		{var $dimension 1296}
+	{elseif $templateOptions['layout'] == 'surround' && $templateOptions['body'] == 'clear'}
+		{var $dimension 1434}
+	{elseif $templateOptions['layout'] == 'surround'}
+		{var $dimension 1546}
+	{elseif ($templateOptions['layout'] == 'container' || $templateOptions['layout'] == 'surround') && $templateOptions['cols']}
+		{var $dimension 1134}
+	{else}
+		{var $dimension 3840}
+	{/if}
+	{var $ShowContent false}
+	{if $templateOptions['structure'] == 'main-n'}
+		<div id="{$id}" class="{$classCarousel}" {!$settings}>
+		{var $ShowContent true}
+	{elseif $templateOptions['content'] == 'column'}
+		{if $templateOptions['cols_uni']}
+			<aside id="{$id}" class="{$classCarousel} container container-xs-0 pl-sm-4 pr-sm-4 ta-c sh-md" {!$settings}>
+		{else}
+			<aside id="{$id}" class="{$classCarousel} ta-c sh-md" {!$settings}>
+		{/if}
+		{var $tag 'aside'}
+		{var $ShowContent true}
+	{else}
+		<div id="{$id}" class="{$classCarousel}" {!$settings}>
+		{var $ShowContent true}
+	{/if}
+	{if $ShowContent}
+			{var $endCarouselInner false}
+			{if $isSliders}
+				<div class="carousel-inner car-i-one">
+				{var $endCarouselInner true}
+			{/if}
+			{default $active => ' active'}
+			{default $fullBannerLink => true}
+			{foreach $slider_images as $slide}
+				{if $iterator->counter > 1}
+					{var $active ''}
+				{/if}
+				{if $templateOptions['content'] == 'main' && !$iterator->isFirst()}
+					{var $imgLazy true}
+				{/if}
+				{var $bannerDataHref ' '}
+				{if $slide->url && (!($slide->title || $slide->text || $slide->footer))}
+					{var $bannerDataHref ' data-href="'.$slide->url.'"'}
+				{/if}
+				{if $slide->video_url || $slide->type == 'video' || $slide->type == 'image'}
+					{var $media true}
+				{/if}
+				{var $is_container false}
+				{var $is_button false}
+				{if $slide->url && $button && ($slide->title || $slide->text || $slide->footer)}
+					{var $is_button true}
+				{/if}
+				{if $slide->title || $slide->text || $is_button || $slide->video_url}
+					{var $is_container true}
+				{/if}
+				{if $design == 'image'}
+					{if $slide->type == 'video'}
+						<div class="carousel-item w-100 CoverVideo {$active}" data-index="{$iterator->counter}">{video $slide->file_id, lazy => $imgLazy, max_width => $dimension, max_height => $dimension, class => 'img-fluid w-100', controls => false, autoplay => true, muted => true, loop => true, title => $slide->title}</div>
+					{else}
+						<a{if $slide->url} href="{$slide->url}"{/if} class="carousel-item w-100 {$active}" data-index="{$iterator->counter}">{img $slide->file_id, lazy => $imgLazy, max_width => $dimension, watermark => false, image_title => $slide->title, class => 'img-fluid '.($slider_settings->resize_type == 'max_width_container'?'w-100':'w-auto')}</a>
+					{/if}
+				{else}
+					{var $attribute_heading_class 'ca-c-v anim-i anim-fade-up anim-delay-200'}
+					{var $attribute_text_class 'ca-c-v anim-i anim-fade-up anim-delay-400'}
+					{var $attribute_href 'href="'.$slide->url.'" role="button"'}
+					{var $attribute_button_class 'btn cvr-btn ca-c-v'}
+					{if $design == 'background'}
+						{var $classSlideBg 'cover lrs carousel-item'}
+						{if $media}
+							{var $classSlideBg $classSlideBg.' CoverVideo'}
+						{/if}
+						{if $templateOptions['content'] == 'main'}
+							<{if $slide->title}article{else}div{/if} class="b bg-de min-h-1 anim {$classSlideBg} {$active} bov-wh-o-5 ra-tl-s-2 ra-bl-s-2 ra-tr-s-2 ra-br-s-2 w-100 max-h-5"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi fil-op-60 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+								<div n:if="$is_container" class="container max-w-xxl mb-n3 reset-container-px-0 carousel-cont cvr-content">
+									<h2 n:if="$slide->title" class="h-1 max-w-md {$attribute_heading_class} bov-wh-o-60 c-pr ff-adv min-h-0 max-h-4 fil-hu-0 fil-sa-100 fil-bl-0 fil-op-100 fw-l fs-7 pt-1 ml-auto pl-0 ra-tl-s-2 ra-bl-s-2 ra-tr-s-2 ra-br-s-2">{include #slideHeading module => $slide, underline => ''}</h2>
+									<div n:if="$slide->text || $slide->footer" class="fs-4 max-w-md {$attribute_text_class}">{include #slideText module => $slide, button => $button}</div>
+									{var $attribute_button_class $attribute_button_class.' anim-i anim-fade-up anim-delay-800'}
+									<div n:if="$is_button" class="th-text-p max-w-md mb-3 {$attribute_text_class}"><a {!$attribute_href} class="btn-xl ff-adv fg bg-se bov-wh-o-20 bgr-l1 sh-sm {$attribute_button_class} fs-5">{_'Cover - more info 1'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a></div>
+									{include #buttonPlay module => $slide, is_button => $is_button}
+								</div>
+								{include #buttonSound module => $slide}
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $slider_settings->slider_id == 'cover_1'}
+							{if $templateOptions['section'] == 'advanced'}
+								<{if $slide->title}article{else}div{/if} class="b bg-de min-h-9 min-h-sm-4 ra-tl-s-0 ra-tr-s-0 ra-br-s-0 ra-bl-s-0 anim {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi fil-op-20 fil-bl-3 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+							{else}
+								<{if $slide->title}article{else}div{/if} class="b bg-de min-h-9 min-h-sm-4 anim {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi fil-op-20 fil-bl-3 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+							{/if}
+								<div n:if="$is_container" class="container max-w-xxl mb-n3 reset-container-px-0 carousel-cont cvr-content">
+									<h2 n:if="$slide->title" class="h-1 max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+									<div n:if="$slide->text" class="fs-4 max-w-md {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+									{include #buttonPlay module => $slide, is_button => $is_button}
+								</div>
+								{include #buttonSound module => $slide}
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $slider_settings->slider_id == 'cover_2'}
+							{if $templateOptions['section'] == 'advanced'}
+								<{if $slide->title}article{else}div{/if} class="b bg-de min-h-sm-7 ra-tl-s-0 ra-tr-s-0 ra-br-s-0 ra-bl-s-0 anim {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi fil-op-40 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+							{else}
+								<{if $slide->title}article{else}div{/if} class="b bg-de min-h-sm-7 anim {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi fil-op-40 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+							{/if}
+								<div n:if="$is_container" class="container max-w-xxl mb-n3 reset-container-px-0 carousel-cont cvr-content">
+									<h2 n:if="$slide->title" class="h-hg max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+									<div n:if="$slide->text" class="fs-4 max-w-md {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+									{include #buttonPlay module => $slide, is_button => $is_button}
+								</div>
+								{include #buttonSound module => $slide}
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $templateOptions['content'] == 'column'}
+						{elseif $type == 'product'}
+							<{if $slide->title}article{else}div{/if} class="b bg-de min-h-8 {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi load fil-op-20 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+								<div n:if="$is_container" class="container max-w-xxl mb-n3 reset-container-px-0 carousel-cont cvr-content">
+									<h2 n:if="$slide->title" class="max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+									<div n:if="$slide->text" class="fs-4 max-w-md {$attribute_text_class}">{include #slideText module => $slide, button => $button}</div>
+									{include #buttonPlay module => $slide, is_button => $is_button}
+								</div>
+								{include #buttonSound module => $slide}
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $type == 'article' || $type == 'new' || $type == 'advice'}
+							<{if $slide->title}article{else}div{/if} class="b bg-de min-h-8 {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi load fil-op-20 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+								<div n:if="$is_container" class="container max-w-xxl mb-n3 reset-container-px-0 carousel-cont cvr-content">
+									<h2 n:if="$slide->title" class="max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+									<div n:if="$slide->text" class="fs-4 max-w-md {$attribute_text_class}">{include #slideText module => $slide, button => $button}</div>
+									{include #buttonPlay module => $slide, is_button => $is_button}
+								</div>
+								{include #buttonSound module => $slide}
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $type == 'category'}
+							<{if $slide->title}article{else}div{/if} class="b bg-de min-h-8 {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi load fil-op-20 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+								<div n:if="$is_container" class="container max-w-xxl mb-n3 reset-container-px-0 carousel-cont cvr-content">
+									<h2 n:if="$slide->title" class="max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+									<div n:if="$slide->text" class="fs-4 max-w-md {$attribute_text_class}">{include #slideText module => $slide, button => $button}</div>
+									{include #buttonPlay module => $slide, is_button => $is_button}
+								</div>
+								{include #buttonSound module => $slide}
+							</{if $slide->title}article{else}div{/if}>
+						{else}
+							<{if $slide->title}article{else}div{/if} class="b bg-de min-h-8 {$classSlideBg} {$active}"{!$bannerDataHref}{if $fullBannerLink && $slide->url} data-href="{$slide->url}"{/if} data-index="{$iterator->counter}">
+								<span n:if="$media" class="ov bi load fil-op-20 blend-15 CoverBgLazy" data-background-image="{image $slide->file_id, width => $fixedImgWidth ? $dimension : null, watermark => false}">{include #video module => $slide, imgLazy => $imgLazy}</span>
+								<div n:if="$is_container" class="container max-w-xxl mb-n3 reset-container-px-0 carousel-cont cvr-content">
+									<h2 n:if="$slide->title" class="max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+									<div n:if="$slide->text" class="fs-4 max-w-md {$attribute_text_class}">{include #slideText module => $slide, button => $button}</div>
+									{include #buttonPlay module => $slide, is_button => $is_button}
+								</div>
+								{include #buttonSound module => $slide}
+							</{if $slide->title}article{else}div{/if}>
+						{/if}
+					{else}
+						{var $classSlideFg 'cover lrs carousel-item th-cover Lazy'}
+						{var $classFgSlide 'order-1 th-img'}
+						{if $slide->video_url || $slide->type == 'video'}
+							{var $classFgSlide $classFgSlide.' th-video'}
+						{/if}
+						{if $iterator->counter == 1}
+							<{if $slide->title}article{else}div{/if} class="b bg-wh bic-bnr-sl-1 min-h-5 ai-c jc-c or-r {$classSlideFg} active"{!$bannerDataHref} data-index="{$iterator->counter}">
+								<span class="ov bte-th load bre-xy fil-sa-20"></span>
+								<div n:if="$is_container || $media" class="container max-w-xxl reset-container-px-0 ai-c th-container">
+									<div n:if="$media" class="jc-s ai-c w-lg-50 mb-0 {$classFgSlide} max-h-7">{include #slideImage module => $slide, imgLazy => $imgLazy, fetchpriority => 'high', dimension => $dimension}</div>
+									<div n:if="$is_container" class="carousel-cont cvr-content min-w-md-3 w-lg-50 mb-n3 th-text">
+										<h2 n:if="$slide->title" class="h-hg max-w-lg {$attribute_heading_class} is-un">
+										{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+										<div n:if="$slide->text || $slide->footer" class="fs-4 max-w-sm th-text-p {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+										<div n:if="$is_button" class="th-text-p max-w-sm mb-3 {$attribute_text_class}"><a {!$attribute_href} class="btn-xl ff-adv fg bg-se bov-wh-o-20 bgr-l1 sh-sm anim-i anim-fade-up anim-delay-800 {$attribute_button_class} fs-5">{_'Cover - more info 1'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a></div>
+									</div>
+								</div>
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $iterator->counter == 2}
+							<{if $slide->title}article{else}div{/if} class="b bg-wh lrs bic-bnr-sl-2 min-h-5 ai-c jc-c or-r {$classSlideFg}"{!$bannerDataHref} data-index="{$iterator->counter}">
+								<span class="ov bte-th bre-xy fil-sa-20"></span>
+								<div n:if="$is_container || $media" class="container max-w-xxl reset-container-px-0 ai-c th-container">
+									<div n:if="$media" class="jc-s ai-c w-lg-50 pt-6 pr-5 pb-6 pl-5 pl-lg-0 {$classFgSlide}">{include #slideImage module => $slide, imgLazy => $imgLazy, dimension => $dimension}</div>
+									<div n:if="$is_container" class="carousel-cont cvr-content min-w-md-3 w-lg-50 mb-n3 th-text">
+										<h2 n:if="$slide->title" class="h-hg max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+										<div n:if="$slide->text || $slide->footer" class="fs-4 max-w-sm th-text-p {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+										<div n:if="$is_button" class="th-text-p max-w-sm mb-3 {$attribute_text_class}"><a {!$attribute_href} class="btn-xl ff-adv fg bg-se bov-wh-o-20 bgr-l1 sh-sm {$attribute_button_class} fs-5">{_'Cover - more info 1'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a></div>
+									</div>
+								</div>
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $iterator->counter == 3}
+							<{if $slide->title}article{else}div{/if} class="b bg-wh lrs bic-bnr-sl-3 min-h-5 ai-c jc-c or-r {$classSlideFg}"{!$bannerDataHref} data-index="{$iterator->counter}">
+								<span class="ov bte-th bre-xy fil-sa-20"></span>
+								<div n:if="$is_container || $media" class="container max-w-xxl reset-container-px-0 ai-c th-container">
+									<div n:if="$media" class="jc-e ai-e w-lg-50 {$classFgSlide}">{include #slideImage module => $slide, imgLazy => $imgLazy, dimension => $dimension}</div>
+									<div n:if="$is_container" class="carousel-cont cvr-content min-w-md-3 w-lg-50 mb-n3 th-text">
+										<h2 n:if="$slide->title" class="h-hg max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+										<div n:if="$slide->text || $slide->footer" class="fs-4 max-w-sm th-text-p {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+										<div n:if="$is_button" class="th-text-p max-w-sm mb-3 {$attribute_text_class}"><a {!$attribute_href} class="btn-xl ff-adv fg bg-se bov-wh-o-20 bgr-l1 sh-sm {$attribute_button_class} fs-5">{_'Cover - more info 1'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a></div>
+									</div>
+								</div>
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $iterator->counter == 4}
+							<{if $slide->title}article{else}div{/if} class="b bg-wh lrs bic-bnr-sl-4 min-h-5 ai-c jc-c or-r {$classSlideFg}"{!$bannerDataHref} data-index="{$iterator->counter}">
+								<span class="ov bte-th bre-xy fil-sa-20"></span>
+								<div n:if="$is_container || $media" class="container max-w-xxl reset-container-px-0 ai-c th-container">
+									<div n:if="$media" class="jc-s ai-c w-lg-50 pt-6 pr-5 pb-6 pl-5 pl-lg-0 {$classFgSlide}">{include #slideImage module => $slide, imgLazy => $imgLazy, dimension => $dimension}</div>
+									<div n:if="$is_container" class="carousel-cont cvr-content min-w-md-3 w-lg-50 mb-n3 th-text">
+										<h2 n:if="$slide->title" class="h-hg max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+										<div n:if="$slide->text || $slide->footer" class="fs-4 max-w-sm th-text-p {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+										<div n:if="$is_button" class="th-text-p max-w-sm mb-3 {$attribute_text_class}"><a {!$attribute_href} class="btn-xl ff-adv fg bg-se bov-wh-o-20 bgr-l1 sh-sm {$attribute_button_class} fs-5">{_'Cover - more info 1'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a></div>
+									</div>
+								</div>
+							</{if $slide->title}article{else}div{/if}>
+						{elseif $iterator->counter == 5}
+							<{if $slide->title}article{else}div{/if} class="b bg-wh lrs bic-bnr-sl-5 min-h-5 ai-c jc-c or-r {$classSlideFg}"{!$bannerDataHref} data-index="{$iterator->counter}">
+								<span class="ov bte-th bre-xy fil-sa-20"></span>
+								<div n:if="$is_container || $media" class="container max-w-xxl reset-container-px-0 ai-c th-container">
+									<div n:if="$media" class="jc-s ai-e w-lg-50 {$classFgSlide}">{include #slideImage module => $slide, imgLazy => $imgLazy, dimension => $dimension}</div>
+									<div n:if="$is_container" class="carousel-cont cvr-content min-w-md-3 w-lg-50 mb-n3 th-text">
+										<h2 n:if="$slide->title" class="h-hg max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+										<div n:if="$slide->text || $slide->footer" class="fs-4 max-w-sm th-text-p {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+										<div n:if="$is_button" class="th-text-p max-w-sm mb-3 {$attribute_text_class}"><a {!$attribute_href} class="btn-xl ff-adv fg bg-pr bov-wh-o-20 bgr-l1 sh-sm {$attribute_button_class} fs-5">{_'Cover - more info 1'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a></div>
+									</div>
+								</div>
+							</{if $slide->title}article{else}div{/if}>
+						{else}
+							<{if $slide->title}article{else}div{/if} class="b bg-wh lrs bic-bnr-sl min-h-5 ai-c jc-c or-r {$classSlideFg}"{!$bannerDataHref} data-index="{$iterator->counter}">
+								<span class="ov bte-th bre-xy fil-sa-20"></span>
+								<div n:if="$is_container || $media" class="container max-w-xxl reset-container-px-0 ai-c th-container">
+									<div n:if="$media" class="jc-s ai-c w-lg-50 pt-6 pr-5 pb-6 pl-5 pl-lg-0 {$classFgSlide}">{include #slideImage module => $slide, imgLazy => $imgLazy, dimension => $dimension}</div>
+									<div n:if="$is_container" class="carousel-cont cvr-content min-w-md-3 w-lg-50 mb-n3 th-text">
+										<h2 n:if="$slide->title" class="h-hg max-w-lg {$attribute_heading_class} is-un">{include #slideHeading module => $slide, underline => '<span class="un und-6 mt-2"></span>'}</h2>
+										<div n:if="$slide->text || $slide->footer" class="fs-4 max-w-sm th-text-p {$attribute_text_class} c-pr">{include #slideText module => $slide, button => $button}</div>
+										<div n:if="$is_button" class="th-text-p max-w-sm mb-3 {$attribute_text_class}"><a {!$attribute_href} class="btn-xl ff-adv fg bg-se bov-wh-o-20 bgr-l1 sh-sm {$attribute_button_class} fs-5">{_'Cover - more info 1'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></a></div>
+									</div>
+								</div>
+							</{if $slide->title}article{else}div{/if}>
+						{/if}
+					{/if}
+				{/if}
+			{/foreach}
+			{if $endCarouselInner}
+				</div>
+				{default $idNext => ''}
+				<div n:if="$pag && $isSliders" class="carousel-navs abs anim anim-i anim-fade"><a href="#{$id}{$idNext}" class="carousel-nav carousel-prev fg bg-wh ico-md sh-md hidden NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="prev" rel="nofollow"><i class="fa fa-angle-left" aria-hidden="true"></i><span class="sr-only">{_'Previous'}</span></a><a href="#{$id}{$idNext}" class="carousel-nav carousel-next fg bg-wh ico-md sh-md NoScroll ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" data-slide="next" rel="nofollow"><i class="fa fa-angle-right" aria-hidden="true"></i><span class="sr-only">{_'Next'}</span></a></div>
+				<ol n:if="$nav && $isSliders" class="carousel-indicators carousel-indicators-style carousel-dots x container reset-container-px-0 max-w-xxl abs anim anim-i anim-fade-down"><li n:foreach="$slider_images as $slide" class="carousel-dot car-i-item{if $iterator->isFirst()} active{/if}" data-target="#{$id}{$idNext}" data-slide-to="{$iterator->counter-1}"></li></ol>
+				{if $templateOptions['structure'] == 'nav-right'}
+					<nav n:if="$nav" class="list-group b bg-wh ta-l active-line ac-l ra-tl-s-0 ra-bl-s-0 bo-l-s-0 flex-column nav-banner{if $design != 'image'} nb-resp{/if} sh-md">
+						{var $class_nav 'lgi lgi-1 lgi-a px-5 py-4 ra-tl-s-0 ra-bl-s-0 d-flex'}
+						{foreach $slider_images as $slide}
+							{if $slide->file_id && $slide->type != 'video' && $design != 'image'}
+								<a href="#" class="{$class_nav} as-e w-100 th-img i-{$iterator->counter}{if $iterator->isFirst()} active{/if}" style="background-image: url({image $slide->file_id, height => 200, watermark => false});" data-index="{$iterator->counter}"></a>
+							{else}
+								<a href="#" class="{$class_nav} ai-c i-{$iterator->counter}{if $iterator->isFirst()} ra-tl-s-0 active{elseif $iterator->isLast()} ra-bl-s-0{/if}" data-index="{$iterator->counter}"><h3 class="h-4 w-100 mb-0">{if $slide->title}{!$slide->title}{else}--{/if}</h3></a>
+							{/if}
+						{/foreach}
+					</nav>
+				{elseif $templateOptions['structure'] == 'nav-bottom'}
+					<nav n:if="$nav" class="b bg-wh ra-tl-s-0 ra-tr-s-0 bo-t-s-0 list-group list-group-horizontal flex-row ai-sch nav-banner"><a n:foreach="$slider_images as $slide" href="#" class="lgi lgi-1 lgi-a py-5 i-{$iterator->counter} d-flex ai-c{if $iterator->isFirst()} ra-tl-s-0 active{elseif $iterator->isLast()} ra-tr-s-0 {/if}" data-index="{$iterator->counter}"><h3 class="h-4 w-100 mb-0">{if $slide->title}{!$slide->title}{else}--{/if}</h3></a></nav>
+				{/if}
+			{/if}
+		</{$tag}>
+	{/if}
+{/if}

@@ -1,0 +1,16 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $hidden => false}
+{default $class => ''}
+<tr class="ship-item-{$counter} shp-pay-{$payment->payment_id}-{$paymentMethod->type}{if $actualPaymentId == $payment->payment_id && $payUPaymentType == $paymentMethod->type} bg-so{/if}{if $payment->disabled} disabled{/if} ChoosePayment Payment_{$payment->payment_id}{if $paymentMethod->type == 'APPLE_PAY'} ApplePay d-none{/if} {$class}"{if $paymentMethod->type == 'APPLE_PAY'} data-items_identifier="{$class}"{/if}>
+	<td class="ta-c shi-1 pr-0"><div class="custom-control custom-radio custom-control-inline mr-0"><input id="shp-pay-{$payment->payment_id}-{$paymentMethod->type}" name="payments" type="radio" class="custom-control-input PaymentTick" title="{_'Select type of payment'}" data-payment_id="{!$payment->payment_id}" data-payu-type="{$paymentMethod->type}"{if $actualPaymentId == $payment->payment_id && $payUPaymentType == $paymentMethod->type} checked{/if}><label class="custom-control-label" for="shp-pay-{$payment->payment_id}-{$paymentMethod->type}"></label></div></td>
+	<td class="payu-image shi-2 pl-0"><label class="mr-2" for="shp-pay-{$payment->payment_id}-{$paymentMethod->type}">{_$paymentMethod->name}</label><img n:if="$paymentMethod->logo" src="{$paymentMethod->logo}" class="d-none d-sm-inline-block mr-2" alt="{_$paymentMethod->name}" title="{_$paymentMethod->name}" height="20">
+		<div n:if="$paymentMethod->description || $paymentMethod->description != ''" class="d-md-none small c-mu italic">{$paymentMethod->description}</div>
+	</td>
+	<td class="shi-3 d-none d-md-table-cell small c-mu"><div>{if $paymentMethod->description || $paymentMethod->description != ""}{_$paymentMethod->description}{/if}</div></td>
+	<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r fw-b shi-4">{if $paymentMethod->price_without_vat != "0.00"}{$paymentMethod->price_without_vat|formatPrice}{else}{_'Free'}{/if}</td>
+	<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r fw-b shi-5">{if $paymentMethod->price != "0.00"}<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$paymentMethod->price_without_vat|formatPrice} {_'excl. VAT'}">{$paymentMethod->price|formatPrice}</abbr>{else}{_'Free'}{/if}</td>
+</tr>

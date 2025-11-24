@@ -1,0 +1,28 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $advices}
+	{var $sni 6}
+	{if $templateOptions['content'] == 'sidebar'}
+		<aside class="card-uni advice-box">
+	{elseif $templateOptions['cols_uni']}
+		<aside class="card-uni x b bg-pr advice-box">
+	{else}
+		<aside class="card bg-wh advice-box sh-md">
+	{/if}
+		{if $templateOptions['cols_uni']}
+			<h3 class="card-header-uni h-4 bo-b-s-d">{_'More articles'}</h3>
+			<div class="list-group active-line ac-l SNIcontainer" data-next-items="{$sni}">
+		{else}
+			<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'More articles'}</header>
+			<div class="list-group x b bg-wh active-line ac-l SNIcontainer" data-next-items="{$sni}">
+		{/if}
+			{foreach $advices as $advice}
+				{include './article-box-item.phtml', article => $advice, iterator => $iterator, active_item_id => $active_advice_id, item_id => $advice->advice_id, imgPosition => 'right', short_desc_trim => 55, sni => $sni}
+			{/foreach}
+			<a n:if="count($advices) > $sni" class="lgi lgi-1 lgi-a ta-c rotate-n SNInextButton" href="#" rel="nofollow">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+		</div>
+	</aside>
+{/if}

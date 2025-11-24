@@ -1,0 +1,64 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($files)}
+	{default $max => false}
+	{default $location => false}
+	{default $centering => 'ta-c align'}
+	{default $horizontal => false}
+	{default $header => true}
+	{default $classRow => false}
+	{if $templateOptions['section'] != false}
+		{if $templateOptions['section'] == 'advanced'}
+			{if $location == 'products'}
+				<section class="section b bg-wh lrs bic-dwnld pt-0 clp-xs anim print-n dwnld">
+			{else}
+				<section class="section b bg-wh lrs bic-dwnld pt-0 clp-n anim print-n dwnld">
+			{/if}
+		{elseif $templateOptions['section'] == 'clear'}
+			{if $location == 'products'}
+				<section class="section b bg-de x lrs bic-dwnld clp-xs anim print-n dwnld">
+			{else}
+				<section class="section b bg-de x lrs bic-dwnld clp-n anim print-n dwnld">
+			{/if}
+		{/if}
+			<div class="container max-w-xl">
+	{/if}
+	{if $header}
+		<a href="#collapseDownload" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseDownload" data-toggle="collapse" rel="nofollow">{_'Download'} ({=count($files)})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+		<h2 class="_h_block hdr-clp bo-b-s-0 anim-i anim-fade pb-0">{_'Download'}</h2>
+		<div id="collapseDownload" class="collapse">
+	{/if}
+	{var $i 200}
+	{if $horizontal}
+		<div class="pb-4 dwnld-horizontal{if $templateOptions['section'] == false} print-n{/if}">
+			{foreach $files as $file}
+				<div class="d-flex mb-2 anim-i anim-fade anim-delay-{$i}">
+					<a href="{$file->link}" class="fg ico-md bg-so mr-2 {$file->type}" title="{_'Download'} {$file->title}" target="_blank" rel="nofollow noopener"><i class="fa fa-download" aria-hidden="true"></i></a>
+					<div class="fs-2 lh-md"><a href="{$file->link}" class="d-block" title="{$file->title}" target="_blank" rel="nofollow noopener">{$file->title}</a> <em class="c-mu ws-n fs-2">(<span class="text-uppercase">{$file->type}</span>, {$file->size|bytes:1})</em></div>
+				</div>
+				{var $i $i+100}
+			{/foreach}
+		</div>
+	{else}
+		<div class="row card-group card-group-xs-one mb-n4 jc-c-v {if $templateOptions['section'] == false}print-n{/if}{if $classRow} {$classRow}{/if} dwnld">
+			{foreach $files as $file}
+				<div class="card card-item d-block col mb-4 anim-i anim-fade anim-delay-{$i}">
+					<a href="{$file->link}" class="d-inline-block fg ico-md bg-so mb-2 mx-auto {$file->type}" title="{_'Download'} {$file->title}" target="_blank" rel="nofollow noopener"><i class="fa fa-download" aria-hidden="true"></i></a>
+					<div class="fs-2 lh-md"><a href="{$file->link}" class="d-block" title="{$file->title}" target="_blank" rel="nofollow noopener">{$file->title}</a> <em class="c-mu ws-n fs-2">(<span class="text-uppercase">{$file->type}</span>, {$file->size|bytes:1})</em></div>
+				</div>
+				{var $i $i+100}
+			{/foreach}
+		</div>
+	{/if}
+	<div class="clearfix"></div>
+	{if $header}
+		</div>
+	{/if}
+	{if $templateOptions['section'] != false}
+			</div>
+		</section>
+	{/if}
+{/if}

@@ -1,0 +1,12 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{form contactForm class => 'ta-l forms-contact-form anim-i anim-fade-up anim-delay-200'}
+	<div class="form-group _ctf_1">{input message class => 'form-control', placeholder => 'Your question'}</div>
+	<div class="form-group _ctf_2">{input name class => 'form-control', placeholder => 'Your name'}</div>
+	<div class="form-group _ctf_3">{input email class => 'form-control EmailMask', placeholder => 'Your email'}</div>
+	<div class="form-group hidden">{input nospam}{input send}</div>
+	<div class="form-group _ctf_4"><button type="button" name="formSendButton" class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm">{_'Send'}</button></div>
+{/form}

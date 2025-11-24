@@ -1,0 +1,18 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{block #default}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Newsletter cancellation', translator => true, templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'newsletter-delete'}
+	<div class="section x b bg-de">
+		<div class="container max-w-sm d-flex ta-l">
+			{form newsletterDeleteForm class => "w-100"}
+				<div class="form-group has-required mb-5 nld-1"><div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-envelope"></i></span></div>{input email class => "form-control", placeholder => "Your email", text => ""}</div></div>
+				<div class="form-group mb-0 nld-sv"><button type="button" name="formSendButton" class="btn btn-lg fg bg-pr bov-wh-o-20 bgr-l1 sh-sm">{_'Cancel newsletter'}</button></div>{input delete class => "hidden"}
+			{/form}
+		</div>
+	</div>
+{/block}

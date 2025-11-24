@@ -1,0 +1,12 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{form newsletterForm class => 'ta-l'}
+	<a n:if="!TextFieldsService::_empty('newsletter-desc', $language_id)" href="{href newsletter}" class="d-block mb-3">{!_'newsletter-desc'}</a>
+	<div class="form-group">{input email class => "form-control EmailMask", placeholder => "Your email", text => ""}</div>
+	<div class="hidden">{input nospam}</div>
+	<div class="form-group mb-2">{input send class => "hidden"}<button class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm" type="button" name="formSendButton">{_'Subscribe'}</button></div>
+	<small n:if="!TextFieldsService::_empty('newsletter-agreement', $language_id)" class="small c-mu italic mb-2 anim-i anim-zoom anim-delay-800">{_'newsletter-agreement'}</small>
+{/form}

@@ -1,0 +1,5 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}<span class="d-block rating-control ws-n c-mu RatingControl" aria-hidden="true">{var $ratingValue 0}{foreach $stars as $rating => $st}<i class="RateStar fa{if $st} fa-star{else} fa-star-o c-mu{/if}" aria-hidden="true"></i> {if $st}{var $ratingValue $ratingValue + 1}{/if} {/foreach}</span><span class="sr-only">{_'Rating value is'} {$ratingValue} {_'of'} 5</span>

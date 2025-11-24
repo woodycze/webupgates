@@ -1,0 +1,98 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $templateOptions['col_left_menu'] false}
+@{var $templateOptions['cols_right'] true}
+{var $templateOptions['col_account'] true}
+{var $templateOptions['col_help'] true}
+{var $templateOptions['col_articles-list'] false}
+@{var $notRatedProductCount count((array) $productsNotRated)}
+@{var $ratedProductCount count((array) $productsRated)}
+@{block #columnRightMain}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Customer account', translator => true, templateOptions => $templateOptions}
+	{include '../components/tabs-account.phtml', activeTab => 'rating'}
+	{include '../components/page-translation.phtml', page => 'rating'}
+	@{if $notRatedProductCount || $ratedProductCount}
+		@{if $notRatedProductCount}
+			<div class="section x b bg-de">
+				<div class="container max-w-xl">
+					<h2>{_'Waiting for rating'}</h2>
+					<div class="alert alert-in mb-5">{_'Rate this product by following stars'}{if $loyalty_system_active_community} {_'and get'} <strong>{$ratingPoints} {_'points', $ratingPoints}</strong> {_'to the loyalty system'}{/if}</div>
+					{snippet productsNotRated}
+						{foreach $productsNotRated as $key_name => $product}
+							<article id="review-{$product->product_id}" class="ta-l d-flex a-i">
+								<a href="{$product->link}" class="mr-4">{img $product->info->image, max_width => 100, max_height => 150, class => 'img-thumbnail img-fluid', image_title => $product->info->title}</a>
+								<div class="w-100">
+									<h3 class="h-6 ff-base fw">{$product->info->title} - <span class="a d-inline-block ff-base rem-3 ProductMoreInfo" data-product-id="{$product->product_id}">{_'Quick info'|lower}</span></h3>
+									<div n:if="!$product->canRate" class="alert alert-wa">{_'You can rate this product for up to'} {$product->canRateDays} {_'days', $product->canRateDays}.</div>
+									{if $product->canRate && $customer->rating_yn}
+										{control rating productId => $product->product_id, ratable => true, customerId => $customer->customer_id}
+									{/if}
+								</div>
+							</article>
+							<hr n:if="!$iterator->isLast()" class="my-4">
+						{/foreach}
+					{/snippet}
+				</div>
+			</div>
+		@{/if}
+		@{if $ratedProductCount}
+			{var $sni 5}
+			<section class="section x b bg-de rtg-rated SNIcontainer" data-next-items="{$sni}">
+				<div class="container max-w-xl">
+					<h2>{_'Rated'}</h2>
+					{snippet productsRated}
+						{foreach $productsRated as $product_id => $product}
+							<article id="review-{$product_id}" class="ta-l a-i{if $iterator->counter > $sni} hidden{/if} SNIitem">
+								<hr class="mt-1 mb-4">
+								<div class="d-flex">
+									<a href="{if $customer->rating_yn}{link :Customer:productReview product_id => $product_id}{else}{$product->link}{/if}" class="mr-4">{img $product->info->image, max_width => 100, max_height => 150, class => 'img-thumbnail img-fluid', image_title => $product->info->title}</a>
+									<div class="w-100">
+										<h3 class="h-6 ff-base fw"><a href="{if $customer->rating_yn}{link :Customer:productReview product_id => $product_id}{else}{$product->link}{/if}" rel="nofollow">{$product->info->title}</a><span n:if="$loyalty_system_active_community && $product->receivedPoints" class="d-inline-block ml-1 ff-base rem-2">+ {$product->receivedPoints} {_'points', $product->receivedPoints}<i class="fa fa-check ml-i" aria-hidden="true"></i></span></h3>
+										{control rating productId => $product->product_id, customerId => $customer->customer_id}
+										{if $product->review}
+											<div class="pt-3"></div>
+											<p n:if="$product->approved_time && !$product->approved_yn" class="alert alert-da">{_'The review was not approved. Try to edit it.'}</p>
+											<p n:if="$reviewPoints && !$product->review->positives && !$product->review->negatives" class="alert alert-in">{_'Write review of this product and receive next'} <a href="{link :Customer:productReview product_id => $product_id}" rel="nofollow">{$reviewPoints} {_'points', $reviewPoints}</a> {_'to the loyalty system'}.</p>
+											{if $product->review->positives}
+												<p id="reviewPositives-{$product_id}" class="positive"><i class="fa fa-plus-circle fa-lg mr-i c-su" aria-hidden="true"></i><span class="sr-only">{_'Positives'}</span>{!$product->review->positives|trim:150}{if strlen($product->review->positives) > 150}<a href="#" class="ShowMoreReview" rel="nofollow">{_'more'}</a>{/if}</p>
+												<p id="reviewPositives-{$product_id}-all" class="positive hidden"><i class="fa fa-plus-circle fa-lg mr-i c-su" aria-hidden="true"></i><span class="sr-only">{_'Positives'}</span>{!$product->review->positives}</p>
+											{else}
+												<p class="positive"><i class="fa fa-plus-circle fa-lg mr-i c-su" aria-hidden="true"></i><span class="sr-only">{_'Positives'}</span>--</p>
+											{/if}
+											{if $product->review->negatives}
+												<p id="reviewNegatives-{$product_id}" class="negative"><i class="fa fa-minus-circle fa-lg mr-i c-da" aria-hidden="true"></i><span class="sr-only">{_'Negatives'}</span>{!$product->review->negatives|trim:150}{if strlen($product->review->positives) > 150}<a href="#" class="ShowMoreReview" rel="nofollow">{_'more'}</a>{/if}</p>
+												<p id="reviewNegatives-{$product_id}-all" class="negative hidden"><i class="fa fa-minus-circle fa-lg mr-i c-da" aria-hidden="true"></i><span class="sr-only">{_'Negatives'}</span>{!$product->review->negatives}</p>
+											{else}
+												<p class="negative"><i class="fa fa-minus-circle fa-lg mr-i c-da" aria-hidden="true"></i><span class="sr-only">{_'Negatives'}</span>--</p>
+											{/if}
+											{if $product->answer_yn}
+												<article id="c-{$product->product_id}" class="ta-l anim-i anim-fade-up media">
+													<div class="media-body">
+														<div class="media">
+															<div class="media-body">
+																<h5 class="h-6 ff-base fw-b">{if $product->answer_user_name}{$product->answer_user_name} ({_'Administrator'}){else}{_'Administrator'}{/if}<a href="#answer-{$product->product_id}" class="c-mu ml-2"><time class="small fw-r" datetime="{$product->answer_creation_time|date:'%Y-%m-%d %H:%M'}">{$product->answer_creation_time|date:"%d. %m. %Y, %H:%M"}</time></a></h5>
+																{!$product->answer_text}
+															</div>
+														</div>
+													</div>
+												</article>
+											{/if}
+										{/if}
+									</div>
+								</div>
+							</article>
+						{/foreach}
+						<a n:if="$ratedProductCount > $sni" href="#" class="a btn-link bo-t-s-d btn-lg btn-block p-0 pt-3 max-w-xl ta-c rotate-n NoScroll SNInextButton">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+					{/snippet}
+					<aside n:if="$loyalty_system_active_community" class="ta-l pt-3">{_'Total for ratings and reviews'}: <strong class="fs-4">{$receivedPointsAll} {_'points', $receivedPointsAll}<i class="fa fa-check ml-i" aria-hidden="true"></i></strong></aside>
+				</div>
+			</section>
+		@{/if}
+	@{else}
+		<div class="no-item">{_'No item'}</div>
+	@{/if}
+@{/block}

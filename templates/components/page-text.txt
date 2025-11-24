@@ -1,0 +1,91 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $tag => 'div'}
+{default $module_title => (isset($module->title) ? $module->title : false)}
+{default $class => ''}
+{default $img_orientation => 'left'}
+{default $img_yn => true}
+{default $imgLazy => false}
+{default $last_update_time_yn => false}
+{default $chapters_yn => false}
+{default $microdata => true}
+{default $description_yn => true}
+{default $endDiv => false}
+{default $img_max_width => 360}
+{if isset($photo_lg)}
+	{var $img_max_width 500}
+{/if}
+{if $imgLazy}
+	{var $img_fluid ' article-img-fluid-xs'}
+{else}
+	{var $img_fluid ' img-fluid'}
+{/if}
+{default $sh_enable => ''}
+{if isset($module->manufacturer_id)}
+	{var $sh_enable ' sh-0'}
+{/if}
+{if $microdata}
+	{var $img_microdata 'image'}
+{else}
+	{var $img_microdata false}
+{/if}
+{if $module->description || $module->image_id}
+	{if $templateOptions['section']}
+		{if ($module->description && $img_yn && $module->image_id && !(isset($module->meta) && isset($module->meta->hide_main_img) && $module->meta->hide_main_img)) || ($chapters_yn && count($articles) > 1 && $category->description)}
+			<{$tag} class="section x b bg-de ta-lg-l lrs text {$class} pg-txt">
+		{else}
+			<{$tag} class="section x b bg-de lrs text {$class} pg-txt">
+		{/if}
+			<div class="container max-w-xl mb-n5"{if $microdata} itemscope itemtype="https://schema.org/Article"{/if}>
+				{if $microdata}
+					<meta itemprop="mainEntityOfPage" content="{$currentDomain}{$currentUrl}"><meta n:if="$module_title" itemprop="headline" content="{$module_title}"><meta itemprop="author" content="{if isset($module->created_by) && $module->created_by}{$module->created_by}{else}--{/if}"><span itemprop="publisher" itemscope itemtype="https://schema.org/Organization"><meta itemprop="name" content="{$owner->company}"><span itemprop="logo" itemscope itemtype="https://schema.org/ImageObject"><meta itemprop="url" content="{$project_logo}"></span></span>
+				{/if}
+			{var $endDiv true}
+	{/if}
+	{if $img_yn && $module->image_id && !(isset($module->meta) && isset($module->meta->hide_main_img) && $module->meta->hide_main_img)}
+		{if $img_orientation == 'center' || !($module->description || ($chapters_yn && count($articles) > 1))}
+			<{if $module->image_video_url}div{else}figure{/if} class="main-image d-inline-block mb-5 anim-i anim-fade Lightbox" data-lb-url="{image $module->image_id}">
+			{var $img_max_width 1140}
+		{elseif $img_orientation == 'hp-left'}
+			<{if $module->image_video_url}div{else}figure{/if} class="main-image float-lg-l mr-lg-5 ca-c-v d-inline-block mb-5 anim-i anim-fade Lightbox" data-lb-url="{image $module->image_id}">
+		{elseif $img_orientation == 'hp-right'}
+			<{if $module->image_video_url}div{else}figure{/if} class="main-image float-lg-r ml-lg-5 ca-c-v d-inline-block mb-5 anim-i anim-fade Lightbox" data-lb-url="{image $module->image_id}">
+		{else}
+			<{if $module->image_video_url}div{else}figure{/if} class="main-image float-lg-l mr-lg-5 ca-c-v d-inline-block mb-5 anim-i anim-fade Lightbox" data-lb-url="{image $module->image_id}">
+		{/if}
+			<div n:tag-if="$module->image_video_url" class="pos-r">
+				{img $module->image_id, lazy => $imgLazy, max_width => $img_max_width, class => 'img-thumbnail'.$img_fluid.$sh_enable, image_title => $module->image_title, title => $module->title, itemprop => $img_microdata, video_url => $module->image_video_url}
+				<span n:if="$module->image_type == 'video' || $module->image_video_url" class="btn ico-md fg bg-wh bov-bl-o-5 bgr-l5 sh-md icon-video Media-{$module->image_id} ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" title="{_'Play'}"><i class="fa fa-play" aria-hidden="true"></i></span>
+			</div>
+			{if $module->image_title}
+				<{if $module->image_video_url}div{else}figcaption{/if} class="c-mu small mt-2">{$module->image_title}</{if $module->image_video_url}div{else}figcaption{/if}>
+			{/if}
+		</{if $module->image_video_url}div{else}figure{/if}>
+	{/if}
+	{if isset($module->last_update_time) && $last_update_time_yn}
+		<header class="p pg-txt-hdr"><time class="small c-mu creation" datetime="{$module->last_update_time|date:'%Y-%m-%d %H:%M'}">{$module->last_update_time|date:"%d. %m. %Y"}</time></header>
+	{else}
+		<time n:if="isset($module->last_update_time) && $module->last_update_time" datetime="{$module->last_update_time|date:'%Y-%m-%d %H:%M'}"></time>
+	{/if}
+	<meta n:if="isset($module->creation_time) && $module->creation_time" itemprop="datePublished" content="{$module->creation_time|date:'%Y-%m-%d %H:%M'}">
+	{if $chapters_yn}
+		{include './chapters.phtml', main_img => $module->image_id && !(isset($module->meta) && isset($module->meta->hide_main_img) && $module->meta->hide_main_img)}
+	{/if}
+	{if $module->description}
+		<span class="text-start"></span>
+		{!$module->description}
+		<div class="pb-3"></div>
+	{/if}
+	{if $endDiv}
+				{if $microdata}
+					<meta n:if="isset($module->creation_time) && $module->creation_time" itemprop="datePublished" content="{$module->creation_time|date:'%Y-%m-%d %H:%M'}">
+					<meta n:if="isset($module->last_update_time) && $module->last_update_time" itemprop="dateModified" content="{$module->last_update_time|date:'%Y-%m-%d %H:%M'}">
+				{/if}
+				<div class="clearfix"></div>
+			</div>
+		</{$tag}>
+	{/if}
+{/if}

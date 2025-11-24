@@ -1,0 +1,22 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $body_class $article->meta->body_class}
+@{var $templateOptions['cols_right'] true}
+{var $templateOptions['col_articles'] true}
+{var $templateOptions['col_help'] false}
+{block #conversionCodes}{!$article->meta->conversion_code}{/block}
+@{block #columnRightMain}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => $article->title, meta => $article->meta, templateOptions => $templateOptions}
+	{include '../components/page-text.phtml', module => $article, last_update_time_yn => true, meta => $article->meta, templateOptions => $templateOptions}
+	{include '../components/downloads.phtml', files => $article_files, meta => $article->meta, templateOptions => $templateOptions}
+	{include '../components/gallery.phtml', images => $article_images, meta => $article->meta, templateOptions => $templateOptions}
+	{include '../components/dynamic-form-wrap.phtml', module => $article, meta => $article->meta, templateOptions => $templateOptions}
+	{include '../components/map.phtml', templateOptions => $templateOptions}
+	{control productsArticles templateOptions => $templateOptions}
+	{include '../components/marketing.phtml', module => $article, meta => $article->meta, templateOptions => $templateOptions}
+	{include '../components/share.phtml', templateOptions => $templateOptions}
+@{/block}

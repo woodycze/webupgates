@@ -1,0 +1,17 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $templateOptions['col_filters_vertical'] false}
+@{block #default}
+	{if $products_paginator_page == 1}
+		{include '../components/banners-system.phtml', first => true, class => 'FilterBlockHide', templateOptions => $templateOptions}
+	{/if}
+	{include '../components/page-header.phtml', headerText => $manufacturer->name, type => 'category', templateOptions => $templateOptions}
+	{if $products_paginator_page == 1}
+		{include '../components/page-text.phtml', module => $manufacturer, module_title => $manufacturer->name, class => 'FilterBlockHide', templateOptions => $templateOptions}
+	{/if}
+	@{control products templateOptions => $templateOptions}
+	{include '../components/share.phtml', templateOptions => $templateOptions}
+@{/block}

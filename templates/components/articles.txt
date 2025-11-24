@@ -1,0 +1,31 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($articles)}
+	{default $prefix => 'art'}
+	{default $class => false}
+	{default $sni => 10}
+	{default $isContainer => false}
+	{if $templateOptions['section'] == 'advanced'}
+		<div class="section b bg-wh lrs bic-artcl anim _artcl{if $class} {$class}{/if}{if $sni} SNIcontainer{/if}"{if $sni} data-next-items={$sni}{/if}>
+			<div class="container articles max-w-xl mb-n5">
+			{var $isContainer => true}
+	{elseif $templateOptions['section'] == 'clear'}
+		<div class="section x b bg-de lrs bic-artcl anim _artcl{if $class} {$class}{/if}{if $sni} SNIcontainer{/if}"{if $sni} data-next-items={$sni}{/if}>
+			<div class="container articles max-w-xl mb-n5">
+			{var $isContainer => true}
+	{else}
+		<div class="mb-n5 lr _artcl{if $class} {$class}{/if}{if $sni} SNIcontainer{/if}"{if $sni} data-next-items={$sni}{/if}>
+	{/if}
+		{foreach $articles as $article}{include '../components/article-item.phtml', article => $article, iterator => $iterator, prefix => $prefix, sni => $sni}{/foreach}
+		<a n:if="count($articles) > $sni" href="#" class="a btn-link bo-t-s-d d-block pt-3 rotate-n anim-i anim-fade-down NoScroll SNInextButton">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+	{if $isContainer}
+		</div>
+	{/if}
+	</div>
+	<div class="divider">
+            <img src="https://hklubicko.s18.cdn-upgates.com/v/v67b2415e189b3-wool-separator.svg" alt="Provázkový oddělovač">
+        </div>
+{/if}

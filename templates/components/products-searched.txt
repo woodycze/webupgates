@@ -1,0 +1,16 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{if $productCount > 0}
+	<section class="section x bg-de lrs">
+		<div class="container">
+			<h2 class="_h_box x b bg-de">{_'Products'}</h2>
+			{snippet productList}
+				{include './products-mobile.phtml'}
+			{/snippet}
+			{snippet paging}{control paginator}{/snippet}
+		</div>
+	</section>
+@{/if}

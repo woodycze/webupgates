@@ -1,0 +1,45 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $templateOptions['col_left_menu'] false}
+@{var $templateOptions['cols_right'] true}
+{var $templateOptions['col_account'] true}
+{var $templateOptions['col_help'] true}
+{var $templateOptions['col_articles-list'] false}
+@{block #columnRightMain}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Customer account', translator => true, templateOptions => $templateOptions}
+	{include '../components/tabs-account.phtml', activeTab => 'orders'}
+	{include '../components/page-translation.phtml', page => 'orders'}
+	{var $sni 15}
+	<div id="orders" class="section x b bg-de SNIcontainer" data-next-items="{$sni}">
+		<div class="container max-w-xl">
+			{if $orders}
+				<table class="ta-l table table-hover table-orders mb-0">
+					<thead>
+						<tr>
+							<th class="pt-0">{_'Code'}</th>
+							<th class="pt-0">{_'Status'}</th>
+							<th class="ta-r d-none d-sm-table-cell pt-0">{_'Amount'} <small n:if="!$customer->show_with_vat_yn" class="c-mu">({_'with VAT'})</small></th>
+						</tr>
+					</thead>
+					<tbody>
+						{foreach $orders AS $order}
+							<tr class="cursor-pointer {if $iterator->counter > $sni} hidden{/if} SNIitem"{if $order->type != 'Unresolved'} data-href="{link :Customer:historyDetail id => $order->order_id}"{/if}>
+								<td>{if $order->type != 'Unresolved'}<a href="{link :Customer:historyDetail id => $order->order_id}" title="{_'Order details'} {$order->order_number}" rel="nofollow">{$order->order_number}</a>{else}{$order->order_number}{/if}</td>
+								<td><strong>{$order->order_status}</strong></td>
+								<td class="ta-r ws-n d-none d-sm-table-cell">{if $order->type == 'Unresolved'}--{else}{$order->order_total}{/if}<a n:if="!$order->paid_yn && $order->isGatewayPayment && ($order->type != 'Canceled')" href="{link payOrder!, order_id => $order->order_id}" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-sm sh-sm ml-2" role="button" title="{_'Pay order'} {$order->order_number}" target="_blank" rel="nofollow"><i class="fa fa-credit-card mr-md-2"></i><span class="d-none d-md-inline">{_'PaymentGatewayButton'}</span></a></td>
+							</tr>
+						{/foreach}
+					</tbody>
+				</table>
+				<a href="#" class="a btn-link btn-lg btn-block bo-t-s-1 p-0 pt-3 ta-c rotate-n{if count($orders) <= $sni} hidden{/if} NoScroll SNInextButton">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a>
+			{else}
+				<div class="no-item">{_'No item'}</div>
+			{/if}
+		</div>
+	</div>
+	{control advice, templateOptions => $templateOptions}
+@{/block}

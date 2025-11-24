@@ -1,0 +1,122 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{default $addon => false}
+@{default $class => false}
+@{if $table_variants && $product->info->option_set_exist_yn && !$product->info->archived_yn}
+	@{default $imgLazy => true}
+	@{var $variants_parameters_count 0}
+	<section id="VariantTable" class="section x b bg-de lrs variant-table{if $class} {$class}{/if}">
+		@{if !$addon}
+			<div class="container max-w-xxl">
+				{snippet variantTableAjax}
+					<h2 class="_h_box bo-b-s-0 anim-i anim-fade is-un pb-0">{_'Variants'}<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$product->variants_count}</span><span class="un und-6 mt-2"></span></h2>
+		@{/if}
+					{var $sni 7}
+					<table class="table table-condensed table-hover table-items bo-b-s-1 mb-0 ta-l underline SNIcontainer" data-next-items="{$sni}">
+						<thead class="rem-3">
+							<tr>
+								<th n:if="!$addon"></th>
+								{foreach $product->variants as $variant}
+									{if $iterator->isFirst()}
+										{foreach $variant->parameters as $name => $value}<th>{$name}</th>{/foreach}
+										{var $variants_parameters_count count($variant->parameters)}
+									{/if}
+								{/foreach}
+								<th>{_'Availability'}</th>
+								<th class="px-0"></th>
+								<th n:if="$show_prices" class="ws-n ta-r">{_'Price'} {if $customer->show_with_vat_yn && $customer->show_vat_label_yn && !$customer->vat_removed_yn}{!_'incl. VAT'}{elseif !$customer->show_with_vat_yn || $customer->vat_removed_yn}{!_'excl. VAT'}{/if}</th>
+								<th n:if="!$addon && $cart_enable && (($product->info->length_active && $product->info->show_num_of_pcs) || !$product->info->length_active)" class="ws-n">{_'Quantity'} ({$product->info->unit_name})</th>
+								<th n:if="$cart_enable"></th>
+							</tr>
+						</thead>
+						<tbody>
+						{foreach $product->variants as $variant}
+							{var $abbr false}
+							{if $variant->delivery_days || $variant->availability_note || $variant->default_availability_note || $show_stock_quantity_yn}
+								{var $abbr true}
+							{/if}
+							<tr class="{if $iterator->counter > $sni}hidden {/if}SNIitem VariantTableRow{if $iterator->isOdd()} odd{/if}{if $product->info->main_option_set_id == $variant->option_set_id} active{/if}" id="variant_{$variant->option_set_id}" data-conversion_product_id="{if $addon}{$product_id}{else}{$product->product_id}{/if}_{$variant->option_set_id}">
+								<td n:if="!$addon"><a href="#" class="Lightbox" data-lb-url="{image $variant->file_id width => (!$_mobile ? NULL : 250), height => (!$_mobile ? NULL : 250)}" data-lb-group="variant-table">{img $variant->file_id, lazy => $imgLazy, max_width => 60, max_height => 45, class => 'img-thumbnail', image_title => $product->info->image_title, title => $product->info->title}</a></td>
+								{foreach $variant->parameters as $n => $v}
+									<td>{if $v->file_id}<span class="SelectAttributeVariant" data-toggle="tooltip" title='{if $v->value}<p>{$v->value}</p>{/if}{img $v->file_id, max_width => 160, max_height => 320}'>{img $v->file_id, lazy => $imgLazy, max_width => 100, max_height => 30, class => 'img-thumbnail img-thumbnail-small', image_title => $v->value, title_show => false}</span>{else}{$v->value}{/if}</td>
+								{/foreach}
+								{if $variant->availability_type == 'NotAvailable'}
+									<td class="availabity av-{$variant->availability_id}"{if $variant->availability_color} style="color: #{$variant->availability_color};"{/if}><abbr n:tag-if="$abbr" data-container="body" data-toggle="tooltip" title="{if $variant->availability_note}{$variant->availability_note}<br>{elseif $variant->default_availability_note}{$variant->default_availability_note}<br>{/if}{if $variant->delivery_days}{_'Delivery days'} = {$variant->delivery_days} {_'days', $variant->delivery_days}<br>{/if}{if $show_stock_quantity_yn}{if $variant->stock > 0}{$variant->stock}{else}0{/if} {$product->info->unit_name} {_'in stock'}{/if}"><i n:if="$variant->availability_icon" class="fa fa-{$variant->availability_icon} mr-i" aria-hidden="true"></i>{$variant->availability_text}</abbr>
+										{if $watchdog}
+											{if isset($watchdog_exists[$variant->option_set_id])}
+												<br><a href="#" class="small d-none d-md-inline deleteWatchDog" data-option-set-id="{$variant->option_set_id}" data-product-id="{$product->product_id}" data-id="{_'Watch availability'} - {_'Cancel'}" title="{_'Cancel'}" rel="nofollow"><i class="fa fa-times mr-1" aria-hidden="true"></i>{_'Watch availability'}</a>
+											{else}
+												<br><a href="#" class="small d-none d-md-inline SetVariantForWachDog" data-toggle="modal" data-target=".addWatchDog" data-product-id="{$product->product_id}" data-option-set-id="{$variant->option_set_id}" data-id="{_'Watch availability'}" rel="nofollow"><i class="fa fa-bullhorn mr-1" aria-hidden="true"></i>{_'Watch availability'}</a>
+											{/if}
+										{/if}
+									</td>
+								{elseif $variant->availability_type == 'OnRequest'}
+									<td class="availabity av-{$variant->availability_id}"><a href="#" class="AvailabilityModal" data-toggle="modal" data-target=".contactUs"{if $variant->availability_color} style="color: #{$variant->availability_color};"{/if} data-text="{_'When will this product be available?'}" rel="nofollow" data-id="{_'Ask for availability of product'}"><abbr n:tag-if="$abbr" data-toggle="tooltip" title="{if $variant->availability_note}{$variant->availability_note}<br>{elseif $variant->default_availability_note}{$variant->default_availability_note}<br>{/if}{if $variant->delivery_days}{_'Delivery days'} = {$variant->delivery_days} {_'days', $variant->delivery_days}<br>{/if}{if $show_stock_quantity_yn}{if $variant->stock > 0}{$variant->stock}{else}0{/if} {$product->info->unit_name} {_'in stock'}{/if}"><i n:if="$variant->availability_icon" class="fa fa-{$variant->availability_icon} mr-i" aria-hidden="true"></i>{$variant->availability_text}</abbr></a></td>
+								{else}
+									<td class="availabity av-{$variant->availability_id}"{if $variant->availability_color} style="color: #{$variant->availability_color};"{/if}><abbr n:tag-if="$abbr" data-toggle="tooltip" title="{if $variant->availability_note}{$variant->availability_note}<br>{elseif $variant->default_availability_note}{$variant->default_availability_note}<br>{/if}{if $variant->delivery_days}{_'Delivery days'} = {$variant->delivery_days} {_'days', $variant->delivery_days}<br>{/if}{if $show_stock_quantity_yn}{if $variant->stock > 0}{$variant->stock}{else}0{/if} {$product->info->unit_name} {_'in stock'}{/if}"><i n:if="$variant->availability_icon" class="fa fa-{$variant->availability_icon} mr-i" aria-hidden="true"></i>{$variant->availability_text}</abbr></td>
+								{/if}
+								<td class="px-0 ta-c">
+									<span n:if="$variant->code" class="fg ico-sm fg bg-so sh-sm" data-toggle="tooltip" title="{_'Code'}: {$variant->code}"><i class="fa fa-info" aria-hidden="true"></i><span class="sr-only">{_'More'}</span></span>
+								</td>
+								<td n:if="$show_prices" class="fw-b ws-n ta-r">
+									{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+										<abbr n:tag-if="$customer->show_vat_label_yn || ($show_price_per_measure_unit_yn && $variant->pricesPerUnit && !empty($variant->pricesPerUnit->prices)) || ($variant->prices->original_price_with_vat > $variant->prices->price_with_vat) || ($variant->prices->common_price_with_vat > $variant->prices->price_with_vat) || ($show_price_in_default_pricelist_for_logged_in_yn && $variant->default_prices->price_with_vat != $variant->prices->price_with_vat)" data-container="body" data-toggle="tooltip" title="
+											{if $customer->show_vat_label_yn}
+												{_'Price'} {!_'excl. VAT'} = {$variant->prices->price_without_vat|formatPrice}
+											{/if}
+											{if $show_price_per_measure_unit_yn && $variant->pricesPerUnit && !empty($variant->pricesPerUnit->prices)}
+												<div>({$variant->pricesPerUnit->roundedPrices->price_with_vat|formatPrice}/{if $variant->pricesPerUnit->unit_source == 'length'}{$product->info->length_superior_measure_unit_name}{else}{$product->info->superior_measure_unit_name}{/if})</div>
+											{/if}
+											{if $variant->prices->original_price_with_vat > $variant->prices->price_with_vat}
+												<div>{_'Original price'} = <span class='common_price'>{$variant->prices->original_price_with_vat|formatPrice}{if $customer->show_vat_label_yn} {!_'incl. VAT'}{/if}</span></div>
+											{/if}
+											{if $variant->prices->common_price_with_vat > $variant->prices->price_with_vat}
+												<div>{_'Standard price'} = {$variant->prices->common_price_with_vat|formatPrice}{if $customer->show_vat_label_yn} {!_'incl. VAT'}{/if}</div>
+											{/if}
+											{if $show_price_in_default_pricelist_for_logged_in_yn && $variant->default_prices->price_with_vat != $variant->prices->price_with_vat}
+												<div><span class='unreg-price'>{_'Unregistered customer'} = {$variant->default_prices->price_with_vat|formatPrice}{if $customer->show_vat_label_yn} {!_'incl. VAT'}{/if}</span></div>
+											{/if}
+											">{$variant->prices->price_with_vat|formatPrice}</abbr>
+									{else}
+										<abbr n:tag-if="$customer->show_vat_label_yn || ($show_price_per_measure_unit_yn && $variant->pricesPerUnit && !empty($variant->pricesPerUnit->prices)) || ($variant->prices->original_price_with_vat > $variant->prices->price_with_vat) || ($variant->prices->common_price_with_vat > $variant->prices->price_with_vat) || ($show_price_in_default_pricelist_for_logged_in_yn && $variant->default_prices->price_without_vat != $variant->prices->price_without_vat)" data-container="body" data-toggle="tooltip" title="
+											{if $customer->show_vat_label_yn && !$customer->vat_removed_yn}
+												{_'Price'} {!_'incl. VAT'} = {$variant->prices->price_with_vat|formatPrice}
+											{/if}
+											{if $show_price_per_measure_unit_yn && $variant->pricesPerUnit && !empty($variant->pricesPerUnit->prices)}
+												<div>({$variant->pricesPerUnit->roundedPrices->price_without_vat|formatPrice}/{if $variant->pricesPerUnit->unit_source == 'length'}{$product->info->length_superior_measure_unit_name}{else}{$product->info->superior_measure_unit_name}{/if})</div>
+											{/if}
+											{if $variant->prices->original_price_without_vat > $variant->prices->price_without_vat}
+												<div>{_'Original price'} = <span class='common_price'>{$variant->prices->original_price_without_vat|formatPrice}{if $customer->show_vat_label_yn} {!_'excl. VAT'}{/if}</span></div>
+											{/if}
+											{if $variant->prices->common_price_without_vat > $variant->prices->price_without_vat}
+												<div>{_'Standard price'} = {$variant->prices->common_price_without_vat|formatPrice}{if $customer->show_vat_label_yn} {!_'excl. VAT'}{/if}</div>
+											{/if}
+											{if $show_price_in_default_pricelist_for_logged_in_yn && $variant->default_prices->price_without_vat != $variant->prices->price_without_vat}
+												<div><span class='unreg-price'>{_'Unregistered customer'} = {$variant->default_prices->price_without_vat|formatPrice}{if $customer->show_vat_label_yn} {!_'excl. VAT'}{/if}</span></div>
+											{/if}
+											">{$variant->prices->price_without_vat|formatPrice}</abbr>
+									{/if}
+								</td>
+								<td n:if="!$addon && $cart_enable && (($product->info->length_active && $product->info->show_num_of_pcs) || !$product->info->length_active)" class="rem-3 form-short"><input type="text" class="form-control spinner quantityObject" value="1" id="quantity-{$variant->option_set_id}"{if !$variant->can_add_basket} disabled="disabled"{/if}></td>
+								<td n:if="$cart_enable" class="ta-c">
+									{if $allow_yn->shop && $variant->can_add_basket}
+										<button type="button" data-product-id="{if $addon}{$product_id}{else}{$product->product_id}{/if}" data-option-set-id="{$variant->option_set_id}" class="btn fg bg-se bov-wh-o-20 bgr-l1 sh-sm {if $addon}AddonVariantSelected{else}AddVariantToCart NoHref{/if}"{if !$variant->can_add_basket} disabled="disabled"{/if} title="{_'Add to Cart'}"{if $addon} data-cart_product_id="{$cart_product_id}" data-dismiss="modal"{/if}><i class="fa fa-shopping-cart fa-lg" aria-hidden="true"></i></button>
+									{elseif !is_null($product->info->form_id)}
+										<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 sh-sm" data-id="scrollToDynamicForm">{_'Demand'}</button>
+									{/if}
+								</td>
+							</tr>
+						{/foreach}
+							<tr n:if="count($product->variants) > $sni" class="SNInextButton"><td colspan="{=$variants_parameters_count+6}"><a href="#" class="a btn-link btn-block p-0 ta-c rotate-n NoScroll" role="button">{_'Next'}<i class="fa fa-angle-down ml-i" aria-hidden="true"></i></a></td></tr>
+						</tbody>
+					</table>
+					<p n:if="!$product->variants_count" class="ta-c my-5 italic c-mu">{_'Variant does not exist'}</p>
+		@{if !$addon}
+				{/snippet}
+			</div>
+		@{/if}
+	</section>
+@{/if}

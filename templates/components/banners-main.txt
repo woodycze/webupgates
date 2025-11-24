@@ -1,0 +1,31 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{if $widgets['banner']->exists('banner1')}
+	@{if (($templateOptions['col_content'] == 'first' && $homepage && !$templateOptions['page_top_hp']) || ($templateOptions['col_content'] == 'first' && !$homepage && !$templateOptions['page_top'])) || $templateOptions['col_content'] != 'first'}
+		{if $templateOptions['body'] == 'clear' && $templateOptions['page_top_hp']}
+			<div class="section x bg-de lrs bic-bnr pt-4 pt-md-5 pb-0 bnr-main">
+				<div class="container container-xs-0">
+		{elseif $templateOptions['body'] == 'clear'}
+			<div class="section x bg-de lrs bic-bnr pt-4 pt-md-5 bnr-main">
+				<div class="container container-xs-0">
+		{elseif $templateOptions['layout'] == 'fluid' || $templateOptions['cols_uni']}
+			<div class="section bg bg-de lrs bic-bnr pt-0 pt-sm-4 pt-md-5 bnr-main min-h-0">
+				<div class="container container-xs-0 max-w-fluid">
+		{elseif $templateOptions['page_top_hp']}
+			<div class="section bg bg-de lrs bic-bnr pt-0 pt-sm-4 pt-md-5 pt-xxl-5 pb-0 bnr-main bov-wh-o-40">
+				<div class="container container-xs-0">
+		{else}
+			<div class="section bg bg-de lrs bic-bnr pt-0 pt-sm-4 pt-md-5 pt-xxl-6 bnr-main">
+				<div class="container container-xs-0">
+		{/if}
+				{control banner id => 'banner1', templateOptions => extend($templateOptions, ['content' => 'main'])}
+				{if $widgets['banner']->exists('banner1_xs')}
+					{control banner id => 'banner1_xs', templateOptions => extend($templateOptions, ['content' => 'main'])}
+				{/if}
+			</div>
+		</div>
+	@{/if}
+@{/if}

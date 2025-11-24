@@ -1,0 +1,28 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $type => 'popup'}
+{default $class => ''}
+{if $templateOptions['section']}
+	<div id="loginAnchor" class="section x b bg-de">
+		<div class="container max-w-sm">
+{/if}
+<div class="component alert alert-da hidden ErrorMessage mb-4"></div>
+{form customerLoginForm class => 'forms-login ta-l '.$class}
+	<div class="form-group lgn-1">
+		<div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-envelope" aria-hidden="true"></i></span></div>{input email class => "form-control", placeholder => "Your email", text => ""}</div>
+	</div>
+	<div class="form-group lgn-2">
+		<div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-lock" aria-hidden="true"></i></span></div>{input password class => "form-control", placeholder => "Your password", text => ""}</div>
+	</div>
+	<div class="form-group lgn-3">{input login class => hidden}<button type="button" name="formSendButton" class="btn btn-lg fg bg-pr bov-wh-o-20 bgr-l1 sh-sm {if $type == 'popup'}btn-block btn-block-max{/if}">{_'Login'}</button></div>
+{/form}
+{if $templateOptions['section']}
+			<p class="w-100 max-w-sm bo-t-s-d pt-3 mb-0"><a href="{link sendNewPassword}" rel="nofollow">{_'Forgotten password'}</a></p>
+		</div>
+	</div>
+{else}
+	<p class="ta-c bo-t-s-d pt-3 mb-0"><a href="#" data-toggle="modal" data-target=".forgottenPassword" data-dismiss="modal" aria-hidden="true" rel="nofollow">{_'Forgotten password'}</a></p>
+{/if}

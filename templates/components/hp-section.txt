@@ -1,0 +1,17 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if !TextFieldsService::_empty('hp-section', $language_id)}
+	{if $templateOptions['section'] == 'advanced'}
+		<section class="section b bg-de lrs bic-hp anim hp-sc">
+	{else}
+		<section class="section x b bg-de lrs bic-hp anim hp-sc">
+	{/if}
+		<div class="container max-w-xxl mb-n3 anim-i anim-fade-up">{!_'hp-section'}</div>
+	</section>
+	<div class="divider">
+            <img src="https://hklubicko.s18.cdn-upgates.com/v/v67b2415e189b3-wool-separator.svg" alt="Provázkový oddělovač">
+        </div>
+{/if}

@@ -1,0 +1,48 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if $productList}
+	{default $sliderClass => 'p-l-recommand'}
+	{default $header => false}
+	{default $collapseId => 'collapseRecommand'}
+	{default $endDiv => false}
+	{if $templateOptions['content'] == 'tab'}
+		{var $sliderClass $sliderClass.' p-l-tabs'}
+	{elseif $templateOptions['content'] == 'no-tab'}
+		{var $header true}
+		{var $endDiv 1}
+		<section class="container mb-6">
+	{else}
+		{var $header true}
+		{var $endDiv 2}
+		<section class="section x bg-de anim lrs clp-xs car-n-xs recommend FilterBlockHide OnlyFirstPage">
+			<div class="container">
+	{/if}
+			{if $header}
+				<a n:if="$collapseId" href="#{$collapseId}" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="{$collapseId}" data-toggle="collapse" rel="nofollow">{_'Recommended'} ({$productCount})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+				{if $templateOptions['data_designer'] == 'topoffer-advanced'}
+					<h2 class="_h_box hdr-clp x b bg-de anim-i anim-fade">
+				{elseif $templateOptions['data_designer'] == 'topoffer-clear'}
+					<h2 class="_h_box hdr-clp x b bg-de anim-i anim-fade">
+				{else}
+					<h2 class="_h_box hdr-clp x b bg-de anim-i anim-fade">
+				{/if}
+					{_'Recommended'}<span class="fg bg-so badge ml-2 rem-3 sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">{$productCount}</span>
+					{if $templateOptions['data_designer'] == 'topoffer-advanced'}					{elseif $templateOptions['data_designer'] == 'topoffer-clear'}					{else}					{/if}
+				</h2>
+				{if $collapseId}
+					<div id="{$collapseId}" class="collapse">
+				{/if}
+			{/if}
+			{include './products-mobile.phtml', itemIdPostfix => '-rcmd', sliderId => 1, sliderClass => $sliderClass}
+			{if $header && $collapseId}
+				</div>
+			{/if}
+	{if $endDiv == 1}
+		</section>
+	{elseif $endDiv == 2}
+		</div></section>
+	{/if}
+{/if}

@@ -1,0 +1,22 @@
+/**************** theme 9 ****************/
+
+@layer templates {
+
+	@include theme(
+		$texture-body-width: false,
+		$texture-body-position-y: top,
+		$texture-body-position-x: 50%,
+		$texture-body-scale-x: false,
+		$texture-header-width: false,
+		$texture-header-position-y: false,
+		$texture-header-position-x: false,
+		$texture-page-position-y: true,
+		$texture-page-position-x: true,
+		$texture-cover-width: false,
+		$texture-cover-file: false,
+		$texture-opacity-white: .05,
+		$texture-opacity-default: .4,
+		$texture-opacity-primary: .06,
+		$texture-opacity-secondary: .09
+	);
+}

@@ -1,0 +1,127 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link       http://www.upgates.com
+ * @category   UPgates
+ * @package    UPgates
+ * @version    7.0
+*}
+{default $showLabels => true}
+{default $showRating => true}
+{default $showAvailability => true}
+{default $showPrices => true}
+{default $showAddToCartButton => true}
+{default $showDescription => true}
+{default $imgLazy => true}
+{default $product_image_size_small => 130}
+{default $product_image_size_middle => 190}
+{if $templateOptions['cols']}
+	{var $product_image_size_normal 239}
+{else}
+	{var $product_image_size_normal 242}
+{/if}
+{var $productOnDemand !is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn}
+{var $productCanAddToCart $product->info->can_add_to_basket_yn}
+{var $go_to_detail $product->info->option_set_exist_yn || $productOnDemand || ($product->info->gift_count > 1) || $product->info->length_active}
+{if $showRemoveButton}
+	<button type="button" class="cross close RemoveProduct NoHref" data-product-id="{$product->info->product_id}" title="{_'Remove product'}" aria-label="{_'Remove product'}"></button><div class="pt-3"></div>
+{/if}
+{if $showLabels}
+	{include '../components/labels.phtml', productsItem => true, links => false}
+{/if}
+<a href="{$product->link}" class="img-center mb-3 p-i-img">
+	{if $base == 3}
+		{picture $product->info->file_id, lazy => $imgLazy, max_width => $product_image_size_normal, max_width_small => $product_image_size_small, breakpoint => 480, image_title => $product->info->image_title, title => $product->info->title, class => 'img-thumbnail img-fluid', picture_class => 'p-i-img-1'}
+	{elseif $base == 1}
+		{picture $product->info->file_id, lazy => $imgLazy, max_width => $product_image_size_normal, max_width_small => $product_image_size_middle, breakpoint => 480, image_title => $product->info->image_title, title => $product->info->title, class => 'img-thumbnail img-fluid', picture_class => 'p-i-img-1'}
+	{else}
+		{img $product->info->file_id, lazy => $imgLazy, max_width => $product_image_size_normal, image_title => $product->info->image_title, title => $product->info->title, class => 'img-thumbnail img-fluid p-i-img-1'}
+	{/if}
+	{var $isOtherImages $producst_list_alternative_img_yn}
+	{foreach $product->otherImages as $img}
+		{if ($img->image_id != $product->info->file_id) && ($img->type == 'image') && $isOtherImages}
+			{if $base == 3}
+				{picture $img->image_id, lazy => $imgLazy, max_width => $product_image_size_normal, max_width_small => $product_image_size_small, breakpoint => 480, image_title => isset($img->image_title) ? $img->image_title : null, title => $product->info->title, class => 'img-thumbnail img-fluid', picture_class => 'pos-a p-i-img-2'}
+			{elseif $base == 1}
+				{picture $img->image_id, lazy => $imgLazy, max_width => $product_image_size_normal, max_width_small => $product_image_size_middle, breakpoint => 480, image_title => isset($img->image_title) ? $img->image_title : null, title => $product->info->title, class => 'img-thumbnail img-fluid', picture_class => 'pos-a p-i-img-2'}
+			{else}
+				{img $img->image_id, lazy => $imgLazy, max_width => $product_image_size_normal, image_title => isset($img->image_title) ? $img->image_title : null, title => $product->info->title, class => 'pos-a img-thumbnail img-fluid p-i-img-2'}
+			{/if}
+			{var $isOtherImages false}
+		{/if}
+	{/foreach}
+</a>
+<h4 class="fs-v ff-base lh-sm mb-1 p-i-header"><a href="{$product->link}" class="td-n c-inh">{if isset($product->quantity) && $product->quantity > 1}<strong>{$product->quantity}x</strong>{/if} {$product->info->title}</a></h4>
+<div class="rem-3{if $componentName == 'set'} mt-n1{/if}">
+	<div n:if="$showRating && ($allow_yn->shop && $rating_and_reviews_yn && $product->info->productTotalRating)" class="my-1 p-i-stars">{control rating productId => $product->info->product_id, ratable => false, showVoteCount => false, componentName => $componentName, templateFile => 'rating-control-product-item.phtml', onlyApproved => true}</div>
+	{if $showAvailability && $product->info->availability_text}
+		<div class="p-i-av av-{$product->info->availability_id}"{if $product->info->availability_color} style="color: #{$product->info->availability_color};"{/if}>{$product->info->availability_text}</div>
+	{/if}
+	{if $showPrices}
+		{if !is_null($product->info->form_id) && !$product->info->can_add_to_basket_yn && $product->prices->price_with_vat == 0}
+			{if !TextFieldsService::_empty('demand-price', $language_id)}<div class="mb-all-0 demand-price">{!_'demand-price'}</div>{/if}
+		{elseif $show_prices}
+			<div class="p-i-price">
+				{if $product->info->option_set_exist_yn && $product->minPrices}
+					{var $product->prices $product->minPrices}
+					<small class="c-mu ws-n">{_'from'}</small>
+				{/if}
+				{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+					<strong class="ws-n fs-4">{$product->prices->price_with_vat|formatPrice}</strong>
+				{else}
+					<strong class="ws-n fs-4">{$product->prices->price_without_vat|formatPrice}</strong> <small class="c-mu ws-n">{!_'excl. VAT'}</small>
+				{/if}
+				{if $customer->show_with_vat_yn && !$customer->vat_removed_yn}
+					{if $product->prices->original_price_with_vat && $product->prices->common_price_with_vat}
+						<span n:if="$product->prices->price_with_vat < $product->prices->common_price_with_vat && $product->prices->common_price_with_vat >= $product->prices->original_price_with_vat" class="fs-2 c-mu ml-1 standard_price" title="{_'Standard price'}">{$product->prices->common_price_with_vat|formatPrice}</span>
+						<span n:if="$product->prices->price_with_vat < $product->prices->original_price_with_vat && $product->prices->original_price_with_vat > $product->prices->common_price_with_vat" class="fs-2 c-mu ml-1 common_price" title="{_'Original price'}">{$product->prices->original_price_with_vat|formatPrice}</span>
+					{else}
+						<span n:if="$product->prices->original_price_with_vat && $product->prices->price_with_vat < $product->prices->original_price_with_vat" class="fs-2 c-mu ml-1 common_price" title="{_'Original price'}">{$product->prices->original_price_with_vat|formatPrice}</span>
+					{/if}
+				{else}
+					{if $product->prices->original_price_without_vat && $product->prices->common_price_without_vat}
+						<span n:if="$product->prices->price_without_vat < $product->prices->common_price_without_vat && $product->prices->common_price_without_vat >= $product->prices->original_price_without_vat" class="fs-2 c-mu ml-1 standard_price" title="{_'Standard price'}">{$product->prices->common_price_without_vat|formatPrice}</span>
+						<span n:if="$product->prices->price_without_vat < $product->prices->original_price_without_vat && $product->prices->original_price_without_vat > $product->prices->common_price_without_vat" class="fs-2 c-mu ml-1 common_price" title="{_'Original price'}">{$product->prices->original_price_without_vat|formatPrice}</span>
+					{else}
+						<span n:if="$product->prices->original_price_without_vat && $product->prices->price_without_vat < $product->prices->original_price_without_vat" class="fs-2 c-mu ml-1 common_price" title="{_'Original price'}">{$product->prices->original_price_without_vat|formatPrice}</span>
+					{/if}
+				{/if}
+				<span n:if="$show_price_per_measure_unit_yn && $product->pricesPerUnit && !empty($product->pricesPerUnit->prices)" class="small ml-1 c-mu ws-n pd-prices-default">({if $customer->show_with_vat_yn}{$product->pricesPerUnit->roundedPrices->price_with_vat|formatPrice}{else}{$product->pricesPerUnit->roundedPrices->price_without_vat|formatPrice}{/if}/{if $product->pricesPerUnit->unit_source == 'length'}{$product->info->length_superior_measure_unit_name}{else}{$product->info->superior_measure_unit_name}{/if})</span>
+				{if !$customer->vat_removed_yn && $customer->show_vat_label_yn}
+					<br><small n:if="$product->info->option_set_exist_yn && $product->minPrices" class="c-mu ws-n">{_'from'}</small> {if $customer->show_with_vat_yn}<span class="c-mu ws-n">{$product->prices->price_without_vat|formatPrice}</span> <small class="c-mu ws-n">{!_'excl. VAT'}</small>{else}<span class="c-mu ws-n">{$product->prices->price_with_vat|formatPrice}</span> <small class="c-mu ws-n">{!_'incl. VAT'}</small>{/if}
+				{/if}
+			</div>
+		{/if}
+	{/if}
+</div>
+<div class="mb-sm-auto p-i-get-height"></div>
+{*<div n:if="$cart_enable && ($productOnDemand || $productCanAddToCart) && $showAddToCartButton" class="ta-c pt-2 p-i-quantity form-short"><input name="{$product->info->product_id}_quantity" type="text" class="form-control spinner NoHref" value="1">{if $show_stock_quantity_yn}{var $itemStock $stock_from_variants_yn && $product->info->option_set_exist_yn ? $product->info->variants_stock : $product->info->stock}<em class="d-block pt-1 small c-mu ws-n">({if $itemStock > 0}{$itemStock}{else}0{/if} {$product->info->unit_name} {_'in stock'})</em>{/if}</div> *}
+{if $cart_enable && ($productOnDemand || $productCanAddToCart) && $showAddToCartButton}
+	<div class="mt-2 p-i-cart">
+		{var $attr_href => '#'}
+		{var $attr_class => 'btn'}
+		{if $go_to_detail}
+			{var $attr_href => $product->link}
+		{else}
+			{var $attr_class => $attr_class.' NoHref AddProductToCart'}
+		{/if}
+		{var $attr_title => ''}
+		{if $productOnDemand}
+			{var $attr_title => 'Demand'}
+		{elseif $productCanAddToCart}
+			{if !$product->in_cart_yn}
+				{var $attr_title => 'Add to Cart'}
+			{else}
+				{var $attr_title => 'In the Cart'}
+			{/if}
+		{/if}
+		{if !$product->in_cart_yn}
+			<a href="{$attr_href}" class="fg bg-se bov-wh-o-20 bgr-l1 sh-sm {$attr_class}" title="{_$attr_title}" role="button">
+		{else}
+			<a href="{$attr_href}" class="fg bg-su bov-wh-o-20 bgr-l1 sh-sm {$attr_class}" title="{_$attr_title}" role="button">
+		{/if}
+			{if $productOnDemand}{_'Demand'}{elseif $productCanAddToCart}{if !$product->in_cart_yn}<i class="fa fa-shopping-cart fa-lg" aria-hidden="true"></i><span class="ml-i">{_'Add to Cart'}</span>{else}<i class="fa fa-shopping-cart fa-lg" aria-hidden="true"></i><span class="ml-i">{_'In the Cart'}</span>{/if}{/if}
+		</a>
+	</div>
+{/if}

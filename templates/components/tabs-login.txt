@@ -1,0 +1,16 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<nav class="section x b bg-de lrs active-line ac-b">
+	<div class="container">
+		<ul class="nav nav-tabs bo-b-s-d nav-tabs-active NotActivate">
+			<li class="nav-item"><a href="{link login}" class="nav-link NoScroll{ifCurrent login} active{/if}" rel="nofollow">{_'Login'}</a></li>
+			{ifCurrent sendNewPassword}
+				<li  class="nav-item"><a href="{link sendNewPassword}" class="nav-link NoScroll{ifCurrent sendNewPassword} active{/if}" rel="nofollow">{_'Forgotten password'}</a></li>
+			{/if}
+			<li n:if="!$locked_for_unregistered_yn || ($locked_for_unregistered_yn && $locked_for_unregistered_type == 'registration')" class="nav-item"><a href="{link registration}" class="nav-link NoScroll{ifCurrent registration} active{/if}{ifCurrent registrationCompany} active{/if}" rel="nofollow">{_'Create an Account'}</a></li>
+		</ul>
+	</div>
+</nav>

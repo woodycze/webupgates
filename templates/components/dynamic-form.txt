@@ -1,0 +1,67 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<div id="{$formInfo['form_id']}" class="form-horizontal anim-i anim-fade-up anim-delay-200 mb-n5 df-cont">
+	{$form->render('begin')}
+		{if $form->errors}
+			<div class="mb-6 alert alert-danger py-2 text-centering basic-form-error">
+				<h4 n:foreach="$form->errors as $error" class="my-2">{$error}</h4>
+			</div>
+		{/if}
+		{foreach $form->controls as $item}
+			{if !$item->options['rendered']}
+				{var $control $item->control}
+				{var $controlType $control->type}
+				{if $controlType != 'hidden'}
+					{var $itemType $item->getOption('type')}
+					{var $itemValue $item->value}
+					<div n:tag-if="!($itemType == 'headline' ||  $itemType == 'text')" class="form-row form-group{if $item->getOption('agreement_id')} mb-3{/if}{if $controlType == 'file'} file-field{/if}{if $controlType == 'button'} pt-2{/if}{if $item->getOption('required')} has-required{/if}{if $controlType == 'submit'} hidden{/if} {!$item->name}">
+						{if $itemType == 'headline' ||  $itemType == 'text'}
+						{elseif $controlType != 'checkbox' && $controlType != 'button' && $controlType != 'submit' && $itemType != 'html'}
+							<label class="col-md-7 col-form-label text-md-right-var" for="{!$item->htmlId}">{!$item->caption}</label>
+						{else}
+							<div class="col-md-7 frm-empty"></div>
+						{/if}
+						<div n:tag-if="!($itemType == 'headline' ||  $itemType == 'text')" class="col-md-17">
+							{if $itemType == 'text'}
+								<p>{!$itemValue}</p>
+							{elseif $itemType == 'headline'}
+								<h3 class="bo-b-s-2 pb-2">{!$itemValue}</h3>
+							{elseif $controlType == 'checkbox'}
+								<div class="custom-control custom-checkbox">
+									<input type="checkbox" name="{$item->name}" class="custom-control-input" id="{$item->htmlId}">
+									<label class="custom-control-label" for="{!$item->htmlId}">{!$item->caption}</label>
+								</div>
+							{elseif $controlType == 'file'}
+								<div class="pos-r">
+									<input type="file" id="{$item->htmlId}" name="{$item->name}" class="custom-file-input" aria-label="{_'Choose file'}">
+									<label class="form-control abs text-left custom-file-label" for="{$item->htmlId}"><span class="FilePath"></span>
+										<a href="#" class="btn btn-sm abs" role="button">{_'Browse'}</a>
+									</label>
+								</div>
+							{elseif $itemType == 'html'}
+								{!$itemValue}
+							{else}
+								{!$control}
+							{/if}
+							<small n:if="$item->getOption('description')" id="{$item->htmlName}" class="form-text c-mu">{$item->getOption('description')}</small>
+						</div>
+					</div>
+				{else}
+					<div class="hidden">{!$control}</div>
+				{/if}
+			{/if}
+		{/foreach}
+		<div class="clearfix pb-2"></div>
+	{$form->render('end')}
+	<div class="form-row form-group pb-2">
+		<div class="col-md-7 frm-empty"></div>
+		<div class="col-md-17"><input type="button" class="btn fg bg-pr bov-wh-o-20 bgr-l1 btn-lg sh-sm" onclick="$('#frm-dynamicForm-dynamicFormForm').submit();" value="{_'Send'}"></div>
+	</div>
+	{if $formInfo["note"]}
+		<hr class="mt-0 mb-3">
+		<p class="c-mu ta-l mb-5 df-hlp"><i class="fa fa-info fa-lg mr-2" aria-hidden="true"></i> {!$formInfo["note"]}</p>
+	{/if}
+</div>

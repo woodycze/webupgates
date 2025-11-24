@@ -1,0 +1,80 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if isset($popup) && !$locked_for_unregistered_yn}
+	{var $b true}
+	{var $classId 'popupPromo'}
+	{var $class ''}
+	{var $header true}
+	{var $headerText false}
+	{var $size false}
+	{var $classBody false}
+	{if $popup->newsletter && $widgets['newsletterBox']->isActive()}
+		{if !TextFieldsService::_empty('newsletter-head', $language_id)}
+			{var $headerText 'newsletter-head'}
+		{else}
+			{var $headerText 'Newsletter'}
+		{/if}
+	{elseif $popup->contactform && $widgets['contactForm']->isActive()}
+		{var $headerText 'Contact us!'}
+		{var $class 'content-none'}
+		{var $classBody 'pb-0'}
+	{elseif $popup->banner}
+		{var $b false}
+		{var $header false}
+		{var $size 'modal-lg'}
+		{var $classBody 'container p-0 ovx-h ovy-h'}
+	{elseif $popup->countrySelect}
+		{var $headerText 'Choose country of delivery'}
+		{var $class 'content-none'}
+		{var $size 'modal-lg'}
+	{else}
+		{var $classBody 'pt-5'}
+		{var $header false}
+	{/if}
+	<div class="modal{if $popup->banner} modal-clear{/if} fade {$classId}{if $class} {$class}{/if}" tabindex="-1" role="dialog" aria-labelledby="{$classId}Label" aria-hidden="true"{if $popup->entryRestriction} data-backdrop="static" data-keyboard="false"{/if}>
+		<div class="modal-dialog{if !$header} modal-close-out{/if}{if $size} {$size}{/if}" role="document">
+			<div class="bg-wh modal-content">
+				{if $popup->entryRestriction}
+					<a href="{_'entry-restriction-leave-url'}" class="cross close color-reset" role="button"></a>
+				{else}
+					{if $header}
+						<div class="modal-header b bg-wh bo-b-s-d"><div id="popupPromoLabel" class="h-3 modal-title">{_$headerText}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+					{else}
+						<a href="#" class="close-out c-wh sht-lg" role="button" data-dismiss="modal" aria-label="{_'Close'}"><i class="fa fa-times"></i></a>
+					{/if}
+				{/if}
+				{if $b}
+					<div class="b bg-wh modal-body{if $popup->textarea} text{/if}{if $classBody} {$classBody}{/if}">
+				{else}
+					<div class="bg-wh modal-body{if $popup->textarea} text{/if}{if $classBody} {$classBody}{/if}">
+				{/if}
+					<span id="PopupConfig" data-interval="{$popup->repeat}" data-delay="{$popup->delay_time}" data-only_homepage="{$popup->show_only_on_homepage}" data-validity="{$popup->last_change->format('Y-m-d H:i:s')}" data-contentType="{$popup->contentType}"></span>
+					{if $popup->newsletter && $widgets['newsletterBox']->isActive()}
+						{control newsletterBox}
+					{elseif $popup->contactform && $widgets['contactForm']->isActive()}
+						{control contactForm templateOptions => $templateOptions}
+					{elseif $popup->textarea}
+						{!=$popup->textarea}
+					{elseif $popup->entryRestriction}
+						{!=$popup->entryRestriction}
+						<div class="pt-2 mb-n3 d-flex flex-column flex-sm-row jc-c">
+							<a href="#" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-lg sh-sm ml-sm-2 mb-3 order-sm-1" role="button" data-dismiss="modal">{!_'restriction-enter-text'}</a>
+							<a href="{_'entry-restriction-leave-url'}" class="btn fg bg-wh btn-lg mr-sm-2 mb-3 bov-bl-o-5 bgr-l5 sh-sm" role="button">{!_'restriction-leave-text'}</a>
+						</div>
+					{elseif $popup->banner}
+						<div>
+							{control banner id => $popup->banner, templateOptions => extend($templateOptions, ['content' => 'popup'])}
+						</div>
+					{elseif $popup->countrySelect}
+						<div class="row ta-l">
+							<a n:foreach="$shipment_countries_selection as $country_id => $country_info" href="{plink setShipmentCountryId! country_id => $country_id}" class="col-sm-12 col-md-8 py-2 ra-v{if $shipment_country_id == $country_id} active{/if} dd-i PopupSelectCountry" rel="nofollow" title="{$country_info->name}"><img src="{$country_info->flag_src}" class="mr-2" width="35" height="25" alt="{_$country_info->name}" title="{_$country_info->name}">{_$country_info->name}</a>
+						</div>
+					{/if}
+				</div>
+			</div>
+		</div>
+	</div>
+{/if}

@@ -1,0 +1,23 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $templateOptions['col_left_menu'] false}
+@{var $templateOptions['cols_right'] true}
+{var $templateOptions['col_account'] true}
+{var $templateOptions['col_help'] true}
+{var $templateOptions['col_articles-list'] false}
+@{block #columnRightMain}
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/page-header.phtml', headerText => 'Customer account', translator => true, templateOptions => $templateOptions}
+	{include '../components/tabs-account.phtml', activeTab => 'favourites'}
+	{include '../components/page-translation.phtml', page => 'favourites'}
+	<div class="section x b bg-de ProductsFavourites">
+		<div class="container">
+			{snippet productsFavourites}
+				@{include '../components/products-mobile.phtml', showRemoveButton => true, templateOptions => $templateOptions}
+			{/snippet}
+		</div>
+	</div>
+@{/block}

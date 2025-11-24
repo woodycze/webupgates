@@ -1,0 +1,19 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link	   http://www.upgates.com
+ * @category   UPgates
+ * @package	UPgates
+ * @version	7.0
+*}
+<div class="{$firstWrapperClass} AttributeSlider_{$attribute_id}">
+	<div class="{$secondWrapperClass} AttributeSlider ui-slider ui-slider-horizontal" data-attribute_id="{$attribute_id}" data-min="{$minValue}" data-max="{$maxValue}" tabindex="-1">
+		<span class="ui-slider-value first"><span class="ValueMin">{$minValue}</span>&nbsp;{$minText}</span>
+		<span class="ui-slider-value last"><span class="ValueMax">{$maxValue}</span>&nbsp;{$maxText}</span>
+		<div class="{$lineClass} bg-so ui-slider-range ui-widget-header ui-corner-all" style="left: 0%; width: 100%;"></div>
+		<span class="{$handleClass} btn fg bg-inv ov-wh-o-10 b-ma-0 sh-sm ui-slider-handle ui-state-default ui-corner-all HandleMin" style="left: 0%;" role="slider" aria-valuenow="{$minValue}" aria-valuemin="{$minValue}" aria-valuemax="{$maxValue}" aria-orientation="horizontal"></span>
+		<span class="{$handleClass} btn fg bg-inv ov-wh-o-10 b-ma-0 btn-ico sh-sm ui-slider-handle ui-state-default ui-corner-all HandleMax" style="left: 100%;" role="slider" aria-valuenow="{$maxValue}" aria-valuemin="{$minValue}" aria-valuemax="{$maxValue}" aria-orientation="horizontal"></span>
+	</div>
+	<input id="{$id}" type="hidden" value="{$range}" data-unit="{$unit}">
+</div>

@@ -1,0 +1,175 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{var $templateOptions['col_left_menu'] false}
+@{var $templateOptions['cols_right'] true}
+@{var $templateOptions['col_total'] true}
+{var $templateOptions['col_help'] true}
+{var $templateOptions['col_articles-list'] false}
+@{block #columnRightMain}
+	{include '../components/page-header.phtml', headerText => 'Shipping and Payment', translator => true, hidden => true, templateOptions => $templateOptions}
+	<div class="page-start"></div>
+	{include '../components/banners-system.phtml', first => true, templateOptions => $templateOptions}
+	{include '../components/tabs-order.phtml', activeTab => 'shipment', templateOptions => $templateOptions}
+	{include '../components/page-translation.phtml', page => 'shipment'}
+	<div class="section x b bg-de underline">
+		<div class="container max-w-xl">
+			{snippet shipments section}
+				<div n:if="$shipment_alerts" class="alert alert-in mb-6 py-2 CheckoutAlert"><div n:foreach="$shipment_alerts as $alert" class="fs-4 my-1">{!_$alert}</div></div>
+				{if isset($countries) && count($countries) > 1}
+					<div class="mb-6 max-w-sm ca-c-v shp-country ShipmentCountry has-required form-group">
+						<h2>{_'Choose country of delivery'}</h2>
+						<select class="form-control NoHref" id="ShipmentCountrySelect" data-href="{link getShipments!}"><option n:if="!$selected_shipment_country" value="--" selected="">{_'Choose country'}</option><option n:foreach="$countries as $country_id => $name" value="{$country_id}" {if $country_id == $selected_shipment_country}selected=""{/if}>{_$name}</option></select>
+					</div>
+				{/if}
+				@{if $shipments}
+					<table class="table table-condensed mb-6 ta-l shp-ship" id="ShipmentsList">
+						<tr>
+							<td class="bo-0 p-0" colspan="2"><h2 id="ShipmentsHeader">{if $payments}1. {/if}{_'Choose shipping method'}</h2></td>
+							<td class="d-none d-md-table-cell bo-0 shi-3"></td>
+							<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r bo-0 c-mu rem-2 italic shi-4">({_'excl. VAT'})</td>
+							<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r bo-0 c-mu rem-2 italic{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if $customer->show_vat_label_yn}({_'incl. VAT'}){/if}</td>
+						</tr>
+						{foreach $shipments as $shipment}
+							{var $isSelected $actualShipmentId == $shipment->shipment_id}
+							<tr class="shp-ship-{$iterator->counter} ChooseShipment{if $isSelected} bg-so{/if}">
+								<td class="ta-c shi-1 pr-0">
+									<div class="custom-control custom-radio custom-control-inline mr-0"><input type="radio" name="shipments" id="shp-ship-{$shipment->shipment_id}" data-shipment_id="{!$shipment->shipment_id}"{if $shipment->affiliates_yn && $shipment->affiliate_id} data-affiliate_id="{$shipment->affiliate_id}"{/if} data-affiliates_yn="{$shipment->affiliates_yn}" class="custom-control-input ShipmentTick" title="{_'Select type of shipping'}"{if $isSelected} checked{/if} data-options="{$shipment->data_options}"{if $selected_shipment_country} data-selected_country_id="{$selected_shipment_country}"{/if}><label class="custom-control-label" for="shp-ship-{$shipment->shipment_id}"></label></div>
+								</td>
+								<td class="shi-2 pl-0{if $isSelected} fw-b{/if}">
+									<label class="mr-2" for="shp-ship-{$shipment->shipment_id}">{$shipment->name}</label><img n:if="$shipment->image_id" src="{image $shipment->image_id height => 20, width => 70, watermark => false}" class="d-none d-sm-inline-block img-fluid mr-2" alt="{$shipment->name}" title="{$shipment->name}">
+									<div id="AffiliateName-{$shipment->shipment_id}" class="AffiliateName{if empty($shipment_data->shipment_affiliate_name) && $actualShipmentId != $shipment->shipment_id} hidden{/if}"><a href="#" class="fw-r fs-2">{if !empty($shipment_data->shipment_affiliate_name) && $isSelected}{$shipment_data->shipment_affiliate_name}{/if}</a></div>
+									<div n:if="$shipment->description" class="d-md-none small c-mu italic">{!$shipment->description}</div>
+								</td>
+								<td class="shi-3 d-none d-md-table-cell small c-mu"><div>{!$shipment->description}</div></td>
+								<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r shi-4 fw-b">{if $shipment->individual_price_yn}{_'Individual price'}{else}{if $shipment->price_without_vat != "0.00"}{$shipment->price_without_vat|formatPrice}{else}{_'Free'}{/if}{/if}</td>
+								<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r shi-5{if $customer->show_with_vat_yn} fw-b{else} d-none d-md-table-cell{/if}">{if $shipment->individual_price_yn}{_'Individual price'}{else}{if $shipment->price != "0.00"}<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$shipment->price_without_vat|formatPrice} {_'excl. VAT'}">{$shipment->price|formatPrice}</abbr>{else}{_'Free'}{/if}{/if}</td>
+							</tr>
+						{/foreach}
+					</table>
+					{if $payments}
+						<table class="table table-condensed mb-5 ta-l shp-pay" id="PaymentsList">
+							<tr>
+								<td class="bo-0 p-0" colspan="2"><h2 id="PaymentsHeader">2. {_'Choose payment method'}</h2></td>
+								<td class="d-none d-md-table-cell bo-0"></td>
+								<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r bo-0 c-mu rem-2 italic shi-4">({_'excl. VAT'})</td>
+								<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r bo-0 c-mu rem-2 italic{if !$customer->show_with_vat_yn} d-none d-md-table-cell{/if} shi-5">{if $customer->show_vat_label_yn}({_'incl. VAT'}){/if}</td>
+							</tr>
+							{foreach $payments as $payment}
+								{var $show_payment_methods_yn isset($payment->show_payment_methods)}
+								{if $payment->hasPaymentMethods && $payment->type == "payu"}
+									{var $payu_payment_section ''}
+									{foreach $payu_payments as $payu_payment}
+										{var $payu_payment_section $payu_payment->section != null ? $payu_payment->section : $payu_payment_section}
+										{var $payu_payment_collapsing_yn $show_payment_methods_yn && (($payu_payment_section == "card" && isset($payment->show_payment_methods['card'])) || ($payu_payment_section == "bank" && isset($payment->show_payment_methods['online'])) || (!in_array($payu_payment_section,["card","bank"]) && isset($payment->show_payment_methods['others'])))}
+										<tr n:if="$payu_payment->section != null" class="fw-b shi-heading shp-pay-{$iterator->counter} Payment_{$payment->payment_id}{if $payu_payment_collapsing_yn}{if $payu_payment_collapsing_yn} a collapsed{/if}" data-toggle="collapse" data-target=".PaymentMethodsToggle-{$payu_payment->section}-{$payment->payment_id}"{else}"{/if}>
+											{var $payu_payment_section $payu_payment->section}
+											<td class="fw-b pl-sm-2" colspan="{if $payu_payment_collapsing_yn}3{else}4{/if}">
+												{if $payu_payment->section == "bank"}
+													{_'Quick online transfer through internet banking'} <small>({_'Guaranteed by'} PayU)</small> <a href="#" class="ico-help hotspot" style="display: inline-block;" data-hotspot-title="{_'Help'}" data-hotspot-text="{_'payu-bank-help-desc'}" rel="nofollow"></a>
+												{elseif $payu_payment->section == "card"}
+													{_'Quick credit card payment'} <small>({_'Guaranteed by'} PayU)</small> <a href="#" class="ico-help hotspot" style="display: inline-block;" data-hotspot-title="{_'Help'}" data-hotspot-text="{_'payu-card-help-desc'}" rel="nofollow"></a>
+												{else}
+													{_'Other payments'} <small>({_'Guaranteed by'} PayU)</small> <a href="#" class="ico-help hotspot" style="display: inline-block;" data-hotspot-title="{_'Help'}" data-hotspot-text="{_'payu-other-help-desc'}" rel="nofollow"></a>
+												{/if}
+											</td>
+											{if $payu_payment_collapsing_yn}<td class="ta-r pt-4 shi-1"><i class="fa fa-angle-down" aria-hidden="true"></i></td>{/if}
+										</tr>
+										<tr class="pay-type-{$payu_payment->type}{if $actualPaymentId == $payment->payment_id && $payu_payment->type == $payUPaymentType} bg-so{/if}{if !$payu_payment->enable} hidden{/if}{if $payment->disabled} disabled{/if} ChoosePayment Payment_{$payment->payment_id} PaymentMethodsToggle-{$payu_payment_section}-{$payment->payment_id}{if $payu_payment_collapsing_yn} collapse{if $actualPaymentId == $payment->payment_id && $payu_payment->type == $payUPaymentType} show{/if}{/if}">
+											<td class="ta-c shi-1 pr-0"><div class="custom-control custom-radio custom-control-inline mr-0"><input id="shp-pay-{$payment->payment_id}-{$payu_payment->type}" type="radio" name="payments" class="custom-control-input PaymentTick" title="{_'Select type of payment'}" data-payment_id="{!$payment->payment_id}" data-payu-type="{$payu_payment->type}"{if $payUPaymentType == $payu_payment->type} checked{/if}{if !$payu_payment->enable} disabled{/if}><label class="custom-control-label" for="shp-pay-{$payment->payment_id}-{$payu_payment->type}"></label></div></td>
+											<td class="shi-2 pl-0{if $actualPaymentId == $payment->payment_id} fw-b{/if}"><label class="mr-2" for="shp-pay-{$payment->payment_id}-{$payu_payment->type}">{_$payu_payment->name}</label><img n:if="$payu_payment->img" src="{$payu_payment->img}" class="d-none d-sm-inline-block mr-2" alt="{_$payu_payment->name}" title="{_$payu_payment->name}" height="20"><div n:if="$payu_payment->desc" class="d-md-none small c-mu italic">{_$payu_payment->desc}</div></div></td>
+											<td class="shi-3 d-none d-md-table-cell small c-mu"><div>{_$payu_payment->desc}</div></td>
+											<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r shi-4 fw-b">{if $payu_payment->price_without_vat != "0.00"}{$payu_payment->price_without_vat|formatPrice}{else}{_'Free'}{/if}</td>
+											<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r shi-5{if $customer->show_with_vat_yn} fw-b{else} d-none d-md-table-cell{/if}">{if $payu_payment->price != "0.00"}<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$payment->price_without_vat|formatPrice} {_'excl. VAT'}">{$payment->price|formatPrice}</abbr>{else}{_'Free'}{/if}</td>
+										</tr>
+									{/foreach}
+								{elseif $payment->hasPaymentMethods && $payment->type != "payu"}
+									{if $payment->type == 'comgate' || $payment->type == 'gopay' || $payment->type == 'thepay'}
+										{var $payment_type_1 true}
+										{var $payment_type_2 true}
+										{var $payment_type_3 true}
+									{/if}
+									{foreach $payment->paymentMethods as $paymentMethod}
+										{if in_array($paymentMethod->type, array('CARD_CZ_BS', 'CARD_CZ_CS', 'CARD_CZ_CSOB_2', 'CARD_CZ_COMGATE', 'PAYMENT_CARD', 'card'), true)}
+											{var $paymentMethods_collapse_yn $show_payment_methods_yn && isset($payment->show_payment_methods['card'])}
+											<tr n:if="isset($payment_type_1) && $payment_type_1 == true" class="shp-pay-card-heading{if $payment->disabled} disabled{/if}{if $paymentMethods_collapse_yn} a collapsed{/if} Payment_{$payment->payment_id}{if $paymentMethods_collapse_yn}" data-toggle="collapse" data-target=".PaymentMethodsToggle-cardpayment-{$payment->payment_id}"{else}"{/if}><td class="fw-b pl-sm-2" colspan="2">{_'Card payment'}</td><td class="d-none d-md-table-cell"></td><td class="ta-r pt-4 shi-1"><i n:if="$paymentMethods_collapse_yn" class="fa fa-angle-down" aria-hidden="true"></i></td></tr>
+											{include 'shipment-item.phtml' paymentMethod => $paymentMethod, payment => $payment, counter => $iterator->counter, class => 'PaymentMethodsToggle-cardpayment-' . $payment->payment_id . ($paymentMethods_collapse_yn ? (($actualPaymentId == $payment->payment_id && $payUPaymentType == $paymentMethod->type ? ' collapse show' : ' collapse')):'')}
+											{var $payment_type_1 false}
+										{/if}
+									{/foreach}
+									{foreach $payment->paymentMethods as $paymentMethod}
+										{if !in_array($paymentMethod->type, array('CARD_CZ_BS', 'CARD_CZ_CS', 'CARD_CZ_CSOB_2', 'CARD_CZ_COMGATE', 'PAYMENT_CARD', 'PRSMS', 'MPAYMENT', 'PAYSAFECARD', 'SUPERCASH', 'GOPAY', 'PAYPAL', 'card', 'transfer'), true)}
+											{var $paymentMethods_collapse_yn $show_payment_methods_yn && isset($payment->show_payment_methods["online"])}
+											<tr n:if="isset($payment_type_2) && $payment_type_2 == true" class="shp-pay-quick-heading PaymentMethodsToggle{if $payment->disabled} disabled{/if}{if $paymentMethods_collapse_yn} a collapsed{/if} Payment_{$payment->payment_id}{if $paymentMethods_collapse_yn}" data-toggle="collapse"{else}"{/if} data-target=".PaymentMethodsToggle-quick-{$payment->payment_id}"><td class="fw-b pl-sm-2" colspan="2">{_'Quick online payments'}</td><td class="d-none d-md-table-cell"></td><td class="ta-r pt-4 shi-1"><i n:if="$paymentMethods_collapse_yn" class="fa fa-angle-down" aria-hidden="true"></i></td></tr>
+											{include 'shipment-item.phtml' paymentMethod => $paymentMethod, payment => $payment, counter => $iterator->counter, class => 'PaymentMethodsToggle-quick-' . $payment->payment_id . ($paymentMethods_collapse_yn ? (($actualPaymentId == $payment->payment_id && $payUPaymentType == $paymentMethod->type ? ' collapse show' : ' collapse')):'')}
+											{var $payment_type_2 false}
+										{/if}
+									{/foreach}
+									{foreach $payment->paymentMethods as $paymentMethod}
+										{if in_array($paymentMethod->type, array('PRSMS', 'MPAYMENT', 'PAYSAFECARD', 'SUPERCASH', 'GOPAY', 'PAYPAL', 'transfer'), true)}
+											{var $paymentMethods_collapse_yn $show_payment_methods_yn && isset($payment->show_payment_methods["others"])}
+											<tr n:if="isset($payment_type_3) && $payment_type_3 == true" class="shp-pay-others-heading PaymentMethodsToggle{if $payment->disabled} disabled{/if}{if $paymentMethods_collapse_yn} a collapsed{/if} Payment_{$payment->payment_id}{if $paymentMethods_collapse_yn}" data-toggle="collapse" data-target=".PaymentMethodsToggle-others-{$payment->payment_id}"{else}"{/if}><td class="fw-b pl-sm-2" colspan="2">{_'Others'}</td><td class="d-none d-md-table-cell"></td><td class="ta-r pt-4 shi-1"><i n:if="$paymentMethods_collapse_yn" class="fa fa-angle-down" aria-hidden="true"></i></td></tr>
+											{include 'shipment-item.phtml' paymentMethod => $paymentMethod, payment => $payment, counter => $iterator->counter, class => 'PaymentMethodsToggle-others-' . $payment->payment_id . ($paymentMethods_collapse_yn ? (($actualPaymentId == $payment->payment_id && $payUPaymentType == $paymentMethod->type ? ' collapse show' : ' collapse')):'')}
+											{var $payment_type_3 false}
+										{/if}
+									{/foreach}
+								{else}
+									<tr class="shp-pay-hc{if $actualPaymentId == $payment->payment_id} bg-so{/if}{if $payment->disabled} disabled{/if} ChoosePayment Payment_{$payment->payment_id}">
+										<td class="ta-c shi-1 pr-0"><div class="custom-control custom-radio custom-control-inline mr-0"><input id="shp-pay-{$payment->payment_id}" type="radio" name="payments" class="custom-control-input PaymentTick" title="{_'Select type of payment'}" data-payment_id="{!$payment->payment_id}"{if $actualPaymentId == $payment->payment_id} checked{/if}><label class="custom-control-label" for="shp-pay-{$payment->payment_id}"></label></div></td>
+										<td class="shi-2 pl-0{if $actualPaymentId == $payment->payment_id} fw-b{/if}"><label class="mr-2" for="shp-pay-{$payment->payment_id}">{$payment->name}</label><img n:if="$payment->image" src="{$payment->image}" class="d-none d-sm-inline-block mr-2" alt="{$payment->name}" title="{$payment->name}" height="20"><a n:if="$payment->type == 'twisto'" href="#" data-toggle="modal" data-target="#twistoModal" rel="nofollow"><i class="fa fa-question-circle mr-2" aria-hidden="true"></i></a><a n:if="$payment->type == 'homecredit' && ($language_id == 'cz' || $language_id == 'sk')" href="#" data-toggle="modal" class="d-md-none" data-target="#homeCreditModal" rel="nofollow"><i class="fa fa-question-circle" aria-hidden="true"></i></a><div {* n:if="$payment->description" *} class="d-md-none small c-mu italic">{$payment->description}</div></td>
+										<td class="shi-3 d-none d-md-table-cell underline small c-mu"><div>{$payment->description}<small n:if="$payment->type == 'homecredit' && ($language_id == 'cz' || $language_id == 'sk')" class="d-block lh-md c-mu" data-toggle="modal" data-target="#homeCreditModal" rel="nofollow">{!_'homecredit-gdpr-link'}</small></div></td>
+										<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" class="ta-r shi-4 fw-b">{if $payment->price_without_vat != "0.00"}{$payment->price_without_vat|formatPrice}{else}{_'Free'}{/if}</td>
+										<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" class="ta-r shi-5{if $customer->show_with_vat_yn} fw-b{else} d-none d-md-table-cell{/if}">{if $payment->price != "0.00"}<abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$payment->price_without_vat|formatPrice} {_'excl. VAT'}">{$payment->price|formatPrice}</abbr>{else}{_'Free'}{/if}</td>
+									</tr>
+								{/if}
+							{/foreach}
+						</table>
+					{/if}
+					<div n:snippet="totalPriceAjax2" class="d-xl-none mb-5">
+						{include '../components/summary-total.phtml', products_details_yn => false, templateOptions => $templateOptions}
+					</div>
+					<div class="d-flex ta-c mb-n4 flex-column flex-md-row jc-b ai-c order-buttons">
+						<button class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-xl sh-sm order-md-1 mb-4 mr-md-0 px-5 CartShipmentContinue" type="button" data-continue-message-shipment="{_'Choose shipping method'}" data-continue-message-payment="{_'Choose payment method'}" data-continue-message-affiliate="{_'Choose affiliate in selected shipment.'}" data-continue-href="{link checkout}" data-toggle="tooltip">{_'Continue to delivery info'}<i class="fa fa-angle-right ml-i" aria-hidden="true"></i></button>
+						<button class="btn fg bg-wh mb-4 bov-bl-o-5 bgr-l5 sh-sm" data-href="{link cart}" type="button"><i class="fa fa-angle-left mr-i" aria-hidden="true"></i>{_'Back to cart'}</button>
+					</div>
+				@{else}
+					<div class="no-item">{if !$shipment_country && $customer->loggedIn}{_"Your country is not filled"} <a href="{link Customer:profile}" rel="nofollow">{_'Go to your profile'}</a>{else}{_"No item"}{/if}</div>
+				@{/if}
+			{/snippet}
+		</div>
+	</div>
+	{control advice, templateOptions => $templateOptions}
+	<div id="ChooseAffiliatesDialog" class="hidden" data-popup-title="{_'Search affiliate'}" data-add-dialog-class="modal-lg">
+		<div id="SearchAffiliateForm" class="my-2 tt-menu-shadow-n">
+			<input type="search" class="form-control InputCityZip w-100 mr-2" placeholder="{_'Enter a city or ZIP code'}" autofocus data-no_item="{_'No item'}" data-loading="{_'Loading'}">
+		</div>
+		<div class="row AffiliateInfo hidden">
+			<div class="col-md-14 d-none d-md-block pt-3 pr-0 AffiliateMap"></div>
+			<div class="col-md-10 pt-3 ta-l">
+				<div class="AffiliateNote"></div>
+				<div class="pb-3 ta-c"><button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-block btn-block-max btn-xl sh-sm mx-auto" data-dismiss="modal">{_'Choose'}</button></div>
+			</div>
+		</div>
+	</div>
+	<div id="ChooseCustomAffiliatesDialog" class="hidden" data-popup-title="{_'Choose affiliate'}" data-add-dialog-class="modal-lg">
+		{snippet affiliateChoose}
+			{if isset($affiliates) && count($affiliates) > 0}
+				<div class="row pb-5">
+					<div class="col-md-12">
+						<div class="bo ta-l" style="max-height: 400px; overflow-x: hidden; overflow-y: auto;">
+							<ul class="list-group mb-0">
+								<li n:foreach="$affiliates as $affiliate" class="lgi lgi-1 lgi-a px-2"><div class="custom-control custom-radio"><input type="radio" name="affiliates" id="aff-{$affiliate->affiliate_id}" class="custom-control-input"><label class="custom-control-label ChooseAffiliateSet" data-city="{$affiliate->city}" data-street="{$affiliate->street}" data-zip="{$affiliate->zip}" data-affiliate_id="{$affiliate->affiliate_id}" for="aff-{$affiliate->affiliate_id}"><span class="mr-1">{$affiliate->zip} {$affiliate->name}, {$affiliate->street}</span><a n:if="$affiliate->note" href="#" class="popover-dismiss NoScroll" data-toggle="popover" data-content="<div class='b bg-wh'>{$affiliate->note}</div>"> <i class="fa fa-info-circle fa-lg" aria-hidden="true"></i></a></label></div></li>
+							</ul>
+						</div>
+					</div>
+					<div class="col-md-12 d-none d-md-block AffiliateMap pl-0"></div>
+				</div>
+				<div class="pb-3 ta-c"><button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-block btn-block-max btn-xl sh-sm mx-auto" data-dismiss="modal">{_'Choose'}</button></div>
+			{else}
+				<div class="no-item py-6 mb-0 NoAffiliates">{_'No found'}</div>
+			{/if}
+		{/snippet}
+	</div>
+@{/block}

@@ -1,0 +1,27 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $typeTemplate => "desktop"}
+{if (count($languages) > 1 || $countries_show_selection_yn) && ($typeTemplate == 'desktop' || $typeTemplate == 'tablet')}
+	{default $navbar_toggler => false}
+	{default $nav_link_class => false}
+	{default $caret_class => false}
+	{default $hide_in_tablet => true}
+	{default $icons_fixed => false}
+	{if $icons_fixed}
+		{var $icons_fixed '-bottom'}
+	{/if}
+	{if $typeTemplate == 'desktop'}
+		<li class="nav-item dropdown _hdr_lng"><a href="#" class="nav-link tt-u dropdown-toggle{if $nav_link_class} {$nav_link_class}{/if} flag-{if count($languages)}{$shipment_country}{else}{$language_id}{/if}" id="languagesDropdown-{$typeTemplate}{$icons_fixed}" data-toggle="dropdown" rel="nofollow" title="{$languages[$language_id]['custom_shortcut']?$languages[$language_id]['custom_shortcut']:($languages[$language_id]['native'].' ('.$languages[$language_id]['currency_id'].')')}">
+	{else}
+		<div class="dropdown nt-langs"><a href="#" class="navbar-toggler tt-u dropdown-toggle fw-b pr-2 flag-{if count($languages)}{$shipment_country}{else}{$language_id}{/if}" id="languagesDropdown-{$typeTemplate}{$icons_fixed}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" rel="nofollow" title="{$languages[$language_id]['custom_shortcut']?$languages[$language_id]['custom_shortcut']:($languages[$language_id]['native'].' ('.$languages[$language_id]['currency_id'].')')}">
+	{/if}
+			{if count($languages) == 1}{$shipment_countries_selection[$shipment_country]->abbreviation}{else}{if $languages[$language_id]['custom_shortcut']}{$languages[$language_id]['custom_shortcut']}{else}{if $languages[$language_id]['type'] != 'currency'}{$languages[$language_id]['actual_language_id']}{else}{_$languages[$language_id]['currency_id']}{/if}{/if}{/if}<i class="caret d-none d-sm-block{if $caret_class} {$caret_class}{/if}" aria-hidden="true"></i><span class="sr-only">{_'Open menu'}</span></a><div class="dropdown-menu dropdown-wh dd-max-height{if $typeTemplate == 'tablet'} _hdr_lngl{/if} fil-op-100 fil-sa-100 blend-0 c-pr" aria-labelledby="languagesDropdown-{$typeTemplate}{$icons_fixed}">{if count($languages) > 1}<small n:if="$countries_show_selection_yn" class="divider dropdown-text dd-i">{_'Choose language'}</small>{foreach $languages as $lang => $language}<a href="{if $language['validHref']}{link this language_id => $lang}{else}#{/if}" class="dd-i flag-{$lang}{if $language_id == $lang} active pointer-events-none{/if}{if !$language['validHref']} disabled{/if}"{if !$language['index_yn'] || $language['type'] == 'currency'} rel="nofollow"{/if}>{var $marginHide true}{if !is_null($language['flag_file_id'])}{img $language['flag_file_id'], lazy => true, max_width => 22, max_height => 15}{elseif $language['type'] != 'currency'}{if $languages[$lang]['flag_default_src']}<img src="#" data-src="{$languages[$lang]['flag_default_src']}" class="ImgLazy" width="22" height="15" alt="{_$language['native']}" title="{_$language['native']}">{else}{$lang|upper}{/if}{else}{var $marginHide false}{/if}<span n:tag-if="$marginHide" class="ml-2">{if $language['type'] == 'currency'}{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$language['currency_id']}{/if}{else}{if $language['custom_shortcut']}{$language['custom_shortcut']}{else}{_$language['native']} ({_$language['currency_id']}){/if}{/if}</span></a>{/foreach}{/if}{if $countries_show_selection_yn}<small class="divider dropdown-text dd-i">{_'Choose country of delivery'}</small>{foreach $shipment_countries_selection as $country_id => $country_info}<a href="{link setShipmentCountryId! country_id => $country_id}" class="dd-i{if $iterator->isLast()} pb-4{/if} small{if $shipment_country == $country_id} active pointer-events-none{/if} flag-{$country_id}" rel="nofollow"><img src="#" data-src="{$country_info->flag_src}" class="ImgLazy" width="22" height="15" alt="{_$country_info->name}" title="{_$country_info->name}"><span class="ml-2">{_$country_info->name}</span></a>{/foreach}{/if}</div><span class="dropdown-arrow"></span>
+	{if $typeTemplate == 'desktop'}
+		</li>
+	{else}
+		</div>
+	{/if}
+{/if}

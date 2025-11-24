@@ -1,0 +1,11 @@
+{*
+ * UPgates system
+ *
+ * @copyright  Copyright (c) 2013 EVici webdesign s.r.o.
+ * @link       http://www.upgates.com
+ * @category   UPgates
+ * @package    UPgates
+ * @version    7.0
+ *}
+{if count($tree)}
+{/if}

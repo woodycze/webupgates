@@ -1,0 +1,280 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+@{if $type != 'demo'}<a href="#" class="btn ico-md fg bg-pr bov-wh-o-20 bgr-l1 sh-md pos-f scroll-to-top fade ScrollToTop" role="button" title="{_'Scroll to top'}" rel="nofollow"><i class="fa fa-angle-up" aria-hidden="true"></i></a>
+	@{control popup templateOptions => $templateOptions}
+	{* Cookies dialog *}
+	<div n:if="$cookies_agreement->active" class="modal fade" id="cookiesDialog" tabindex="-1" role="dialog" aria-labelledby="cookiesDialogLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="cookiesDialogLabel" class="h-3 modal-title">{_'Cookies settings'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">
+					<form id="frm-ca" class="form-horizontal ta-l">
+						<div class="mb-3">{!$cookies_agreement->settings_desc}</div>
+						{var $sectionsCount 0}
+						{foreach $cookies_agreement->sections as $key => $section}
+							<div n:if="$section->active_yn" class="custom-control custom-checkbox d-flex jc-b ai-c py-1{if !$iterator->isFirst()} bo-t-s-d{/if} CaSection"><input type="checkbox"{if $section->disabled_yn} disabled{/if}{if $section->checked_yn} checked{/if} name="{$key}" class="custom-control-input" id="frmca-{$key}"><label class="custom-control-label fw" for="frmca-{$key}">{$section->label}</label><a href="#frm-ca-{$iterator->counter}" data-toggle="collapse" class="NoScroll" aria-expanded="false" aria-controls="frm-ca-{$iterator->counter}" rel="nofollow">{_'more'}</a>{var $sectionsCount $sectionsCount + 1}</div>
+							<div n:if="!empty($section->description)" id="frm-ca-{$iterator->counter}" class="small panel-collapse collapse form-text c-mu mt-0 pb-3" aria-labelledby="frm-ca-h-{$iterator->counter}" data-parent="#frm-ca">{!$section->description}</div>
+						{/foreach}
+						{if $sectionsCount > 1}
+							<button type="button" class="btn fg bg-se bov-wh-o-20 bgr-l1 btn-block btn-lg sh-sm mt-3 CaSaveAll" data-dismiss="modal">{_'I agree to the use of all cookies'}</button>
+							<button type="button" class="btn fg bg-wh btn-block mt-3 CaSaveSelected bov-bl-o-5 bgr-l5 sh-sm" data-dismiss="modal">{_'I agree to the use of selected cookies'}</button>
+							<button type="button" class="btn fg bg-wh btn-block mt-3 CaSaveNone bov-bl-o-5 bgr-l5 sh-sm" data-dismiss="modal">{_'Reject all'}</button>
+						{/if}
+					</form>
+				</div>
+			</div>
+		</div>
+		{* icon in used in large cookie bar *}
+		<svg class="mr-2 hidden" width="2rem" version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" xmlns:xlink="http://www.w3.org/1999/xlink" enable-background="new 0 0 512 512"><g><path d="m497.1,286.7c-3.4-4.6-8.5-7.6-14.1-8.3-73.7-9.1-129.2-71.4-129.2-145.1 0-24.7 6.4-49.2 18.5-70.8 2.8-4.9 3.3-10.8 1.6-16.2-1.7-5.4-5.7-9.8-10.8-12.2-33.1-15.3-68.4-23.1-105-23.1-136.2,0-247,109.9-247,245 5.32907e-15,135.1 110.8,245 247.1,245 118.2,0 220.2-83.5 242.6-198.5 1-5.5-0.3-11.2-3.7-15.8zm-239,173.5c-113.5,0-205.9-91.6-205.9-204.2 0-112.6 92.4-204.2 205.9-204.2 23.5,0 46.4,3.9 68.2,11.5-9,22.2-13.7,46-13.7,70 0,86.5 59.9,160.8 142.7,181.4-25.7,85.4-105.6,145.5-197.2,145.5z"/><ellipse cx="194.5" cy="150.8" rx="20.4" ry="20.3"/><ellipse cx="264.4" cy="230.7" rx="20.4" ry="20.3"/><ellipse cx="293.8" cy="340.2" rx="20.4" ry="20.3"/><ellipse cx="146.7" cy="304.3" rx="20.4" ry="20.3"/></g></svg>
+	</div>
+	{* Add to cart dialog *}
+	<div class="modal fade addedToCartDialog" tabindex="-1" role="dialog" aria-labelledby="addedToCartDialogLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="addedToCartDialogLabel" class="h-3 modal-title">{_'Added to Cart'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">
+					{snippet addToCartDialog}
+						{if isset($addedProductInfo) && $addedProductInfo}
+							{include '../components/add-to-cart-dialog.phtml'}
+						{/if}
+					{/snippet}
+				</div>
+			</div>
+		</div>
+	</div>
+	{* Product quick info form *}
+	{snippet productInfoBox}
+		<div n:if="isset($productInfoBox)" class="modal fade productInfoBox" tabindex="-1" role="dialog" aria-labelledby="productInfoBoxLabel" aria-hidden="true">
+			<div class="modal-dialog" role="document">
+				<div class="modal-content bg-wh">
+					<div class="modal-header b bg-wh bo-b-s-d"><div id="productInfoBoxLabel" class="h-3 modal-title">{$productInfoBox->title}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+					<div class="modal-body b bg-wh">
+						{include '../components/products-item-quickinfo.phtml'}
+					</div>
+				</div>
+			</div>
+		</div>
+	{/snippet}
+	{* Write us dialog *}
+	<div n:if="$writeus_active_yn" class="modal fade contactUs" tabindex="-1" role="dialog" aria-labelledby="contactUsLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="contactUsLabel" class="h-3 modal-title">{_'Quick contact'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">
+					{form writeUsRightForm class => 'ta-l write-us'}
+						<div class="form-group wru-1">{input message class => "form-control", placeholder => "Your message"}</div>
+						<div class="form-group wru-2">{input email class => "form-control EmailMask", placeholder => "Your email"}</div>
+						<div class="form-group hidden">{input nospam}{input send}</div>
+						<button type="button" class="btn btn-lg fg bg-pr bov-wh-o-20 bgr-l1 sh-sm" name="formSendButton">{_'Send'}</button>
+					{/form}
+				</div>
+			</div>
+		</div>
+	</div>
+	{* Cart variant-table dialog *}
+	@{if $type == 'order-cart'}
+		<div class="modal fade cartAddonVariants" tabindex="-1" role="dialog" aria-hidden="true" aria-labelledby="cartAddonVariantsLabel">
+			<div class="modal-dialog modal-lg" role="document">
+				<div class="modal-content bg-wh">
+					<div class="modal-header b bg-wh bo-b-s-d"><div id="cartAddonVariantsLabel" class="h-3 modal-title">{_'Choose a variant'}</div>
+					<button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+					<div class="modal-body b bg-wh">
+						{snippet cartAddonsVariants}
+							{if isset($product)}
+								{include '../components/product-variant-table.phtml', addon => true}
+							{/if}
+						{/snippet}
+					</div>
+				</div>
+			</div>
+		</div>
+	@{/if}
+	{* Add watchdog dialog *}
+	<div n:if="$type == 'product' && $watchdog" class="modal fade addWatchDog" tabindex="-1" role="dialog" aria-labelledby="addWatchDogLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="addWatchDogLabel" class="h-3 modal-title">{_'Watch availability'}</div><button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">
+					{form watchDogForm class => 'ta-l'}
+						<p>{_'watchdog-instock'}</p>
+						<div class="form-group wru-1">{input email class => "form-control EmailMask", placeholder => "Your email"}</div>
+						<div class="form-group hidden">{input nospam}{input send}</div>
+						<button type="button" class="btn btn-lg fg bg-pr bov-wh-o-20 bgr-l1 sh-sm" name="formSendButton">{_'Send'}</button>
+					{/form}
+				</div>
+			</div>
+		</div>
+	</div>
+	{if $type == 'order-shipment'}
+		{* Twisto info dialog *}
+		<div id="twistoModal" class="modal fade twistoInfo" tabindex="-1" role="dialog" aria-hidden="true" aria-labelledby="twistoInfoLabel">
+			<div class="modal-dialog modal-lg" role="document">
+				<div class="modal-content bg-wh">
+					<div class="modal-header b bg-wh bo-b-s-d"><div id="twistoInfoLabel" class="h-3 modal-title">{_'Twisto'}</div>
+					<button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+					<div class="modal-body b bg-wh">
+						<h2>{_'twisto-heading'}</h2>
+						<div class="max-w-md mb-5"><p>{!_'twisto-text'}</p></div>
+						<div class="max-w-sm ta-l mb-3">
+							<div class="mb-2 d-flex ai-c"><img src="https://files.upgates.com/graphics/twisto/twisto-li-1.png" class="mr-3" alt="{_'Twisto'}"> {!_'twisto-li-1'}</div>
+							<div class="mb-2 d-flex ai-c"><img src="https://files.upgates.com/graphics/twisto/twisto-li-2.png" class="mr-3" alt="{_'Twisto'}"> {!_'twisto-li-2'}</div>
+							<div class="mb-2 d-flex ai-c"><img src="https://files.upgates.com/graphics/twisto/twisto-li-3.png" class="mr-3" alt="{_'Twisto'}"> {!_'twisto-li-3'}</div>
+						</div>
+						<div class="ta-r p-2"><img src="https://files.upgates.com/graphics/twisto/twisto-logo.png" alt="{_'Twisto'}"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+		{* Homecredit info dialog *}
+		<div id="homeCreditModal" class="modal fade homeCreditInfo" tabindex="-1" role="dialog" aria-hidden="true" aria-labelledby="homeCreditInfoLabel">
+			<div class="modal-dialog modal-lg" role="document">
+				<div class="modal-content bg-wh">
+					<div class="modal-header b bg-wh bo-b-s-d"><div id="homeCreditInfoLabel" class="h-3 modal-title">{_'Home Credit'} - {_'Information about processing of personal data'}</div>
+					<button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+					<div class="modal-body b bg-wh py-6">
+						{!_'homecredit-gdpr-text'}
+					</div>
+				</div>
+			</div>
+		</div>
+	{/if}
+	{* Installment calculator *}
+	<div n:if="isset($installmentsList) && $installmentsList" class="modal fade installmentCalculatorDialog" tabindex="-1" role="dialog" aria-labelledby="installmentCalculatorDialogLabel" aria-hidden="true">
+		<div class="modal-dialog modal-lg" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="installmentCalculatorDialogLabel" class="h-3 modal-title">{_'Installment calculator'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">
+					{var $singleCalculator count($installmentsList) == 1}
+					<div n:if="!$singleCalculator" id="installmentCalculatorSelections" class="calculators-offer ta-c pb-2">
+						<h3 class="my-5">{_'Select installment company'}</h3>
+						<h3 class="my-5">{_'Select installment company'}</h3>
+						{foreach $installmentsList as $installment}
+							<a href="#" class="d-inline-block px-5 pb-5" data-target="#installmentCalculatorIframe" title="{$installment->name}" data-src="{link installmentCalculator! 'type'=>$installment->type}" rel="nofollow">{if $installment->logo}<img src="{$installment->logo}" class="img-fluid-2" style="max-height: 100px; max-width: 160px;" alt="{$installment->name}">{else}<i class="fa fa-money mr-i" aria-hidden="true"></i>{$installment->name}{/if}</a>
+						{/foreach}
+					</div>
+					<div id="installmentCalculatorDestinations"{if !$singleCalculator} class="hidden"{/if}>
+						{if $singleCalculator}
+							{var $firstCalculator reset($installmentsList)}
+						{/if}
+						<div n:if="!$singleCalculator" class="d-flex jc-e pb-3"><button id="installmentCalculatorBackButton" class="btn fg bg-wh float-r bov-bl-o-5 bgr-l5 sh-sm"><i class="fa fa-angle-left mr-i" aria-hidden="true"></i>{_'Back'}</button></div>
+						<iframe id="installmentCalculatorIframe"{if $singleCalculator} data-src="{link installmentCalculator! 'type'=> $firstCalculator->type}"{/if} class="w-100 calculator-frame" style="min-height: 820px"></iframe>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	{* Verified reviews dialog *}
+	<div n:if="$type == 'product'" class="modal fade reviewsVerified" tabindex="-1" role="dialog" aria-labelledby="reviewsVerifiedLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d">
+					<div id="reviewsVerifiedLabel" class="h-3 modal-title">{_'Verified review'}</div>
+					<button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button>
+				</div>
+				<div class="modal-body b bg-wh">
+					{!_'review-item-tooltip'}
+				</div>
+			</div>
+		</div>
+	</div>
+	{* Forgotten password dialog *}
+	<div class="modal fade forgottenPassword" tabindex="-1" role="dialog" aria-labelledby="forgottenPasswordLabel" aria-hidden="true">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="forgottenPasswordLabel" class="h-3 modal-title">{_'Forgotten password'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">
+					<div class="component alert alert-da hidden ErrorMessage mb-4"></div>
+					{form forgottenPasswordForm class => 'ta-l forms-forgotten-password'}
+						<div class="form-group frp-1"><div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-envelope"></i></span></div>{input email class => "form-control EmailMask", placeholder => "Send to email", text => ""}</div></div>
+						<div class="form-group frp-2 mb-0">{input send class => "hidden"}<button type="button" name="formSendButton" class="btn btn-lg fg bg-pr bov-wh-o-20 bgr-l1 sh-sm">{_'Send'}</button></div>
+					{/form}
+				</div>
+			</div>
+		</div>
+	</div>
+	{* Change password dialog *}
+	<div class="modal fade changePassword" tabindex="-1" role="dialog" aria-labelledby="changePasswordLabel" aria-hidden="true">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="changePasswordLabel" class="h-3 modal-title">{_'Change password'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">
+					{form passwordChangeForm class => "ta-l forms-change-password"}
+						<div class="form-group chp-1"><div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-lock"></i></span></div>{input new_password class => "form-control", placeholder => "New password"}</div></div>
+						<div class="form-group chp-2"><div class="input-group"><div class="input-group-prepend" aria-hidden="true"><span class="input-group-text"><i class="fa fa-lock"></i></span></div>{input new_password_confirmation class => "form-control", placeholder => "Confirm new password"}</div></div>
+						<div class="form-group hidden">{input save}</div>
+						<div class="form-group chp-3"><button type="button" name="formSendButton" class="btn fg bg-pr bov-wh-o-20 bgr-l1 sh-sm">{_'Change'}</button></div>
+					{/form}
+				</div>
+			</div>
+		</div>
+	</div>
+	{* Log In dialog *}
+	<div n:if="$type != 'customer-login'" class="modal fade loginDialog" tabindex="-1" role="dialog" aria-labelledby="loginDialogLabel" aria-hidden="true">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="loginDialogLabel" class="h-3 modal-title">{_'Log In'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh">{include '../forms/login.phtml', templateOptions => extend($templateOptions, ['section' => false])}</div>
+			</div>
+		</div>
+	</div>
+	{* Default dialog *}
+	<div class="modal fade dialogInfo" tabindex="-1" role="dialog" aria-labelledby="dialogInfoLabel" aria-hidden="true">
+		<div class="modal-dialog" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="dialogInfoLabel" class="h-3 modal-title DialogTitle">{_'Notice'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh DialogMessage"></div>
+			</div>
+		</div>
+	</div>
+	{* Flash message dialog *}
+	<div id="dialog-flashes" class="modal fade defaultDialog" tabindex="-1" role="dialog" aria-labelledby="defaultDialogLabel" aria-hidden="true">
+		<div class="modal-dialog modal-sm" role="document">
+			<div class="modal-content bg-wh">
+				<div class="modal-header b bg-wh bo-b-s-d"><div id="defaultDialogLabel" class="h-3 modal-title">{_'Notice'}</div> <button type="button" class="cross close" data-dismiss="modal" aria-label="{_'Close'}"></button></div>
+				<div class="modal-body b bg-wh py-5">{snippet flashes}{if $flashes}{block #flashes}{foreach $flashes as $flash}<div class="flash {$flash->type}">{!_$flash->message}</div>{/foreach}{/block}{/if}{/snippet}</div>
+			</div>
+		</div>
+	</div>
+	{* Custom fields *}
+	{if isset($product->meta)}{var $meta $product->meta}{elseif isset($advice->meta)}{var $meta $advice->meta}{elseif isset($article->meta)}{var $meta $article->meta}{elseif isset($category->meta)}{var $meta $category->meta}{elseif isset($new->meta)}{var $meta $new->meta}{/if}
+	{* DYNAMIC FORM EMAIL *}
+	<div n:if="isset($meta) && $meta->dynamic_form_email" id="DynamicFormEmail" class="hidden">{!$meta->dynamic_form_email}</div>
+	{* Antispam protection form *}
+	<form class="ta-l dqf dialogQuestionForm hidden" onsubmit="return false;" data-url="{link checkFormAnswer!}" data-title="{_'Antispam protection'}">
+		<div class="form-group"><p class="fw-b Question"></p><input type="text" placeholder="{_'Answer'}" value="" name="answer" class="form-control" data-no_answer_message="{_'Answer the question!'}" data-wrong_answer_message="{_"Answer isn't correct!"}"><input type="hidden" name="form_id" value=""></div>
+		<div class="form-group"><button name="send" class="btn btn-lg fg bg-pr bov-wh-o-20 bgr-l1 sh-sm" type="submit">{_'Send'}</button></div>
+	</form>
+@{/if}
+{* WFONT *}
+<script n:if="!$cookies->wfont">if(typeof window.console==="undefined"){ window.console={};window.console.log=function(){}; } !function(e){ "use strict";var n=function(n,t,o){ function i(e){ if(a.body)return e();setTimeout(function(){ i(e)})}function r(){ l.addEventListener&&l.removeEventListener("load",r),l.media=o||"all"}var d,a=e.document,l=a.createElement("link");if(t)d=t;else{ var f=(a.body||a.getElementsByTagName("head")[0]).childNodes;d=f[f.length-1]}var s=a.styleSheets;l.rel="stylesheet",l.href=n,l.media="only x",i(function(){ d.parentNode.insertBefore(l,t?d:d.nextSibling)});var u=function(e){ for(var n=l.href,t=s.length;t--;)if(s[t].href===n)return e();setTimeout(function(){ u(e)})};return l.addEventListener&&l.addEventListener("load",r),l.onloadcssdefined=u,u(r),l};"undefined"!=typeof exports?exports.loadCSS=n:e.loadCSS=n}("undefined"!=typeof global?global:this);</script>
+{* IE *}<!--[if lt IE 9]><script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script><script src="https://oss.maxcdn.com/libs/respond.js/1.4.2/respond.min.js"></script><![endif]-->
+{* jQuery *}
+<script src="{srcJsMin '/scripts/jquery-3.4.1.js'}"></script>
+{* UPgates Main JS *}
+<script src="{srcJsMin '/scripts/main.js'}"></script>
+{* URL addresses to AJAX signals *}
+{!$ajaxSignals}
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+{* Bootstrap, Popper *}
+	$.getCachedScript("{srcJsMin '/scripts/popper.js'}", function () { $.getCachedScript("{srcJsMin '/scripts/bootstrap.js'}"); });
+{* jQuery Scrollbar *}
+	if(up.elExist($('.JqueryScrollbar'))) { $.getCachedScript("{srcJsMin '/scripts/jquery.scrollbar.js'}"); }
+{* Image zoom *}
+	{if $show_product_detail_zoom_yn}if ($('body').hasClass(up.cls.product)) { $.getCachedScript("{srcJsMin '/scripts/image-zoom.js'}"); }{/if}
+{* TypeAhead *}
+	$.getCachedScript("{srcJsMin '/scripts/typeahead.js'}");
+{* jQuery UI *}
+	if (up.isSlider()) { $.getCachedScript("{srcJsMin '/scripts/jquery-ui.js'}"); }
+{* Common & Functions *}
+	$.getCachedScript("{srcJsMin '/scripts/common.js'}", function () { $.getCachedScript("{srcJsMin '/scripts/functions-v4.js'}"); });
+{* Scripts block callback *}
+	if (typeof scriptsBlockCallback == 'function') { scriptsBlockCallback(); }
+{* Shipment widgets *}
+	{if isset($shipmentWidgets)}{foreach $shipmentWidgets as $widgetSrc}$.getCachedScript("{srcJsMin $widgetSrc}");{/foreach}{/if}
+});
+</script>
+<link rel="stylesheet" type="text/css" media="screen,print" href="{srcSass 'after.scss'}">

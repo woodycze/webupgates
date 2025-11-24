@@ -1,0 +1,14 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+<nav class="section x b bg-de pt-2 lrs active-line ac-b">
+	<div class="container">
+		<ul class="nav nav-tabs bo-b-s-d nav-tabs-active NotActivate tabs-order">
+			<li class="nav-item"><a href="{link cart}" class="nav-link d-flex flex-column flex-md-row h-100 NoScroll{if $activeTab == 'cart'} active{/if}" rel="nofollow"><span class="mb-2 mb-md-0 mr-md-2"><span class="fg bg-so badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">1</span></span>{_'Cart'}</a></li>
+			<li class="nav-item"><a href="{link shipment}" class="nav-link d-flex flex-column flex-md-row h-100 NoScroll{if $activeTab == 'shipment'} active{/if}" rel="nofollow"><span class="mb-2 mb-md-0 mr-md-2"><span class="fg bg-so badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">2</span></span>{_'Shipping and Payment'}</a></li>
+			<li class="nav-item CartShipmentContinue" data-continue-message-shipment="{_'Choose shipping method'}" data-continue-message-payment="{_'Choose payment method'}" data-continue-message-affiliate="{_'Choose affiliate in selected shipment.'}"><a href="{link checkout}" class="nav-link d-flex flex-column flex-md-row h-100 NoScroll{if $activeTab == 'checkout'} active{/if}" rel="nofollow"><span class="mb-2 mb-md-0 mr-md-2"><span class="fg bg-so badge sh-sm ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4">3</span></span>{_'Delivery information'}</a></li>
+		</ul>
+	</div>
+</nav>

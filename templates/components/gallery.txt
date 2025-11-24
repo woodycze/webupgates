@@ -1,0 +1,47 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if count($images)}
+	{default $class => false}
+	{default $location => false}
+	{default $imgLazy => true}
+	{var $imgWidth 198}
+	{if $templateOptions['section'] == 'advanced'}
+		{if $location == 'products'}
+			<section class="section b bg-wh lrs bic-glr pt-0 clp-xs anim gallery glr-sc{if $class} {$class}{/if}">
+		{else}
+			<section class="section b bg-wh lrs bic-glr pt-0 clp-n anim gallery glr-sc{if $class} {$class}{/if}">
+		{/if}
+	{elseif $templateOptions['section'] == 'clear'}
+		{if $location == 'products'}
+			<section class="section x b bg-de lrs bic-glr clp-xs anim gallery{if $class} {$class}{/if}">
+		{else}
+			<section class="section x b bg-de lrs bic-glr clp-n anim gallery{if $class} {$class}{/if}">
+		{/if}
+	{else}
+		<section class="{if $class}{$class} {/if}lr gallery">
+	{/if}
+		<div class="container max-w-xl">
+			<a href="#collapseGallery" class="btn btn-clp fg bg-pr bov-wh-o-20 bgr-l1 btn-lg btn-block-max sh-sm collapsed NoScroll" role="button" aria-expanded="false" aria-controls="collapseGallery" data-toggle="collapse" rel="nofollow">{_'Gallery'} ({=count($images)})<i class="fa fa-angle-down transition ml-2" aria-hidden="true"></i></a>
+			<h2 class="_h_block hdr-clp bo-b-s-0 anim-i anim-fade pb-0">{_'Gallery'}</h2>
+			<div id="collapseGallery" class="collapse">
+				<div class="row card-group ta-c-v align ai-e rem-3 mb-n5">
+					{var $i 200}
+					{foreach $images as $imageItem}
+						{if $imageItem->title}
+							{var $roundedBottom 'ra-br-s-0 ra-bl-s-0'}
+						{else}
+							{var $roundedBottom ''}
+						{/if}
+						<figure class="card-item col mb-5 anim-i anim-fade anim-delay-{$i} gal-item Lightbox" data-lb-url="{image $imageItem->image_id}"><span class="d-inline-block"><span class="d-block pos-r">{if $imageItem->type == 'video'}{video $imageItem->image_id, lazy => $imgLazy, max_width => $imgWidth, controls => false, class => "x img-thumbnail img-fluid d-block mx-auto " . $roundedBottom, title => $imageItem->title}{else}{img $imageItem->image_id, lazy => $imgLazy, max_width => $imgWidth, max_height => 1000, class => 'img-thumbnail img-fluid '.$roundedBottom, image_title => $imageItem->title, video_url => $imageItem->video_url}{/if}<span n:if="$imageItem->type == 'video' || $imageItem->video_url" class="btn ico-md fg bg-wh bov-bl-o-5 bgr-l5 sh-md icon-video Media-{$imageItem->image_id} ra-tl-s-4 ra-tr-s-4 ra-br-s-4 ra-bl-s-4" title="{_'Play'}"><i class="fa fa-play" aria-hidden="true"></i></span></span>
+							<figcaption n:if="$imageItem->title" class="figure-caption bg-de ra-v ra-tl-s-0 ra-tr-s-0">{$imageItem->title}</figcaption>
+						</span></figure>
+						{var $i $i+100}
+					{/foreach}
+				</div>
+			</div>
+		</div>
+	</section>
+{/if}

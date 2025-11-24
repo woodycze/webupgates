@@ -1,0 +1,34 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{if !isset($module)}
+	{var $module $product}
+{/if}
+{if !isset($module_points)}
+	{var $module_points $product}
+{/if}
+{if !isset($module_point_use)}
+	{var $module_point_use $point_use}
+{/if}
+{default $class => 'mb-2'}
+{default $loyalty_system => true}
+{default $links => true}
+{default $after => false}
+{if (count($module->benefits) || ($loyalty_system && $loyalty_system_active_order && ($module_points->points > 0)))}
+	<div class="pb-benefits{if $after} after{/if}{if $class} {$class}{/if}">
+		<abbr n:if="$loyalty_system && $loyalty_system_active_order && ($module_points->points > 0)" class="pr-2 b-loyal" data-toggle="tooltip" title="{_'One point value'} = {$module_point_use}"><i class="fa fa-check mr-i" aria-hidden="true"></i><strong>{$module_points->points} {_'to the loyalty system'}</strong></abbr>
+		{if count($module->benefits)}
+			{foreach $module->benefits as $benefit}
+				<a href="{if $links}{if $benefit->link_url}{$benefit->link_url}{elseif $benefit->url}{$benefit->url}{else}#{/if}{else}#{/if}"{if $links && $benefit->link_url && $benefit->blank_yn} target="_blank" rel="noopener"{/if} class="d-inline-block c-inh{if !($links && $benefit->link_url)} no-link{/if} NoScroll">
+					{if $benefit->description}
+						<abbr class="pr-2 b-{$benefit->benefit_id}" data-toggle="tooltip" title="{$benefit->description}"><i class="fa fa-check mr-1" aria-hidden="true"></i><strong>{$benefit->name}</strong></abbr>
+					{else}
+						<abbr class="pr-2 b-{$benefit->benefit_id}"><i class="fa fa-check mr-1" aria-hidden="true"></i><strong>{$benefit->name}</strong></abbr>
+					{/if}
+				</a>
+			{/foreach}
+		{/if}
+	</div>
+{/if}

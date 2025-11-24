@@ -1,0 +1,15 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{var $backlinksCount 0}
+{var $backlinksIterator 0}
+{foreach $backlinks as $backlink}
+	{if !$backlink->image_id}
+		{var $backlinksCount $backlinksCount+1}
+	{/if}
+{/foreach}
+{if $backlinksCount}
+	<p class="fs-2 c-mu backlinks">{_'May interest you'}: {foreach $backlinks as $backlink}{if !$backlink->image_id}{if $backlinksIterator > 0}, {/if}<a href="{$backlink->url}" title="{$backlink->title}">{$backlink->anchor_text}</a>{var $backlinksIterator $backlinksIterator+1}{/if}{/foreach}</p>
+{/if}

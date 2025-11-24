@@ -1,0 +1,84 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $isHidden => false}
+{if $templateOptions['cols_uni'] && $templateOptions['header'] && $templateOptions['content'] == 'sidebar'}
+	{var $isHidden true}
+{/if}
+{var $isTypes count($filters->types) > 0}
+{var $isAttributes count($filters->attributesComplete) > 0}
+{var $isBenefits count($filters->benefits) > 0}
+{var $isManufacturers $category->type_of_items != 'manufacturer' && count($filters->manufacturers)}
+{var $isPrice $max_price > 0 && $filters->price && $min_price != $max_price}
+@{if !$isHidden && ($isAttributes || $isTypes || $isManufacturers || $isBenefits || $isPrice)}
+	{if $templateOptions['cols_uni']}
+		<aside id="filter-2" class="card-uni x b bg-pr d-none d-xl-block pfv">
+	{else}
+		<aside id="filter-2" class="card bg-wh hide-l d-none d-xl-block pfv sh-md">
+	{/if}
+		{if $templateOptions['cols_uni']}
+			<h3 class="card-header-uni h-4 bo-b-s-d">{_'Filter by'}</h3>
+			<ul class="list-group rem">
+		{else}
+			<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'Filter by'}</header>
+			<ul class="list-group x b bg-wh rem">
+		{/if}
+			<li n:if="$isTypes" class="lgi lgi-1 pfv-t">
+				<a href="#" class="d-block c-inh lgi-heading fw FilterHeader" data-filter-type="TypeFilter" data-show-items="{$visible_filters->types}">{_'Type'}<span class="float-r ml-i"><i class="fa fa-angle-down hidden FilterNext" title="{_'Next'}"></i><i class="fa fa-angle-up FilterHide" title="{_'Hide'}" aria-hidden="true"></i></span></a>
+				<div id="TypeFilter" class="lgi-text pt-1 FilterContent">
+					{foreach $filters->types as $type}
+						<div class="custom-control custom-checkbox pfh-t-{$iterator->counter}{if $iterator->counter > $visible_filters->types} hidden{/if} FilterItem">{filter checkbox item => $type}</div>
+					{/foreach}
+					<a n:if="count($filters->types) > $visible_filters->types" href="#" class="d-block MoreButton NoScroll" rel="nofollow">{_'more'}...</a><a href="#" class="d-block hidden LessButton NoScroll" rel="nofollow">{_'hide'}</a>
+				</div>
+			</li>
+			<li n:if="$isPrice && $show_prices" class="lgi lgi-1 pfv-p">
+				<a href="#" class="d-block c-inh lgi-heading fw FilterHeader" data-filter-type="PriceFilter" data-show-items="{$visible_filters->price}">{_'Price'}<span class="float-r ml-i"><i class="fa fa-angle-down hidden FilterNext" title="{_'Next'}"></i><i class="fa fa-angle-up FilterHide" title="{_'Hide'}" aria-hidden="true"></i></span></a>
+				<div id="PriceFilter" class="lgi-text pb-1 FilterContent">{filter priceSlider id => 'price-slider-2', wrapperClass => 'form-sm max-w-sm mt-2 form-sm', minPrice => $min_price, maxPrice => $max_price}</div>
+			</li>
+			<li n:if="$isManufacturers" class="lgi lgi-1 pfv-m">
+				<a href="#" class="d-block c-inh lgi-heading fw FilterHeader" data-filter-type="ManufacturerFilter" data-show-items="{$visible_filters->manufacturers}">{_'Manufacturer'}<span class="float-r ml-i"><i class="fa fa-angle-down hidden FilterNext" title="{_'Next'}" aria-hidden="true"></i><i class="fa fa-angle-up FilterHide" title="{_'Hide'}"></i></span></a>
+				<div id="ManufacturerFilter" class="lgi-text pt-1 FilterContent">
+					{foreach $filters->manufacturers as $manufacturer}<div class="custom-control custom-checkbox pfh-m-{$iterator->counter}{if $iterator->counter > $visible_filters->manufacturers} hidden{/if} FilterItem">{filter checkbox item => $manufacturer}</div>{/foreach}
+					{* Manufacturer image filter *}
+					{*foreach $filters->manufacturers as $manufacturer}
+						{filter image item => $manufacturer, wrapperClass => 'mr-2 mb-2 d-inline-block pfh-av-{$iterator->counter}{if $iterator->counter > $visible_filters->manufacturers} hidden{/if} FilterItem', class => 'img-thumbnail img-thumbnail-small TooltipHideTouch', lazy => true}
+					{/foreach*}
+					<a n:if="count($filters->manufacturers) > $visible_filters->manufacturers" href="#" class="d-block MoreButton NoScroll" rel="nofollow">{_'more'}...</a><a href="#" class="d-block hidden LessButton NoScroll" rel="nofollow">{_'hide'}</a>
+				</div>
+			</li>
+			<li n:if="$isBenefits" class="lgi lgi-1 pfv-b">
+				<a href="#" class="d-block c-inh lgi-heading fw FilterHeader" data-filter-type="BenefitFilter" data-show-items="{$visible_filters->benefits}">{_'Benefit'}<span class="float-r ml-i"><i class="fa fa-angle-down hidden FilterNext" title="{_'Next'}"></i><i class="fa fa-angle-up FilterHide" title="{_'Hide'}" aria-hidden="true"></i></span></a>
+				<div id="BenefitFilter" class="lgi-text pt-1 FilterContent">
+					{foreach $filters->benefits as $benefit}<div class="custom-control custom-checkbox pfh-m-{$iterator->counter}{if $iterator->counter > $visible_filters->benefits} hidden{/if} FilterItem">{filter checkbox item => $benefit}</div>{/foreach}
+					<a n:if="count($filters->benefits) > $visible_filters->benefits" href="#" class="d-block MoreButton NoScroll" rel="nofollow">{_'more'}...</a><a href="#" class="d-block hidden LessButton NoScroll" rel="nofollow">{_'hide'}</a>
+				</div>
+			</li>
+			{if $isAttributes}
+				{foreach $filters->attributesComplete as $attribute_id => $attribute}
+					<li class="lgi lgi-1 pfv-a pfv-att-{$attribute_id}">
+						<a href="#" class="d-block c-inh lgi-heading fw FilterHeader" data-filter-type="Attribute_{$attribute_id}_Filter" data-show-items="{$attribute->visible_filters}">{$attribute->name}<span class="float-r ml-i"><i class="fa fa-angle-down FilterNext" title="{_'Next'}" aria-hidden="true"></i><i class="fa fa-angle-up hidden FilterHide" title="{_'Hide'}"></i></span></a>
+						<div id="Attribute_{$attribute_id}_Filter" class="lgi-text pt-1 hidden FilterContent">
+							{if $attribute->slider_yn}
+								{filter attributeSlider items => $attribute->values, firstWrapperClass => 'max-w-sm', secondWrapperClass => 'mt-2 mb-4 color-dis progress', lineClass => 'color-dis', handleClass => 'btn-primary shadow shadow-sm'}
+							{else}
+								{foreach $attribute->values as $attributeValue}
+									{var $class $iterator->counter > $attribute->visible_filters ? ' hidden ' : ''}
+									{if $attributeValue->type_of_display == "listing" && $attributeValue->file_id}
+										{filter image item => $attributeValue, wrapperClass => 'mr-1 mb-1 d-inline-block pfh-av-'.$iterator->counter.' FilterItem'.$class, class => 'img-thumbnail img-thumbnail-small TooltipHideTouch', lazy => true}
+									{else}
+										<div class="custom-control custom-checkbox pfh-av-{$iterator->counter} FilterItem {$class}">{filter checkbox item => $attributeValue}</div>
+									{/if}
+								{/foreach}
+								<a href="#" class="d-block hidden MoreButton NoScroll" rel="nofollow">{_'more'}...</a><a href="#" class="d-block hidden LessButton NoScroll" rel="nofollow">{_'hide'}</a>
+							{/if}
+						</div>
+					</li>
+				{/foreach}
+			{/if}
+		</ul>
+		{foreach $filters->hiddens as $hidden}{filter input item => $hidden}{/foreach} {* Not to be inside filters IF statement -> because of paging *}
+	</aside>
+@{/if}

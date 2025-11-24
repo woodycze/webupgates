@@ -1,0 +1,22 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $orientationLeft => false}
+{default $isIcon => false}
+{default $imgLazy => true}
+<div class="dropdown-menu dropdown-wh dropdown-lg {if $orientationLeft} dropdown-left {/if} dd-max-height rem-3 user-cart UserCart fil-op-100 fil-sa-100 blend-0 c-pr" aria-labelledby="userCart">
+	{if $cartProducts}
+		<div class="dd-i pt-3 divider jc-b dropdown-text dropdown-header">{_'Your cart'} <span class="ml-auto{if !$isIcon} d-xl-none{/if} fw">{$basketTotalPriceAfterProducts|formatOrderPrice}</span><span n:if="count($cartProducts) > 2 && !$isIcon" data-href="{link :Order:cart}" class="d-none d-xl-inline-flex ml-auto">{_'Go to Cart'}<i class="fa fa-angle-right fa-lg ml-i" aria-hidden="true"></i></span></div>
+		{foreach $cartProducts as $key_name => $cartProduct}
+			{if empty($cartProduct->related_type) || $cartProduct->related_type === 'addon'}
+				<a href="{$cartProduct->info->link}" class="dd-i divider py-3">{img $cartProduct->info->image, lazy => $imgLazy, max_width => 60, max_height => 100, class => 'mr-2 img-thumbnail', image_title => $cartProduct->info->title}<span class="uc-heading">{if isset($cartProductsGiftsAlerts) && !empty($cartProductsGiftsAlerts) && isset($cartProductsGiftsAlerts[$cartProduct->cart_product_id])}{foreach $cartProductsGiftsAlerts[$cartProduct->cart_product_id] as $alert}{if $alert['event'] === 'achieving'}{var $alertClass 'in'}{if $alert['type'] === 'success'}{var $alertClass 'su'}{elseif $alert['type'] === 'warning'}{var $alertClass 'wa'}{/if}<span class="alert alert-{$alertClass} p-2 mb-1 fs-3 d-block">{$alert['text']}</span>{/if}{/foreach}{/if}<strong class="d-block pt-1">{$cartProduct->info->prices->total_with_vat|formatPrice:false}</strong><strong n:if="$cartProduct->quantity > 1">{$cartProduct->quantity} x</strong> {$cartProduct->info->title|trim:150}<span n:if="$cartProduct->info->options" class="d-block fs-2 dropdown-text">{foreach $cartProduct->info->options as $option_name => $option_value}<span>{$option_name}:</span> {$option_value}{if !$iterator->isLast()}, {/if}{/foreach}</span></span></a>
+			{/if}
+		{/foreach}
+		<div class="dd-i p-3 uc-goto"><strong data-href="{link :Order:cart}" class="btn fg bg-se bov-wh-o-20 bgr-l1 sh-sm fix-color btn-block uc-btn" role="button">{_'Go to Cart'}<i class="fa fa-angle-right fa-lg ml-i" aria-hidden="true"></i></strong></div>
+	{else}
+		<div class="p-6 ta-c dropdown-text fs-4 underline"><a href="{link :Order:cart}">{_'Cart'}</a> {_'is empty'}</div>
+	{/if}
+</div>
+<span class="dropdown-arrow"></span>

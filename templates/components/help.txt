@@ -1,0 +1,83 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{default $class => ''}
+{default $textField => 'support-desc'}
+{default $product_top_template => false}
+{var $ShowContent false}
+{if $templateOptions['col_content'] == 'column'}
+	{if $templateOptions['content'] == 'sidebar'}
+		<aside class="card-uni {$class} _help">
+	{elseif $templateOptions['cols_uni']}
+		<aside class="card-uni x b bg-pr {$class} _help">
+	{else}
+		<aside class="card b bg-wh {$class} _help sh-md">
+	{/if}
+	{var $ShowContent true}
+{else}
+	{if $product_top_template == '1-up'}
+		<aside class="card b bg-wh mb-4 d-none d-lg-flex lct-none _help sh-md">
+	{elseif $product_top_template == '1-down'}
+		<aside class="card b bg-wh mb-5 d-lg-none ta-c lct-block _help sh-md">
+	{elseif $product_top_template == '2-up'}
+		<aside class="card b bg-wh mb-5 d-none d-lg-flex _help sh-md">
+	{elseif $product_top_template == '2-down'}
+		<aside class="card b bg-wh mt-5 d-lg-none ta-c _help sh-md">
+	{else}
+		<aside class="card b bg-wh mb-4 _help sh-md">
+	{/if}
+	{var $ShowContent true}
+{/if}
+{if $ShowContent}
+		{if isset($meta) && $meta}
+			<div class="card-body pb-0">{!$meta}
+		{elseif $type == 'order-shipment' && !TextFieldsService::_empty($textField, $language_id)}
+			<div class="card-body pb-0">{!_'support-shipment-desc'}
+		{elseif !TextFieldsService::_empty($textField, $language_id)}
+			<div class="card-body pb-0">{!_'support-desc'}
+		{else}
+			{if $templateOptions['col_content'] == 'column'}
+				{if $templateOptions['cols_uni']}
+					<h3 class="card-header-uni h-4 bo-b-s-d">{_'Ask a question'}</h3>
+					<div class="card-body mb-n1">
+				{else}
+					<header class="card-header b bg-wh bov-bl-o-5 bgr-l5">{_'Ask a question'}</header>
+					<div class="card-body mb-n1">
+				{/if}
+			{else}
+				<div class="card-body">
+					<h3 class="h-4 bo-b-s-d pb-2 mb-3">{_'Ask a question'}</h3>
+			{/if}
+				{if $owner->phone}
+					{if $templateOptions['col_content'] == 'column'}
+						<p class="mb-1">
+					{else}
+						<p class="mb-1 d-sm-inline-block mr-sm-3">
+					{/if}
+							<i class="fa fa-phone mr-i" aria-hidden="true"></i><a href="tel:{$owner->phone|replace:' ':''}" title="{_'Phone'}"{if $owner->opening_hours} data-toggle="popover" data-content="{!$owner->opening_hours}"{/if}><abbr n:tag-if="$owner->opening_hours">{$owner->phone}</abbr></a>
+						</p>
+				{/if}
+				{if $owner->email}
+					{if $templateOptions['col_content'] == 'column'}
+						<p class="mb-1">
+					{else}
+						<p class="mb-1 d-sm-inline-block mr-sm-3">
+					{/if}
+							<i class="fa fa-envelope-o mr-i" aria-hidden="true"></i><a href="mailto:{$owner->email}" title="{_'Email'}">{$owner->email}</a>
+						</p>
+				{/if}
+				{if $writeus_active_yn}
+					{if $templateOptions['col_content'] == 'column'}
+						<p class="mb-1">
+					{else}
+						<p class="mb-1 d-sm-inline-block">
+					{/if}
+						<i class="fa fa-edit mr-i" aria-hidden="true"></i><a href="#" data-toggle="modal" data-target=".contactUs" class="ContactModal" rel="nofollow" data-id="{_'Quick contact'}">{_'Quick contact'}</a>
+					</p>
+				{/if}
+		{/if}
+		</div>
+	</aside>
+{/if}

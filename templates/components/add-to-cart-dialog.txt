@@ -1,0 +1,111 @@
+{*
+ * @copyright  Copyright (c) 2013-2022 EVici webdesign s.r.o.
+ * @doc        https://www.upgates.cz/a/dokumentace-latte
+ * @version    4.1
+*}
+{var $label_without_vat false}
+{var $label_with_vat false}
+{var $label_without_vat_sm false}
+{var $label_with_vat_sm false}
+{var $label_without_vat_value_sm false}
+{var $label_with_vat_value_sm false}
+{if $customer->show_with_vat_yn && !$customer->show_vat_label_yn}
+	{var $label_with_vat 'Price'}
+	{var $label_with_vat_sm 'Price'}
+	{var $label_with_vat_value_sm 'Value'}
+{else}
+	{if $customer->vat_removed_yn || !$customer->show_with_vat_yn}
+		{var $label_without_vat_sm 'Price excl. VAT'}
+		{var $label_without_vat_value_sm 'Value excl. VAT'}
+		{if $customer->vat_removed_yn || (!$customer->show_vat_label_yn && !$customer->show_vat_label_yn)}
+			{var $label_without_vat 'Price excl. VAT'}
+		{else}
+			{var $label_without_vat 'Excl. VAT'}
+		{/if}
+	{/if}
+	{if !$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))}
+		{var $label_with_vat_sm 'Price incl. VAT'}
+		{var $label_with_vat_value_sm 'Value incl. VAT'}
+		{if $customer->show_with_vat_yn && $customer->show_vat_label_yn}
+			{var $label_with_vat 'Price incl. VAT'}
+		{else}
+			{var $label_with_vat 'Incl. VAT'}
+		{/if}
+	{/if}
+{/if}
+<table class="table table-hover table-condensed table-items table-elastic mb-0 bo-b-s-1 mb-4">
+	<thead>
+		<tr>
+			<th class="pt-0"></th>
+			<th class="pt-0">{_'Products'}</th>
+			<th class="pt-0">{_'Quantity'}</th>
+			<th class="ta-lg-c pt-0">{_'Price/unit'}</th>
+			<th n:if="$label_without_vat" class="ta-lg-c ws-n pt-0">{_$label_without_vat}</th>
+			<th n:if="$label_with_vat" class="ta-lg-c ws-n pt-0">{_$label_with_vat}</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr class="CartRow">
+			<td class="no-th"><a href="{$addedProductInfo->info->link}" class="th-img" rel="nofollow">{img $addedProductInfo->info->image, class => 'img-thumbnail', max_width => 60, image_title => $addedProductInfo->info->title}</a></td>
+			<td class="no-th top-th">
+				<strong class="d-block fs-v"><a href="{$addedProductInfo->info->link}">{$addedProductInfo->info->title}</a></strong>
+				<div n:if="$addedProductInfo->info->availability" class="small">
+					{_'Availability'}:
+					<span class="availabity av-{$addedProductInfo->info->availability_id}"{if $addedProductInfo->info->availability_color} style="color: #{$addedProductInfo->info->availability_color};"{/if}>
+						{if $addedProductInfo->info->delivery_days}
+							<abbr data-toggle="tooltip" title="{_'Delivery days'} = {$addedProductInfo->info->delivery_days} {_'days', $addedProductInfo->info->delivery_days}{if $addedProductInfo->info->availability_note}<br>{$addedProductInfo->info->availability_note}{/if}">
+						{/if}
+						{if $addedProductInfo->info->availability_icon}<i class="fa fa-{$addedProductInfo->info->availability_icon}" aria-hidden="true"></i>{/if} {$addedProductInfo->info->availability}
+						{if $addedProductInfo->info->delivery_days}
+							</abbr>
+						{/if}
+					</span>
+				</div>
+				<div n:if="$addedProductInfo->info->code" class="small">{_'Code'}: {$addedProductInfo->info->code}</div>
+				{if $addedProductInfo->info->options}
+					{foreach $addedProductInfo->info->options as $option_name => $option_value}<div class="small">{$option_name}: {$option_value}</div>{/foreach}
+				{/if}
+				{if $addedProductInfo->info->configuration}
+					{foreach $addedProductInfo->info->configuration as $configuration}
+						{if $configuration->type_of_configuration == "attribute_group"}
+							{if is_array($configuration->value) || (!is_array($configuration->value) && !empty($configuration->value))}
+								<div class="small">
+									{$configuration->name}:
+									{if is_array($configuration->value)}
+										{if empty($configuration->value)}--{else}{foreach $configuration->value as $configurationValue}{if !$iterator->isFirst()}, {/if}{$configurationValue}{/foreach}{/if}
+									{else}
+										{$configuration->value}
+									{/if}
+								</div>
+							{/if}
+						{elseif $configuration->type_of_configuration == "attribute"}
+							{if is_array($configuration->value) || (!is_array($configuration->value) && !empty($configuration->value))}
+								<div class="small">
+									{$configuration->name}:
+									{if is_array($configuration->value)}
+										{if empty($configuration->value)}--{else}{foreach $configuration->value as $configurationValue}{if !$iterator->isFirst()}, {/if}{$configurationValue}{/foreach}{/if}
+									{else}
+										{$configuration->value}
+									{/if}
+								</div>
+							{/if}
+						{else}
+							<div class="small"><em>{$configuration->name}:</em></div>
+						{/if}
+					{/foreach}
+				{/if}
+				<div n:if="$addedProductInfo->length" class="small">{_'Length'}: {$addedProductInfo->length} {$addedProductInfo->info->length_unit}</div>
+				<div n:if="$addedProductInfo->gift->gift_id" class="small"><i class="fa fa-gift fa-lg mr-i" aria-hidden="true"></i>{_'Gift'}: <a href="{$addedProductInfo->gift->info->link}">{$addedProductInfo->gift->info->title}</a></div>
+			</td>
+			<td data-title="{_'Quantity'}" class="ws-n th-inline" id="ColQuantity">{$addedProductInfo->quantity} {!$addedProductInfo->info->unit}</td>
+			<td data-title="{_'Price/unit'}" class="ta-lg-c ws-n th-inline">{$addedProductInfo->info->prices->price_per_unit|formatPrice:false}</td>
+			<td n:if="$customer->vat_removed_yn || !$customer->show_with_vat_yn" data-title="{_$label_without_vat_sm}" class="ta-lg-c ws-n fw-b th-inline">{$addedProductInfo->info->prices->total_without_vat|formatInvoicePrice}</td>
+			<td n:if="!$customer->vat_removed_yn && ($customer->show_with_vat_yn || (!$customer->show_with_vat_yn && $customer->show_vat_label_yn))" data-title="{_$label_with_vat_sm}" class="ta-lg-c ws-n{if $customer->show_with_vat_yn} fw-b{/if} th-inline"><abbr n:tag-if="$customer->show_with_vat_yn && $customer->show_vat_label_yn" data-toggle="tooltip" data-original-title="{$addedProductInfo->info->prices->total_without_vat|formatInvoicePrice} {_'excl. VAT'}">{$addedProductInfo->info->prices->total_with_vat|formatInvoicePrice}</abbr></td>
+		</tr>
+	</tbody>
+</table>
+<div class="d-flex ta-c flex-column flex-md-row jc-b ai-c order-buttons">
+	<a href="#" class="btn fg bg-se sh-sm order-md-1 btn-lg bov-wh-o-20 bgr-l1 mb-5 mb-md-0 px-5" onclick="location.href={$gotocart};" role="button">{_'Go to Cart'}<i class="fa fa-angle-right ml-2" aria-hidden="true"></i></a>
+	<a href="#" class="btn fg bg-wh bov-bl-o-5 bgr-l5 sh-sm" onclick="location.reload();" role="button"><i class="fa fa-angle-left mr-2" aria-hidden="true"></i>{_'Back to shopping'}</a>
+</div>
+{control productAddToCartRecommend limit => 12, templateOptions => $templateOptions}
